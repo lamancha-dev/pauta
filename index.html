@@ -2397,7 +2397,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.5';
+const PAUTA_VERSAO = '3.7.6';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2414,6 +2414,19 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   };
   setTimeout(verNova, 5000); setInterval(verNova, 20 * 60 * 1000); window.addEventListener('focus', verNova);
 }
+// ---------------------------------------------------------------- aviso quando a autorização da pasta da nuvem cai (o browser por vezes pede para confirmar outra vez, sobretudo depois de uma atualização que recarrega a página)
+const avisoCloud = async () => {
+  if (!APP.key || $('#cloudAviso')) return;
+  let st = null; try { st = await cloudStatus(); } catch (e) { }
+  if (!st || st.perm === 'granted') { const old = $('#cloudAviso'); if (old) old.remove(); return; }
+  const d = document.createElement('div'); d.id = 'cloudAviso';
+  d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147482999;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:12px;background:#7a3b14;color:#fff;box-shadow:0 10px 30px #2a150966;max-width:calc(100vw - 32px)';
+  d.innerHTML = `<span>A cópia automática na nuvem (pasta «${esc(st.name)}») precisa de autorização.</span><button class="btn sm" id="caGo" style="background:#ff6a1a;border-color:#ff6a1a;color:#fff">Autorizar agora</button>`;
+  document.body.appendChild(d);
+  $('#caGo').onclick = async () => { let cfg = null; try { cfg = await idbGet('cloudFolder'); } catch (e) { } if (!cfg?.dir) return d.remove();
+    try { if (await cfg.dir.requestPermission({ mode: 'readwrite' }) === 'granted') { toast('Autorizado.'); d.remove(); if ($('#cloudInfo')) paintCloudInfo(); } } catch (e) { } };
+};
+setTimeout(avisoCloud, 7000); setInterval(avisoCloud, 20 * 60 * 1000); window.addEventListener('focus', avisoCloud);
 // ---------------------------------------------------------------- PAUTA da pen: atualiza-se sozinha a partir da Internet
 if (location.protocol === 'file:' || LOCAL) {
   // Pens antigas: instala o ícone da PAUTA (PAUTA.exe) uma vez, para abrir sem pedir pastas.
@@ -2554,6 +2567,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Cópia automática na nuvem: quando a autorização da pasta (OneDrive/Google Drive/Dropbox) deixa de estar ativa, a PAUTA agora avisa logo com um botão para autorizar outra vez — já não é preciso ir às Definições para reparar nisso.',
   'Pauta do período: a lista de alunos com negativa ficou mais discreta e integrada (etiquetas em vez de um bloco de alerta).',
   'Pauta do período: passa a mostrar logo uma lista com os nomes dos alunos com negativa no período (antes só havia a percentagem de positivas e as células a vermelho).',
   'Correção importante: a PAUTA da pen/exe nunca conseguia detetar nem instalar atualizações (o pedido à Internet era bloqueado por regras de segurança do próprio browser). Passa a usar outra via que não tem esse problema — a partir de agora, a verificação e a atualização na pen voltam a funcionar.',
