@@ -85,7 +85,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}.phead h2{margin:0;font-size:23px}.phead p{margin:5px 0 0;color:var(--graph);max-width:70ch}
 .alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn)}
 .alert.soft{background:#f1f5f3;border-color:var(--line)}.alert.soft .ic{color:var(--ink3)}
-.alert.neg{background:#fdf0ee;border-color:#f3c7bf}.alert.neg .ic{color:var(--bad)}
+.negbox{margin:-6px 0 14px;font-size:13px;color:var(--ink3)}.negbox b{color:var(--ink);font-weight:600}.negbox .chips{margin-top:6px}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px}.empty.sm{padding:34px 20px;border-radius:12px}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
@@ -1606,13 +1606,13 @@ function negativeStudents(c, t) {
 }
 function refreshDistBoxes(c, t) {
   const box = $('.dist'); const h = distributionHTML(c, t); if (box && h) box.outerHTML = h;
-  const neg = $('.alert.neg'); const nh = negativeNamesHTML(c, t);
+  const neg = $('.negbox'); const nh = negativeNamesHTML(c, t);
   if (neg) { if (nh) neg.outerHTML = nh; else neg.remove(); }
   else if (nh) { const after = $('.dist'); if (after) after.insertAdjacentHTML('afterend', nh); }
 }
 function negativeNamesHTML(c, t) {
   const neg = negativeStudents(c, t); if (!neg.length) return '';
-  return `<div class="alert neg">${ic('help')}<span><b>${neg.length} aluno${neg.length === 1 ? '' : 's'} com negativa</b> neste período: ${neg.map(n => `${esc(n.name)} (${n.label}${n.decided ? '' : ', proposta'})`).join(', ')}.</span></div>`;
+  return `<div class="negbox"><b>${neg.length} com negativa</b><div class="chips">${neg.map(n => `<span class="stb nok" title="${n.decided ? 'Classificação decidida' : 'Ainda é só a proposta'}">${esc(n.name)} · ${esc(n.label)}</span>`).join('')}</div></div>`;
 }
 function distributionHTML(c, t) {
   const d = termDistribution(c, t); if (!d.n) return '';
@@ -2397,7 +2397,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.4';
+const PAUTA_VERSAO = '3.7.5';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2554,6 +2554,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Pauta do período: a lista de alunos com negativa ficou mais discreta e integrada (etiquetas em vez de um bloco de alerta).',
   'Pauta do período: passa a mostrar logo uma lista com os nomes dos alunos com negativa no período (antes só havia a percentagem de positivas e as células a vermelho).',
   'Correção importante: a PAUTA da pen/exe nunca conseguia detetar nem instalar atualizações (o pedido à Internet era bloqueado por regras de segurança do próprio browser). Passa a usar outra via que não tem esse problema — a partir de agora, a verificação e a atualização na pen voltam a funcionar.',
   'Correção: ao escrever a nota de um domínio «sem testes» (ex.: Atitudes) diretamente na pauta do período, a proposta de classificação final já atualiza logo, sem ser preciso sair e voltar a entrar na pauta.',
