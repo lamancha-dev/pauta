@@ -2374,7 +2374,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.2';
+const PAUTA_VERSAO = '3.7.3';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2407,9 +2407,19 @@ if (location.protocol === 'file:' || LOCAL) {
     } catch (e) { }
   };
   setTimeout(iconePen, 8000); setInterval(iconePen, 10 * 60 * 1000);
+  // O fetch() cruza de http://127.0.0.1 (ou file://) para https://lamancha-dev.github.io, e o GitHub Pages
+  // não devolve cabeçalhos CORS nesse endereço — por isso o fetch falha sempre aqui. Uma tag <script> não
+  // está sujeita a CORS, por isso usamos essa via para ler a versão e o HTML mais recentes (ficheiro latest.js).
+  const carregarLatest = () => new Promise((resolve, reject) => {
+    if (window.PAUTA_LATEST) return resolve(window.PAUTA_LATEST);
+    const s = document.createElement('script'); s.src = PAUTA_ONLINE + 'latest.js?t=' + Date.now();
+    s.onload = () => window.PAUTA_LATEST ? resolve(window.PAUTA_LATEST) : reject(new Error('sem dados'));
+    s.onerror = () => reject(new Error('falhou'));
+    document.head.appendChild(s);
+  });
   const avisoPen = async () => {
     if ($('#novaVersao') || !navigator.onLine) return;
-    let v = null; try { v = (await (await fetch(PAUTA_ONLINE + 'version.json?t=' + Date.now(), { cache: 'no-store' })).json()).versao; } catch (e) { return; }
+    let v = null; try { v = (await carregarLatest()).versao; } catch (e) { return; }
     if (!v || !maisNova(v, PAUTA_VERSAO)) return;
     const d = document.createElement('div'); d.id = 'novaVersao';
     d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:12px;background:#0b4d3e;color:#fff;box-shadow:0 10px 30px #0b2a2266;max-width:calc(100vw - 32px)';
@@ -2420,8 +2430,8 @@ if (location.protocol === 'file:' || LOCAL) {
   async function atualizarPen() {
     const b = $('#nvGo'); b.disabled = true; b.textContent = 'A descarregar…';
     try {
-      const html = await (await fetch(PAUTA_ONLINE + 'index.html?t=' + Date.now(), { cache: 'no-store' })).text();
-      if (html.length < 500000 || !html.includes('PAUTA_VERSAO')) throw new Error('download');
+      const html = (await carregarLatest()).html;
+      if (!html || html.length < 500000 || !html.includes('PAUTA_VERSAO')) throw new Error('download');
       // A pasta da PAUTA na pen: a mesma onde estão os dados, se lá estiver o PAUTA.html; senão, pergunta.
       let dir = null;
       if (APP.folder) { try { await APP.folder.dir.getFileHandle('PAUTA.html'); dir = APP.folder.dir; } catch (e) { } }
@@ -2521,6 +2531,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Correção importante: a PAUTA da pen/exe nunca conseguia detetar nem instalar atualizações (o pedido à Internet era bloqueado por regras de segurança do próprio browser). Passa a usar outra via que não tem esse problema — a partir de agora, a verificação e a atualização na pen voltam a funcionar.',
   'Correção: ao escrever a nota de um domínio «sem testes» (ex.: Atitudes) diretamente na pauta do período, a proposta de classificação final já atualiza logo, sem ser preciso sair e voltar a entrar na pauta.',
   'A página «Como funciona» passa a começar por um índice de situações («O que quer fazer agora?») que salta logo para o passo a passo certo, em vez de uma única lista corrida.',
   'Domínios «sem testes» podem agora ser subdivididos em critérios próprios (ex.: Atitudes = Responsabilidade 50% + Participação 50%), cada um com o seu peso, em «Editar turma». Na pauta do período aparece um botão «Critérios» para classificar cada um; a PAUTA pondera-os e calcula a nota do domínio.',
