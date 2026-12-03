@@ -575,10 +575,20 @@ function domainEntries(c, s, did, t) {
   return termMoments(c, t).filter(m => momentDomainIds(c, m).includes(did))
     .map(m => ({ m, grade: domainGrade(m, s.id, did), weight: Number(m.weight) || 1, absent: isAbsent(m, s.id) }));
 }
-function domainTermGrade(c, s, did, t) {
+function domainTermGradeFromMoments(c, s, did, t) {
   const e = domainEntries(c, s, did, t).filter(x => x.grade !== null);
   if (!e.length) return null;
   return sum(e.map(x => x.grade * x.weight)) / sum(e.map(x => x.weight));
+}
+/** Nota de um domínio "sem testes" (ex.: Atitudes), escrita diretamente na pauta do período. Guardada na escala visível (0–100 no 3.º ciclo/CEF; 0–20 no secundário); devolvida já em 0–20 interno. */
+function directDomainGrade(c, s, did, t) {
+  const v = c.termNotes?.[t]?.[s.id]?.direct?.[did]; if (!isNum(v)) return null;
+  const n = Number(v); return isBasic(c) ? n / 5 : n;
+}
+function domainTermGrade(c, s, did, t) {
+  const d = c.domains.find(x => x.id === did);
+  if (d?.direct) return directDomainGrade(c, s, did, t);
+  return domainTermGradeFromMoments(c, s, did, t);
 }
 /** Classificação do período: média ponderada pelos pesos dos domínios com nota. */
 function finalGrade(c, s, t) {
@@ -1235,7 +1245,7 @@ function momentForm(c, existing = null) {
   const writingOK = d => isPortuguese(c) && d.writing;
   const draw = box => {
     const sel = new Set(m.mode === 'perguntas' ? [...new Set(m.questions.map(q => q.domainId))].concat(m._pending || []) : m.domainIds);
-    box.querySelector('#fDomains').innerHTML = c.domains.map(d => `<label class="dchk ${sel.has(d.id) ? 'on' : ''}"><input type="checkbox" data-dom="${d.id}" ${sel.has(d.id) ? 'checked' : ''}>${esc(d.name)}</label>`).join('');
+    box.querySelector('#fDomains').innerHTML = c.domains.filter(d => !d.direct).map(d => `<label class="dchk ${sel.has(d.id) ? 'on' : ''}"><input type="checkbox" data-dom="${d.id}" ${sel.has(d.id) ? 'checked' : ''}>${esc(d.name)}</label>`).join('');
     box.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m.mode));
     const qbox = box.querySelector('#fQuestions');
     if (m.mode === 'dominios') {
@@ -1571,11 +1581,12 @@ function pautaScreenHTML(c) {
   const cols = c.domains.map(d => ({ d, ms: moms.filter(m => momentDomainIds(c, m).includes(d.id)) }));
   const basic = c.level === 'basico'; const tn = sid => c.termNotes?.[t]?.[sid] || {};
   const scaleOpts = (sel, ph) => `<option value="">${ph}</option>` + (basic ? [1, 2, 3, 4, 5] : Array.from({ length: 21 }, (_, i) => i)).map(v => `<option ${Number(sel) === v && isNum(sel) ? 'selected' : ''}>${v}</option>`).join('');
-  const head1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Aluno</th>` + cols.map(({ d, ms }) => `<th colspan="${ms.length + 2}" class="dg">${esc(d.name)}<small>peso ${fmtMax(d.weight)}%</small></th>`).join('') + `<th colspan="2" class="dg fin">Proposta</th><th colspan="3" class="dg fin2">Decisão do professor</th>`;
-  const head2 = cols.map(({ ms }) => ms.map(m => `<th class="q" title="${esc(m.name)}">${esc(shortName(m))}${m.term !== t ? `<small>${m.term + 1}.º</small>` : ''}</th>`).join('') + '<th class="dt">Média</th><th class="dt">Pond.</th>').join('') + `${basic ? '<th class="fin">%</th><th class="fin">Nível</th>' : '<th class="fin">/20</th><th class="fin">%</th>'}<th class="fin2">Autoavaliação</th><th class="fin2">${basic ? 'Nível final' : 'Classificação final'}</th><th class="fin2">Observações</th>`;
+  const head1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Aluno</th>` + cols.map(({ d, ms }) => `<th colspan="${d.direct ? 1 : ms.length + 2}" class="dg">${esc(d.name)}<small>peso ${fmtMax(d.weight)}%</small></th>`).join('') + `<th colspan="2" class="dg fin">Proposta</th><th colspan="3" class="dg fin2">Decisão do professor</th>`;
+  const head2 = cols.map(({ d, ms }) => d.direct ? `<th class="dt" title="Sem testes: escreva aqui a nota deste período">Nota${basic ? ' (%)' : ' (0–20)'}</th>` : ms.map(m => `<th class="q" title="${esc(m.name)}">${esc(shortName(m))}${m.term !== t ? `<small>${m.term + 1}.º</small>` : ''}</th>`).join('') + '<th class="dt">Média</th><th class="dt">Pond.</th>').join('') + `${basic ? '<th class="fin">%</th><th class="fin">Nível</th>' : '<th class="fin">/20</th><th class="fin">%</th>'}<th class="fin2">Autoavaliação</th><th class="fin2">${basic ? 'Nível final' : 'Classificação final'}</th><th class="fin2">Observações</th>`;
   const rows = students.map(s => {
     const fg = finalGrade(c, s, t);
     return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cols.map(({ d, ms }) => {
+      if (d.direct) { const v = c.termNotes?.[t]?.[s.id]?.direct?.[d.id]; return `<td class="dt"><input data-direct="${s.id}|${d.id}" value="${isNum(v) ? v : ''}" inputmode="decimal" style="width:52px" aria-label="${esc(d.name)} de ${esc(s.name)}"></td>`; }
       const g = domainTermGrade(c, s, d.id, t);
       return ms.map(m => { const x = domainGrade(m, s.id, d.id); return `<td>${isAbsent(m, s.id) ? '<span class="mut">F</span>' : fmt(gShow(c, x), basic ? 0 : 1)}</td>`; }).join('') + `<td class="dt"><b>${fmt(gShow(c, g), 1)}</b></td><td class="dt">${g === null ? '—' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`;
     }).join('')}${(() => { const neg = fg && fg.pct < 50; return basic ? `<td class="fin${neg ? ' gneg' : ''}"><b>${fg ? fmt(fg.pct, 0) + '%' + (fg.missing.length ? '*' : '') : '—'}</b></td><td class="fin${neg ? ' gneg' : ''}"><b>${fg ? basicLevel(c, fg.pct) : '—'}</b></td>`
@@ -1642,7 +1653,7 @@ function configHTML(c) {
   </div></section>
   <section><h2>Domínios e pesos <span class="wsum ${Math.abs(ws - 100) < 0.01 ? 'ok' : 'bad'}">${fmtMax(ws)}%</span></h2><p class="hint">Os pesos têm de somar 100%. ${scaleText(c)}${isProf(c) ? ' No ensino profissional, a classificação de cada módulo/UFCD resulta destes domínios e pesos, só com os momentos desse módulo.' : ''}</p>
     <div class="dlist">${c.domains.map(d => `<div class="drow"><input data-dname="${d.id}" value="${esc(d.name)}" aria-label="Domínio"><span class="wbox"><input data-dweight="${d.id}" value="${fmtMax(d.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span>
-      ${isPortuguese(c) ? `<label class="rubchk"><input type="checkbox" data-dwriting="${d.id}" ${d.writing ? 'checked' : ''}>Escrita (rubrica)</label>` : ''}<button class="btn xs icon" data-del-domain="${d.id}" aria-label="Apagar domínio">${ic('trash')}</button></div>`).join('')}</div>
+      ${isPortuguese(c) ? `<label class="rubchk"><input type="checkbox" data-dwriting="${d.id}" ${d.writing ? 'checked' : ''}>Escrita (rubrica)</label>` : ''}<label class="rubchk" title="Em vez de criar testes/momentos para este domínio, a nota é escrita diretamente na pauta do período (ex.: Atitudes)."><input type="checkbox" data-ddirect="${d.id}" ${d.direct ? 'checked' : ''}>Sem testes (nota na pauta)</label><button class="btn xs icon" data-del-domain="${d.id}" aria-label="Apagar domínio">${ic('trash')}</button></div>`).join('')}</div>
     <div class="btnrow left"><button class="btn sm" data-add-domain>${ic('plus')}Acrescentar domínio</button><button class="btn sm primary" data-import-grelha title="Lê os domínios e as ponderações de um ficheiro Excel, Word ou PDF da escola">${ic('upload')}Importar grelha da escola</button><button class="btn sm" data-export-grelha title="Guarda estes domínios e pesos num Excel, para partilhar com colegas">${ic('excel')}Exportar esta grelha</button></div>
     <p class="hint">A escola tem critérios próprios? Use <b>Importar grelha da escola</b>: a PAUTA lê o ficheiro (Excel, Word ou PDF), mostra os domínios e as percentagens que encontrou e só aplica depois de confirmar. As notas já lançadas não se perdem.</p></section>
   <section><h2>Conteúdos <small style="font-weight:500;color:var(--graph)">(opcional)</small></h2><p class="hint">Só para escolas em que os domínios são gerais (por exemplo Conhecimento, Comunicação…) e os conteúdos da disciplina entram dentro deles. Escreva os conteúdos separados por vírgulas, por exemplo: <i>Educação Literária, Gramática, Leitura, Escrita, Oralidade</i>. Em cada teste, cada pergunta passa a ter o seu domínio e o seu conteúdo, e o mesmo conteúdo pode contar para domínios diferentes. Se deixar em branco, nada muda.</p>
@@ -1705,6 +1716,7 @@ function helpHTML() {
     <li><b>Resultado do teste</b>: no secundário e no profissional cada domínio vale 200 pontos (20 valores); no 3.º ciclo vale 100 pontos (= %). O resultado em % é a média dos domínios avaliados nesse teste. Ex.: Leitura 150/200, Gramática 120/200, Ed. Literária 170/200 → (75% + 60% + 85%) ÷ 3 = <b>73%</b>. As «Fichas dos alunos» imprimem isto para entregar.</li>
     <li><b>Excel</b>: cada momento tem o seu Excel (perguntas, domínios, % e valores). A pauta do período também.</li>
     <li><b>Pauta do período</b>: mostra, por domínio, a nota de cada momento, a média e o valor ponderado pelo peso; depois a proposta em 20 e em % (e o nível). À direita regista a <b>autoavaliação</b>, a <b>classificação final</b> que decide (pode ser diferente da proposta) e <b>observações</b>. Imprime em A4 com 30 linhas.</li>
+    <li><b>Domínios sem testes</b> (ex.: Atitudes): em «Editar turma», marque o domínio como «Sem testes (nota na pauta)». Deixa de pedir a criação de momentos de avaliação; a nota desse domínio escreve-se diretamente, aluno a aluno, numa coluna própria da pauta do período.</li>
     <li><b>Grelha final · 3.º ciclo</b> (separador da turma): reúne sozinha todos os alunos e avaliações, mostra o resultado de cada domínio, a percentagem global, a proposta de nível (1 a 5) e a evolução de período para período. O professor valida a proposta ou ajusta o nível; cada alteração fica registada. Exporta para Excel e PDF.</li>
     <li><b>Anular e Refazer</b>: o botão «Anular», no topo, desfaz a última alteração (também com Ctrl+Z). Pode carregar várias vezes seguidas. «Refazer» (Ctrl+Y) volta a pôr o que anulou. Dentro de um campo de texto, o Ctrl+Z desfaz só o que escreveu nesse campo.</li>
     <li><b>Sínteses</b> (separador da turma): escolha as frases de cada aluno em cada período; a PAUTA sugere as do aproveitamento, da evolução e dos domínios a partir das notas. Marque as <b>medidas universais</b> e as estratégias que usou. O texto escreve-se sozinho, pode corrigi-lo à mão e copiá-lo para o Inovar. Imprime e exporta para Excel.</li>
@@ -1786,14 +1798,14 @@ function printPauta(c, t) {
   const moms = termMoments(c, t); const st = padRows(activeStudents(c));
   const cols = c.domains.map(d => ({ d, ms: moms.filter(m => momentDomainIds(c, m).includes(d.id)) }));
   const basic = c.level === 'basico';
-  const ncols = sum(cols.map(x => x.ms.length + 2)) + 2 + 2; const tn = sid => c.termNotes?.[t]?.[sid] || {};
+  const ncols = sum(cols.map(x => x.d.direct ? 1 : x.ms.length + 2)) + 2 + 2; const tn = sid => c.termNotes?.[t]?.[sid] || {};
   const fs = ncols > 34 ? 6.5 : ncols > 28 ? 7 : ncols > 22 ? 7.5 : ncols > 16 ? 8 : 9;
-  const h1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Nome</th>` + cols.map(({ d, ms }) => `<th colspan="${ms.length + 2}" class="dom">${esc(d.name)}<small>${fmtMax(d.weight)}%</small></th>`).join('') + `<th colspan="2" class="fin">Proposta</th><th rowspan="2" class="dec">Auto-<br>aval.</th><th rowspan="2" class="dec">${basic ? 'Nível<br>final' : 'Classif.<br>final'}</th>`;
-  const h2 = cols.map(({ ms }) => ms.map(m => `<th>${esc(shortName(m))}</th>`).join('') + '<th class="avg">Média</th><th class="pond">Pond.</th>').join('') + (basic ? '<th class="fin">%</th><th class="fin">Nível</th>' : '<th class="fin">/20</th><th class="fin">%</th>');
+  const h1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Nome</th>` + cols.map(({ d, ms }) => `<th colspan="${d.direct ? 1 : ms.length + 2}" class="dom">${esc(d.name)}<small>${fmtMax(d.weight)}%</small></th>`).join('') + `<th colspan="2" class="fin">Proposta</th><th rowspan="2" class="dec">Auto-<br>aval.</th><th rowspan="2" class="dec">${basic ? 'Nível<br>final' : 'Classif.<br>final'}</th>`;
+  const h2 = cols.map(({ d, ms }) => d.direct ? `<th class="avg">Nota</th>` : ms.map(m => `<th>${esc(shortName(m))}</th>`).join('') + '<th class="avg">Média</th><th class="pond">Pond.</th>').join('') + (basic ? '<th class="fin">%</th><th class="fin">Nível</th>' : '<th class="fin">/20</th><th class="fin">%</th>');
   const rows = st.map(s => {
-    if (!s) return `<tr><td class="n"></td><td class="nm"></td>${cols.map(({ ms }) => ms.map(() => '<td></td>').join('') + '<td class="avg"></td><td class="pond"></td>').join('')}<td class="fin"></td><td class="fin"></td><td class="dec"></td><td class="dec"></td></tr>`;
+    if (!s) return `<tr><td class="n"></td><td class="nm"></td>${cols.map(({ d, ms }) => d.direct ? '<td class="avg"></td>' : ms.map(() => '<td></td>').join('') + '<td class="avg"></td><td class="pond"></td>').join('')}<td class="fin"></td><td class="fin"></td><td class="dec"></td><td class="dec"></td></tr>`;
     const fg = finalGrade(c, s, t);
-    return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => { const g = domainTermGrade(c, s, d.id, t); return ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(gShow(c, domainGrade(m, s.id, d.id)), basic ? 0 : 1) : ''}</td>`).join('') + `<td class="avg">${g === null ? '' : fmt(gShow(c, g), 1)}</td><td class="pond">${g === null ? '' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`; }).join('')}
+    return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => { const g = domainTermGrade(c, s, d.id, t); if (d.direct) return `<td class="avg">${g === null ? '' : fmt(gShow(c, g), basic ? 0 : 1)}</td>`; return ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(gShow(c, domainGrade(m, s.id, d.id)), basic ? 0 : 1) : ''}</td>`).join('') + `<td class="avg">${g === null ? '' : fmt(gShow(c, g), 1)}</td><td class="pond">${g === null ? '' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`; }).join('')}
       ${(() => { const negS = fg && fg.pct < 50 ? ' style="color:#b42318"' : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
   }).join('');
   const legend = moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ' (' + esc(terms(c)[m.term]) + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ');
@@ -2260,7 +2272,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.6.0';
+const PAUTA_VERSAO = '3.7.0';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2407,6 +2419,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Domínios «sem testes» (ex.: Atitudes): em «Editar turma», marque um domínio como «Sem testes (nota na pauta)». Deixa de aparecer nos momentos de avaliação e passa a ter uma coluna própria, editável, na pauta do período — escreve-se ali diretamente a nota de cada aluno, sem ser preciso criar nenhum momento de avaliação. Se o domínio já tinha notas lançadas em momentos anteriores, a PAUTA aproveita-as automaticamente para não se perderem.',
   'Novas «Grelhas de oralidade»: em «Editar turma» crie uma grelha com os seus próprios parâmetros (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso. Ao criar um momento de avaliação, escolha essa grelha para um domínio; ao corrigir, introduza o valor de cada parâmetro (0 a 20 no secundário, 0 a 100 no 2.º/3.º ciclo, CEF e profissional) e a PAUTA calcula a nota. A «Grelha em branco» desse momento já sai com uma coluna por parâmetro, pronta a imprimir em papel com os logótipos da escola, do professor e da PAUTA.',
   '«Comparar turmas» › comparação por domínio com novo visual: um cartão por domínio, com uma barra colorida por turma e a média no fim, em vez da tabela simples.',
   '«Comparar turmas» com novo visual: cartões por turma e um mapa de calor (vermelho/amarelo/verde) na comparação por domínio.',
@@ -2747,10 +2760,26 @@ document.addEventListener('change', async e => {
     if (v === '') delete row[k]; else row[k] = k === 'obs' ? v : Number(v.replace(',', '.'));
     if (k === 'final' && before !== row[k]) { const prop = proposalOf(c, c.students.find(x => x.id === sid), tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste'); }
     changed(); if (view.tab === 'grelha') return render(); if (k === 'final') { const box = $('.dist'); const h = distributionHTML(c, tt); if (box && h) box.outerHTML = h; } return; }
+  if (t.dataset.direct) { const [sid, did] = t.dataset.direct.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); row.direct ||= {};
+    const v = t.value.trim(); const max = isBasic(c) ? 100 : 20;
+    if (v === '') delete row.direct[did]; else { const n = Number(v.replace(',', '.')); if (!Number.isFinite(n)) return; row.direct[did] = Math.max(0, Math.min(max, n)); }
+    changed(); const box = $('.dist'); const h = distributionHTML(c, tt); if (box && h) box.outerHTML = h; return; }
   if (t.dataset.absent) { const m = curMoment(); m.absent ||= {}; if (t.checked) m.absent[t.dataset.absent] = true; else delete m.absent[t.dataset.absent]; changed(); render(); return; }
   if (t.dataset.sn) { const s = c.students.find(x => x.id === t.dataset.sn); const v = parseInt(t.value, 10); s.n = Number.isFinite(v) ? v : null; changed(); render(); return; }
   if (t.dataset.medidas) { const s = c.students.find(x => x.id === t.dataset.medidas); if (t.checked) s.medidas = true; else { delete s.medidas; delete s.medidasNota; } changed(); render(); return; }
   if (t.dataset.dwriting) { c.domains.find(d => d.id === t.dataset.dwriting).writing = t.checked; changed(); return; }
+  if (t.dataset.ddirect) {
+    const d = c.domains.find(x => x.id === t.dataset.ddirect); const was = d.direct; d.direct = t.checked;
+    if (t.checked && !was) {
+      // Aproveita as notas já lançadas nos testes/momentos deste domínio, para não se perderem.
+      terms(c).forEach((_, ti) => activeStudents(c).forEach(s => {
+        const g = domainTermGradeFromMoments(c, s, d.id, ti); if (g === null) return;
+        c.termNotes ||= {}; c.termNotes[ti] ||= {}; const row = (c.termNotes[ti][s.id] ||= {}); row.direct ||= {};
+        if (!isNum(row.direct[d.id])) row.direct[d.id] = round(gShow(c, g), isBasic(c) ? 0 : 1);
+      }));
+    }
+    changed(); return render();
+  }
   if (t.dataset.cfg) {
     const k = t.dataset.cfg;
     if (k === 'cumulative') c.cumulative = t.checked;
