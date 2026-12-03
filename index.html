@@ -600,6 +600,7 @@ function finalGrade(c, s, t) {
 }
 function basicLevel(c, pct) { if (!isNum(pct)) return null; const cuts = c.levelCuts || [20, 50, 70, 90]; return 1 + cuts.filter(x => pct >= x - 1e-9).length; }
 const weightSum = c => round(sum(c.domains.map(d => Number(d.weight) || 0)), 2);
+const domainSubWeightSum = d => round(sum((d.subParams || []).map(p => Number(p.weight) || 0)), 2);
 
 // ---------------------------------------------------------------- rubricas de escrita (critérios IAVE)
 // Exame Nacional de Português 639 (secundário) — resposta extensa, 44 pontos:
@@ -1546,6 +1547,35 @@ function openOralRubric(sid, did, max) {
   });
 }
 
+function openDirectSub(sid, did) {
+  const c = cur(); const t = view.term; const s = c.students.find(x => x.id === sid);
+  const d = c.domains.find(x => x.id === did); const ns = oralScale(c);
+  const params = (d.subParams || []).filter(p => Number(p.weight) > 0);
+  if (!params.length) return toast('Este domínio já não tem critérios definidos. Verifique em «Editar turma».', 4500);
+  c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][sid] ||= {}); row.directSub ||= {}; row.direct ||= {};
+  const v = { ...(row.directSub[did] || {}) };
+  const draw = box => {
+    const sc = oralRubricScore({ params }, v, ns);
+    box.querySelector('#dsBody').innerHTML = params.map(p => `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}%</small></span><input type="number" min="0" max="${ns}" step="0.5" data-dsv="${p.id}" value="${isNum(v[p.id]) ? v[p.id] : ''}" placeholder="0 a ${ns}"></label>`).join('');
+    box.querySelector('#dsTotal').innerHTML = !sc || sc.value === null
+      ? `<span class="mut">Introduza o valor de cada critério (0 a ${ns}).</span>`
+      : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns}${ns === 20 ? ' valores' : '%'}</span>`;
+  };
+  const students = activeStudents(c); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
+  const save = () => { const sc = oralRubricScore({ params }, v, ns); row.directSub[did] = { ...v }; if (!sc || sc.value === null) delete row.direct[did]; else row.direct[did] = round(sc.value, isBasic(c) ? 0 : 1); changed(); };
+  modal({
+    title: `${esc(d.name)} · ${esc(s.name)}`, intro: `Escreva o valor de cada critério, de 0 a ${ns}${ns === 20 ? ' valores' : ' pontos (%)'}. A PAUTA pondera pelos pesos definidos em «Editar turma».`, wide: true,
+    body: `<div id="dsBody" class="fgrid"></div><div class="rtotal" id="dsTotal"></div>`,
+    onOpen: box => {
+      draw(box);
+      box.addEventListener('input', e => { const k = e.target.dataset.dsv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n; draw(box); });
+    },
+    actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
+      ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openDirectSub(next.id, did), 10); } }] : []),
+      { label: 'Guardar', kind: 'primary', run: () => { save(); render(); } }],
+  });
+}
+
 // --- distribuição das classificações no período (classificação final decidida; se ainda não houver, a proposta)
 function termDistribution(c, t) {
   const basic = c.level === 'basico'; const out = { values: [], decided: 0 };
@@ -1586,7 +1616,11 @@ function pautaScreenHTML(c) {
   const rows = students.map(s => {
     const fg = finalGrade(c, s, t);
     return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cols.map(({ d, ms }) => {
-      if (d.direct) { const v = c.termNotes?.[t]?.[s.id]?.direct?.[d.id]; return `<td class="dt"><input data-direct="${s.id}|${d.id}" value="${isNum(v) ? v : ''}" inputmode="decimal" style="width:52px" aria-label="${esc(d.name)} de ${esc(s.name)}"></td>`; }
+      if (d.direct) {
+        const v = c.termNotes?.[t]?.[s.id]?.direct?.[d.id];
+        if (domainSubWeightSum(d) > 0) return `<td class="dt"><button class="rubbtn ${isNum(v) ? 'has' : ''}" data-directsub="${s.id}|${d.id}" title="Classificar por critérios">${isNum(v) ? fmt(v, 1) : 'Critérios'}</button></td>`;
+        return `<td class="dt"><input data-direct="${s.id}|${d.id}" value="${isNum(v) ? v : ''}" inputmode="decimal" style="width:52px" aria-label="${esc(d.name)} de ${esc(s.name)}"></td>`;
+      }
       const g = domainTermGrade(c, s, d.id, t);
       return ms.map(m => { const x = domainGrade(m, s.id, d.id); return `<td>${isAbsent(m, s.id) ? '<span class="mut">F</span>' : fmt(gShow(c, x), basic ? 0 : 1)}</td>`; }).join('') + `<td class="dt"><b>${fmt(gShow(c, g), 1)}</b></td><td class="dt">${g === null ? '—' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`;
     }).join('')}${(() => { const neg = fg && fg.pct < 50; return basic ? `<td class="fin${neg ? ' gneg' : ''}"><b>${fg ? fmt(fg.pct, 0) + '%' + (fg.missing.length ? '*' : '') : '—'}</b></td><td class="fin${neg ? ' gneg' : ''}"><b>${fg ? basicLevel(c, fg.pct) : '—'}</b></td>`
@@ -1652,8 +1686,15 @@ function configHTML(c) {
     <label class="f check" ${isProf(c) ? 'hidden' : ''}><input type="checkbox" data-cfg="cumulative" ${c.cumulative ? 'checked' : ''}><span>Avaliação contínua<small>A pauta do 2.º período inclui também os momentos do 1.º, etc.</small></span></label>
   </div></section>
   <section><h2>Domínios e pesos <span class="wsum ${Math.abs(ws - 100) < 0.01 ? 'ok' : 'bad'}">${fmtMax(ws)}%</span></h2><p class="hint">Os pesos têm de somar 100%. ${scaleText(c)}${isProf(c) ? ' No ensino profissional, a classificação de cada módulo/UFCD resulta destes domínios e pesos, só com os momentos desse módulo.' : ''}</p>
-    <div class="dlist">${c.domains.map(d => `<div class="drow"><input data-dname="${d.id}" value="${esc(d.name)}" aria-label="Domínio"><span class="wbox"><input data-dweight="${d.id}" value="${fmtMax(d.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span>
-      ${isPortuguese(c) ? `<label class="rubchk"><input type="checkbox" data-dwriting="${d.id}" ${d.writing ? 'checked' : ''}>Escrita (rubrica)</label>` : ''}<label class="rubchk" title="Em vez de criar testes/momentos para este domínio, a nota é escrita diretamente na pauta do período (ex.: Atitudes)."><input type="checkbox" data-ddirect="${d.id}" ${d.direct ? 'checked' : ''}>Sem testes (nota na pauta)</label><button class="btn xs icon" data-del-domain="${d.id}" aria-label="Apagar domínio">${ic('trash')}</button></div>`).join('')}</div>
+    <div class="dlist">${c.domains.map(d => { const sws = domainSubWeightSum(d); return `<div class="ddomain">
+      <div class="drow"><input data-dname="${d.id}" value="${esc(d.name)}" aria-label="Domínio"><span class="wbox"><input data-dweight="${d.id}" value="${fmtMax(d.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span>
+      ${isPortuguese(c) ? `<label class="rubchk"><input type="checkbox" data-dwriting="${d.id}" ${d.writing ? 'checked' : ''}>Escrita (rubrica)</label>` : ''}<label class="rubchk" title="Em vez de criar testes/momentos para este domínio, a nota é escrita diretamente na pauta do período (ex.: Atitudes)."><input type="checkbox" data-ddirect="${d.id}" ${d.direct ? 'checked' : ''}>Sem testes (nota na pauta)</label><button class="btn xs icon" data-del-domain="${d.id}" aria-label="Apagar domínio">${ic('trash')}</button></div>
+      ${d.direct ? `<div class="oralrub sub">
+        <p class="hint">Se a escola subdivide este domínio em vários critérios (ex.: Atitudes = Responsabilidade 50% + Participação 50%), acrescente-os aqui, cada um com o seu peso (têm de somar 100%). Deixe em branco para escrever apenas uma nota única.</p>
+        ${(d.subParams || []).length ? `<div class="oralrubh"><span class="wsum ${Math.abs(sws - 100) < 0.01 ? 'ok' : 'bad'}">${fmtMax(sws)}%</span></div>
+        <div class="dlist">${(d.subParams || []).map(p => `<div class="drow"><input data-dsubname="${d.id}|${p.id}" value="${esc(p.name)}" aria-label="Critério"><span class="wbox"><input data-dsubweight="${d.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><button class="btn xs icon" data-del-subparam="${d.id}|${p.id}" aria-label="Apagar critério">${ic('trash')}</button></div>`).join('')}</div>` : ''}
+        <div class="btnrow left"><button class="btn sm" data-add-subparam="${d.id}">${ic('plus')}Acrescentar critério</button></div></div>` : ''}
+      </div>`; }).join('')}</div>
     <div class="btnrow left"><button class="btn sm" data-add-domain>${ic('plus')}Acrescentar domínio</button><button class="btn sm primary" data-import-grelha title="Lê os domínios e as ponderações de um ficheiro Excel, Word ou PDF da escola">${ic('upload')}Importar grelha da escola</button><button class="btn sm" data-export-grelha title="Guarda estes domínios e pesos num Excel, para partilhar com colegas">${ic('excel')}Exportar esta grelha</button></div>
     <p class="hint">A escola tem critérios próprios? Use <b>Importar grelha da escola</b>: a PAUTA lê o ficheiro (Excel, Word ou PDF), mostra os domínios e as percentagens que encontrou e só aplica depois de confirmar. As notas já lançadas não se perdem.</p></section>
   <section><h2>Conteúdos <small style="font-weight:500;color:var(--graph)">(opcional)</small></h2><p class="hint">Só para escolas em que os domínios são gerais (por exemplo Conhecimento, Comunicação…) e os conteúdos da disciplina entram dentro deles. Escreva os conteúdos separados por vírgulas, por exemplo: <i>Educação Literária, Gramática, Leitura, Escrita, Oralidade</i>. Em cada teste, cada pergunta passa a ter o seu domínio e o seu conteúdo, e o mesmo conteúdo pode contar para domínios diferentes. Se deixar em branco, nada muda.</p>
@@ -2654,12 +2695,15 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-fill]'))) { const [key, max, label] = el.dataset.fill.split('|'); return fillColumn(key, Number(max), label); }
   if ((el = a('[data-rubric]'))) { const [sid, key, max] = el.dataset.rubric.split('|'); if (isAbsent(curMoment(), sid)) return; return openRubric(sid, key, Number(max)); }
   if ((el = a('[data-oral]'))) { const [sid, did, max] = el.dataset.oral.split('|'); if (isAbsent(curMoment(), sid)) return; return openOralRubric(sid, did, Number(max)); }
+  if ((el = a('[data-directsub]'))) { const [sid, did] = el.dataset.directsub.split('|'); return openDirectSub(sid, did); }
   if (a('[data-add-students]')) return addStudentsDialog(cur());
   if ((el = a('[data-left]'))) { const s = cur().students.find(x => x.id === el.dataset.left); s.left = true; changed(); render(); return toast(`${s.name} saiu da turma. As notas ficam guardadas.`); }
   if ((el = a('[data-back-student]'))) { const s = cur().students.find(x => x.id === el.dataset.backStudent); delete s.left; changed(); return render(); }
   if ((el = a('[data-del-student]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.delStudent); if (await confirmBox('Apagar ' + esc(s.name) + '?', 'Apaga o aluno e todas as suas notas. Se o aluno saiu da turma, use antes «Saiu da turma».', 'Apagar', true)) { c.students = c.students.filter(x => x !== s); c.moments.forEach(m => { delete m.scores[s.id]; delete m.rubrics?.[s.id]; delete m.absent?.[s.id]; delete m.na?.[s.id]; }); changed(); render(); } return; }
   if (a('[data-add-domain]')) { cur().domains.push({ id: uid(), name: 'Novo domínio', weight: 0, writing: false }); changed(); render(); setTimeout(() => $$('[data-dname]').at(-1)?.select(), 30); return; }
   if ((el = a('[data-del-domain]'))) { const c = cur(); const d = c.domains.find(x => x.id === el.dataset.delDomain); const used = c.moments.some(m => momentDomainIds(c, m).includes(d.id)); if (used) return toast('Este domínio é usado em momentos de avaliação. Retire-o primeiro desses momentos.', 4500); c.domains = c.domains.filter(x => x !== d); changed(); return render(); }
+  if ((el = a('[data-add-subparam]'))) { const d = cur().domains.find(x => x.id === el.dataset.addSubparam); d.subParams ||= []; d.subParams.push({ id: uid(), name: 'Novo critério', weight: 0 }); changed(); render(); setTimeout(() => $$('[data-dsubname]').at(-1)?.select(), 30); return; }
+  if ((el = a('[data-del-subparam]'))) { const [did, pid] = el.dataset.delSubparam.split('|'); const d = cur().domains.find(x => x.id === did); d.subParams = (d.subParams || []).filter(p => p.id !== pid); changed(); return render(); }
   if (a('[data-add-oralrub]')) { const c = cur(); c.oralRubrics ||= []; c.oralRubrics.push(newOralRubric()); changed(); render(); setTimeout(() => $$('[data-orname]').at(-1)?.select(), 30); return; }
   if ((el = a('[data-del-oralrub]'))) { const c = cur(); const id = el.dataset.delOralrub; const used = c.moments.some(m => Object.values(m.oralRubric || {}).includes(id)); if (used) return toast('Esta grelha está a ser usada num momento de avaliação. Retire-a primeiro desse momento.', 4500); if (!(await confirmBox('Apagar esta grelha de oralidade?', 'As notas já lançadas com esta grelha não se perdem, mas deixa de poder editá-la.', 'Apagar', true))) return; c.oralRubrics = (c.oralRubrics || []).filter(r => r.id !== id); changed(); return render(); }
   if ((el = a('[data-add-orparam]'))) { const r = (cur().oralRubrics || []).find(x => x.id === el.dataset.addOrparam); r.params.push({ id: uid(), name: 'Novo parâmetro', weight: 0 }); changed(); render(); setTimeout(() => $$('[data-orpname]').at(-1)?.select(), 30); return; }
@@ -2768,6 +2812,8 @@ document.addEventListener('change', async e => {
   if (t.dataset.sn) { const s = c.students.find(x => x.id === t.dataset.sn); const v = parseInt(t.value, 10); s.n = Number.isFinite(v) ? v : null; changed(); render(); return; }
   if (t.dataset.medidas) { const s = c.students.find(x => x.id === t.dataset.medidas); if (t.checked) s.medidas = true; else { delete s.medidas; delete s.medidasNota; } changed(); render(); return; }
   if (t.dataset.dwriting) { c.domains.find(d => d.id === t.dataset.dwriting).writing = t.checked; changed(); return; }
+  if (t.dataset.dsubname) { const [did, pid] = t.dataset.dsubname.split('|'); const d = c.domains.find(x => x.id === did); const p = d?.subParams?.find(x => x.id === pid); if (p) { p.name = t.value; changed(); } return; }
+  if (t.dataset.dsubweight) { const [did, pid] = t.dataset.dsubweight.split('|'); const v = parseNum(t.value); if (Number.isFinite(v) && v >= 0) { const d = c.domains.find(x => x.id === did); const p = d?.subParams?.find(x => x.id === pid); if (p) { p.weight = v; changed(); const sws = domainSubWeightSum(d); const box = t.closest('.oralrub'); const el = box?.querySelector('.wsum'); if (el) { el.textContent = fmtMax(sws) + '%'; el.className = 'wsum ' + (Math.abs(sws - 100) < 0.01 ? 'ok' : 'bad'); } } } return; }
   if (t.dataset.ddirect) {
     const d = c.domains.find(x => x.id === t.dataset.ddirect); const was = d.direct; d.direct = t.checked;
     if (t.checked && !was) {
