@@ -1742,32 +1742,93 @@ async function paintCloudInfo() {
   box.innerHTML = `A guardar em «${esc(st.name)}»${st.ultima ? ` · última cópia ${whenTxt(st.ultima)}` : ' · ainda sem nenhuma cópia escrita'}.`;
 }
 function helpHTML() {
+  const situacoes = [
+    ['Estou a criar a turma pela primeira vez', '#passo-turma'],
+    ['Quero adicionar ou importar os alunos', '#passo-alunos'],
+    ['Quero lançar as notas de um teste ou trabalho', '#passo-momento'],
+    ['Quero avaliar uma apresentação oral com critérios próprios', '#passo-oralidade'],
+    ['Quero lançar as Atitudes sem criar nenhum teste', '#passo-semtestes'],
+    ['Quero corrigir a Escrita (Português) com a rubrica oficial', '#passo-escrita'],
+    ['Quero imprimir uma grelha em branco para corrigir em papel', '#passo-imprimir'],
+    ['Quero ver a classificação final do período', '#passo-pauta'],
+    ['Quero decidir o nível/classificação final de cada aluno', '#passo-pauta'],
+    ['Quero escrever as sínteses/relatórios do período', '#passo-sinteses'],
+    ['Quero o balanço da turma para o conselho de turma', '#passo-balanco'],
+    ['Quero a grelha final do ano (3.º ciclo)', '#passo-grelhafinal'],
+    ['Dou aulas no ensino profissional (módulos/UFCD)', '#passo-profissional'],
+    ['Quero usar a grelha de critérios da minha escola', '#passo-grelhaescola'],
+    ['Enganei-me — quero desfazer uma alteração', '#passo-anular'],
+    ['Quero usar a PAUTA noutro computador ou numa pen', '#passo-pen'],
+  ];
   return `<section class="chead"><div><h1>Como funciona</h1><p>Tudo o que precisa de saber, numa página. Está a usar a <b>PAUTA versão ${PAUTA_VERSAO}</b> · <button type="button" class="link" data-versao>ver as novidades</button></p></div></section>
   <section class="panel help">
+  <h2>O que quer fazer agora?</h2>
+  <p class="hint">Escolha a sua situação; a página salta logo para o que precisa de fazer.</p>
+  <ul class="situacoes">${situacoes.map(([t, href]) => `<li><a href="${href}">${esc(t)}</a></li>`).join('')}</ul>
+
+  <h2 id="passo-turma">Criar a turma</h2>
+  <p>Crie a turma e escolha o nível: 2.º ou 3.º ciclo (níveis 1–5, cotações de 0 a 100 pontos), secundário (0–20, cotações de 0 a 200) ou ensino profissional (módulos/UFCD de 0 a 20, cotações de 0 a 200). Os domínios e pesos vêm preenchidos; ajuste-os em «Editar turma» (têm de somar 100%).</p>
+
+  <h2 id="passo-alunos">Adicionar os alunos</h2>
+  <p>Em «Alunos», cole a lista (um nome por linha, com ou sem número) ou importe um ficheiro Word, Excel ou PDF.</p>
+
+  <h2 id="passo-momento">Lançar as notas de um teste ou trabalho</h2>
   <ol class="steps">
-    <li><b>Crie a turma</b> e escolha o nível: 2.º ou 3.º ciclo (níveis 1–5, cotações de 0 a 100 pontos), secundário (0–20, cotações de 0 a 200) ou ensino profissional (módulos/UFCD de 0 a 20, cotações de 0 a 200). Os domínios e pesos vêm preenchidos; ajuste-os em «Editar turma» (têm de somar 100%).</li>
-    <li><b>Adicione os alunos</b>: cole a lista ou importe Word, Excel ou PDF.</li>
-    <li><b>Crie um momento de avaliação</b> (teste, trabalho, atitudes…) e escolha como vai corrigir:
+    <li>Crie um <b>momento de avaliação</b> (teste, trabalho…) e escolha como vai corrigir:
       <ul><li><b>Pergunta a pergunta</b>: define as cotações de cada domínio (até 100 pontos no 3.º ciclo; até 200 no secundário e no profissional) e introduz os pontos de cada aluno.</li>
       <li><b>Só a nota de cada domínio</b>: corrigiu em papel e introduz apenas o resultado final de cada domínio, em pontos (0–100 no 3.º ciclo; 0–200 ou 0–20 valores no secundário e no profissional).</li></ul></li>
     <li><b>Mesmo teste noutras turmas</b>: «Copiar para outras turmas» copia perguntas e cotações (sem notas) para as turmas que marcar.</li>
     <li><b>Lançar pontos depressa</b>: ande com <kbd>Enter</kbd> e as setas; escreva <kbd>+</kbd> para dar a cotação total; «Preencher» dá a mesma pontuação a toda a coluna.</li>
-    <li><b>Para corrigir em papel</b>, imprima a <b>Grelha em branco</b>: nomes dos alunos, perguntas e cotações, com linhas para 30 alunos.</li>
-    <li><b>Escrita (Português)</b>: marque a pergunta como «texto corrigido com a rubrica». Em cada aluno clica no nível de cada parâmetro e escreve o número de erros; a PAUTA aplica os critérios do Exame 639 ou da Prova Final 91 e converte para a cotação.</li>
     <li><b>Resultado do teste</b>: no secundário e no profissional cada domínio vale 200 pontos (20 valores); no 3.º ciclo vale 100 pontos (= %). O resultado em % é a média dos domínios avaliados nesse teste. Ex.: Leitura 150/200, Gramática 120/200, Ed. Literária 170/200 → (75% + 60% + 85%) ÷ 3 = <b>73%</b>. As «Fichas dos alunos» imprimem isto para entregar.</li>
     <li><b>Excel</b>: cada momento tem o seu Excel (perguntas, domínios, % e valores). A pauta do período também.</li>
-    <li><b>Pauta do período</b>: mostra, por domínio, a nota de cada momento, a média e o valor ponderado pelo peso; depois a proposta em 20 e em % (e o nível). À direita regista a <b>autoavaliação</b>, a <b>classificação final</b> que decide (pode ser diferente da proposta) e <b>observações</b>. Imprime em A4 com 30 linhas.</li>
-    <li><b>Domínios sem testes</b> (ex.: Atitudes): em «Editar turma», marque o domínio como «Sem testes (nota na pauta)». Deixa de pedir a criação de momentos de avaliação; a nota desse domínio escreve-se diretamente, aluno a aluno, numa coluna própria da pauta do período.</li>
-    <li><b>Grelha final · 3.º ciclo</b> (separador da turma): reúne sozinha todos os alunos e avaliações, mostra o resultado de cada domínio, a percentagem global, a proposta de nível (1 a 5) e a evolução de período para período. O professor valida a proposta ou ajusta o nível; cada alteração fica registada. Exporta para Excel e PDF.</li>
-    <li><b>Anular e Refazer</b>: o botão «Anular», no topo, desfaz a última alteração (também com Ctrl+Z). Pode carregar várias vezes seguidas. «Refazer» (Ctrl+Y) volta a pôr o que anulou. Dentro de um campo de texto, o Ctrl+Z desfaz só o que escreveu nesse campo.</li>
-    <li><b>Sínteses</b> (separador da turma): escolha as frases de cada aluno em cada período; a PAUTA sugere as do aproveitamento, da evolução e dos domínios a partir das notas. Marque as <b>medidas universais</b> e as estratégias que usou. O texto escreve-se sozinho, pode corrigi-lo à mão e copiá-lo para o Inovar. Imprime e exporta para Excel.</li>
-    <li><b>Balanço da turma</b>: os números do período (positivas, média, domínios) e frases pré-feitas para o balanço que entrega nos conselhos de turma.</li>
-    <li><b>Grelha da escola</b>: em «Editar turma», «Importar grelha da escola» lê os domínios e as percentagens de um Excel, Word ou PDF. Num Excel, encontra também os testes e trabalhos (as perguntas, as cotações e o domínio de cada pergunta) e cria-os na turma, prontos a corrigir. Confirma tudo antes de aplicar e pode usar a mesma grelha noutras turmas.</li>
-    <li><b>Ensino profissional</b>: em «Editar turma» indique os módulos/UFCD da disciplina; cada momento de avaliação pertence a um módulo. A <b>Grelha final · Profissional</b> calcula a classificação de cada módulo (0 a 20) com os domínios e pesos da turma, mostra os módulos concluídos, não concluídos e em avaliação, o percurso de cada aluno e a grelha global da turma. Exporta para Excel e PDF.</li>
   </ol>
-  <h2>Como é calculada a classificação</h2>
-  <p>Nota do domínio no período = média das notas desse domínio nos momentos do período (um momento «a dobrar» conta duas vezes). Classificação = soma de (nota do domínio × peso). Exemplo: Leitura 15 × 20% + Escrita 12 × 25% + … Se um domínio ainda não tiver notas, os pesos dos restantes são redistribuídos e a pauta avisa. No 3.º ciclo o nível resulta da percentagem (limiares em «Editar turma»).</p>
-  <h2>Guardar e levar para outro computador</h2>
+
+  <h2 id="passo-oralidade">Avaliar uma apresentação oral (grelha de oralidade)</h2>
+  <ol class="steps">
+    <li>Em «Editar turma» → «Grelhas de oralidade», crie uma grelha com os seus critérios (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso (têm de somar 100%).</li>
+    <li>Crie o momento de avaliação para a oralidade escolhendo <b>«Só a nota de cada domínio»</b> (não «Pergunta a pergunta» — só nesse modo aparece a opção da grelha).</li>
+    <li>No domínio da Oralidade, em «Grelha de oralidade (opcional)», escolha a grelha que criou.</li>
+    <li>Ao lançar as notas, em vez de uma caixa de número vê um botão «Grelha»: aí escreve o valor de cada critério (0 a 20 no secundário; 0 a 100 no 2.º/3.º ciclo e CEF) e a PAUTA calcula a nota, já ponderada pelos critérios e depois pelo peso do domínio Oralidade na turma.</li>
+    <li>A «Grelha em branco» desse momento já sai com uma coluna por critério, pronta a imprimir com os logótipos da escola, do professor e da PAUTA.</li>
+  </ol>
+
+  <h2 id="passo-semtestes">Lançar domínios sem criar testes (ex.: Atitudes)</h2>
+  <ol class="steps">
+    <li>Em «Editar turma» → «Domínios e pesos», marque o domínio (ex.: Atitudes) como <b>«Sem testes (nota na pauta)»</b>.</li>
+    <li>Deixa de pedir a criação de momentos de avaliação para esse domínio; se já tinha notas lançadas em testes antigos, a PAUTA aproveita-as automaticamente.</li>
+    <li>Na «Pauta do período», esse domínio passa a ter uma coluna própria, editável, para escrever a nota de cada aluno diretamente.</li>
+    <li>Se a escola subdivide esse domínio em vários critérios (ex.: Responsabilidade 50% + Participação 50%), acrescente-os na mesma secção de «Editar turma»; na pauta aparece então um botão «Critérios» para classificar cada um, em vez de uma nota única.</li>
+  </ol>
+
+  <h2 id="passo-escrita">Corrigir a Escrita (Português) com a rubrica</h2>
+  <p>Marque a pergunta como «texto corrigido com a rubrica». Em cada aluno clica no nível de cada parâmetro e escreve o número de erros; a PAUTA aplica os critérios do Exame 639 (secundário) ou da Prova Final 91 (9.º ano) e converte para a cotação.</p>
+
+  <h2 id="passo-imprimir">Imprimir para corrigir em papel</h2>
+  <p>Dentro do momento de avaliação, clique em <b>«Grelha em branco»</b>: imprime os nomes dos alunos, as perguntas (ou os critérios da grelha de oralidade) e as cotações, com os logótipos e linhas para até 30 alunos.</p>
+
+  <h2 id="passo-pauta">Pauta do período e classificação final</h2>
+  <p><b>Pauta do período</b>: mostra, por domínio, a nota de cada momento, a média e o valor ponderado pelo peso; depois a proposta em 20 e em % (e o nível). À direita regista a <b>autoavaliação</b>, a <b>classificação final</b> que decide (pode ser diferente da proposta) e <b>observações</b>. Imprime em A4 com 30 linhas.</p>
+  <p><b>Como é calculada</b>: nota do domínio no período = média das notas desse domínio nos momentos do período (um momento «a dobrar» conta duas vezes). Classificação = soma de (nota do domínio × peso). Exemplo: Leitura 15 × 20% + Escrita 12 × 25% + … Se um domínio ainda não tiver notas, os pesos dos restantes são redistribuídos e a pauta avisa. No 3.º ciclo o nível resulta da percentagem (limiares em «Editar turma»).</p>
+
+  <h2 id="passo-sinteses">Sínteses e relatórios do período</h2>
+  <p>No separador «Sínteses» da turma, escolha as frases de cada aluno em cada período; a PAUTA sugere as do aproveitamento, da evolução e dos domínios a partir das notas. Marque as <b>medidas universais</b> e as estratégias que usou. O texto escreve-se sozinho, pode corrigi-lo à mão e copiá-lo para o Inovar. Imprime e exporta para Excel.</p>
+
+  <h2 id="passo-balanco">Balanço da turma</h2>
+  <p>No separador «Balanço da turma»: os números do período (positivas, média, domínios) e frases pré-feitas para o balanço que entrega nos conselhos de turma.</p>
+
+  <h2 id="passo-grelhafinal">Grelha final · 3.º ciclo</h2>
+  <p>No separador da turma, reúne sozinha todos os alunos e avaliações, mostra o resultado de cada domínio, a percentagem global, a proposta de nível (1 a 5) e a evolução de período para período. O professor valida a proposta ou ajusta o nível; cada alteração fica registada. Exporta para Excel e PDF.</p>
+
+  <h2 id="passo-profissional">Ensino profissional (módulos/UFCD)</h2>
+  <p>Em «Editar turma» indique os módulos/UFCD da disciplina; cada momento de avaliação pertence a um módulo. A <b>Grelha final · Profissional</b> calcula a classificação de cada módulo (0 a 20) com os domínios e pesos da turma, mostra os módulos concluídos, não concluídos e em avaliação, o percurso de cada aluno e a grelha global da turma. Exporta para Excel e PDF.</p>
+
+  <h2 id="passo-grelhaescola">Usar a grelha de critérios da escola</h2>
+  <p>Em «Editar turma», «Importar grelha da escola» lê os domínios e as percentagens de um Excel, Word ou PDF. Num Excel, encontra também os testes e trabalhos (as perguntas, as cotações e o domínio de cada pergunta) e cria-os na turma, prontos a corrigir. Confirma tudo antes de aplicar e pode usar a mesma grelha noutras turmas.</p>
+
+  <h2 id="passo-anular">Anular e Refazer</h2>
+  <p>O botão «Anular», no topo, desfaz a última alteração (também com Ctrl+Z). Pode carregar várias vezes seguidas. «Refazer» (Ctrl+Y) volta a pôr o que anulou. Dentro de um campo de texto, o Ctrl+Z desfaz só o que escreveu nesse campo.</p>
+
+  <h2 id="passo-pen">Guardar e levar para outro computador</h2>
   <p>Tudo fica guardado automaticamente, cifrado com a sua palavra-passe, neste computador. Para usar noutro computador: «Os meus dados → Guardar também numa pen». Noutro computador abra o PAUTA.html da pen e escolha «Abrir os meus dados». Daí em diante a pen sincroniza sozinha: ao abrir a PAUTA com a pen ligada, ou quando a ligar mais tarde, fica tudo igual nos dois sítios. O botão «Atualizar» (no topo) sincroniza na hora. Sem a palavra-passe ninguém consegue ler os dados — nem a própria PAUTA consegue recuperá-la.</p>
   </section>`;
 }
@@ -2313,7 +2374,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.1';
+const PAUTA_VERSAO = '3.7.2';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2460,6 +2521,8 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Correção: ao escrever a nota de um domínio «sem testes» (ex.: Atitudes) diretamente na pauta do período, a proposta de classificação final já atualiza logo, sem ser preciso sair e voltar a entrar na pauta.',
+  'A página «Como funciona» passa a começar por um índice de situações («O que quer fazer agora?») que salta logo para o passo a passo certo, em vez de uma única lista corrida.',
   'Domínios «sem testes» podem agora ser subdivididos em critérios próprios (ex.: Atitudes = Responsabilidade 50% + Participação 50%), cada um com o seu peso, em «Editar turma». Na pauta do período aparece um botão «Critérios» para classificar cada um; a PAUTA pondera-os e calcula a nota do domínio.',
   'Domínios «sem testes» (ex.: Atitudes): em «Editar turma», marque um domínio como «Sem testes (nota na pauta)». Deixa de aparecer nos momentos de avaliação e passa a ter uma coluna própria, editável, na pauta do período — escreve-se ali diretamente a nota de cada aluno, sem ser preciso criar nenhum momento de avaliação. Se o domínio já tinha notas lançadas em momentos anteriores, a PAUTA aproveita-as automaticamente para não se perderem.',
   'Novas «Grelhas de oralidade»: em «Editar turma» crie uma grelha com os seus próprios parâmetros (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso. Ao criar um momento de avaliação, escolha essa grelha para um domínio; ao corrigir, introduza o valor de cada parâmetro (0 a 20 no secundário, 0 a 100 no 2.º/3.º ciclo, CEF e profissional) e a PAUTA calcula a nota. A «Grelha em branco» desse momento já sai com uma coluna por parâmetro, pronta a imprimir em papel com os logótipos da escola, do professor e da PAUTA.',
@@ -2808,7 +2871,14 @@ document.addEventListener('change', async e => {
   if (t.dataset.direct) { const [sid, did] = t.dataset.direct.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); row.direct ||= {};
     const v = t.value.trim(); const max = isBasic(c) ? 100 : 20;
     if (v === '') delete row.direct[did]; else { const n = Number(v.replace(',', '.')); if (!Number.isFinite(n)) return; row.direct[did] = Math.max(0, Math.min(max, n)); }
-    changed(); const box = $('.dist'); const h = distributionHTML(c, tt); if (box && h) box.outerHTML = h; return; }
+    changed();
+    const s = c.students.find(x => x.id === sid); const tr = t.closest('tr');
+    if (s && tr) { const fg = finalGrade(c, s, tt); const basic = isBasic(c); const neg = fg && fg.pct < 50; const fins = tr.querySelectorAll('td.fin');
+      if (fins[0]) { fins[0].className = 'fin' + (neg ? ' gneg' : ''); fins[0].innerHTML = basic ? `<b>${fg ? fmt(fg.pct, 0) + '%' + (fg.missing.length ? '*' : '') : '—'}</b>` : `<b>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : '—'}</b>`; }
+      if (fins[1]) { fins[1].className = 'fin' + (neg ? ' gneg' : ''); fins[1].innerHTML = basic ? `<b>${fg ? basicLevel(c, fg.pct) : '—'}</b>` : `${fg ? fmt(fg.pct, 0) + '%' : '—'}`; }
+      const finalSel = tr.querySelector('select.final'); if (finalSel && !finalSel.value) finalSel.options[0].textContent = fg ? 'Proposta: ' + (basic ? basicLevel(c, fg.pct) : Math.round(fg.v20)) : '—';
+    }
+    const box = $('.dist'); const h = distributionHTML(c, tt); if (box && h) box.outerHTML = h; return; }
   if (t.dataset.absent) { const m = curMoment(); m.absent ||= {}; if (t.checked) m.absent[t.dataset.absent] = true; else delete m.absent[t.dataset.absent]; changed(); render(); return; }
   if (t.dataset.sn) { const s = c.students.find(x => x.id === t.dataset.sn); const v = parseInt(t.value, 10); s.n = Number.isFinite(v) ? v : null; changed(); render(); return; }
   if (t.dataset.medidas) { const s = c.students.find(x => x.id === t.dataset.medidas); if (t.checked) s.medidas = true; else { delete s.medidas; delete s.medidasNota; } changed(); render(); return; }
