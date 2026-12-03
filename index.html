@@ -171,6 +171,8 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .logo-row{display:flex;align-items:center;gap:12px;margin-top:14px}.logo-row img{height:54px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}.nologo{color:var(--graph);font-size:13px}
 .help{max-width:78ch}.help .steps{padding-left:22px}.help li{margin:0 0 12px}.help h2{font-size:21px;margin:28px 0 8px}
 .drow .rubchk{opacity:.4;transition:opacity .12s}.drow .rubchk:has(input:checked),.drow:hover .rubchk{opacity:1}
+.oralrub{max-width:720px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fbfcfb}
+.oralrubh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.oralrubh .orname{flex:1;height:38px;border:1px solid #cfdad5;border-radius:8px;padding:0 10px;font-weight:600;font-size:15px}
 
 /* rubrica */
 .rubric{display:flex;flex-direction:column;gap:8px}
@@ -472,7 +474,7 @@ function newClass({ name, subject, level, regime, year }) {
   const c = {
     id: uid(), name, subject, level: level || 'secundario', regime: regime || 'periodos', year: year || anoLetivo(),
     cumulative: true, levelCuts: [20, 50, 70, 90], writing: { model: level === 'basico' ? 'prova91' : 'exame639' },
-    domains: makeDomains(subject), students: [], moments: [], created: new Date().toISOString(),
+    domains: makeDomains(subject), students: [], moments: [], oralRubrics: [], created: new Date().toISOString(),
   };
   if (c.level === 'profissional') { c.modules = []; c.modMin = 10; }
   return c;
@@ -673,6 +675,29 @@ function rubricToPoints(c, rub, maxPoints) {
   const R = rubricFor(c); const s = R.score({ ...rub, limits: c.writing?.limits?.[R.id] });
   return s.total === null ? null : round(s.total / R.max * maxPoints, 1);
 }
+
+// ---------------------------------------------------------------- grelhas de oralidade (parâmetros definidos pelo professor)
+// Cada grelha tem parâmetros com nome e peso (%, soma 100). Cada parâmetro é classificado na escala natural
+// da turma: 0–100 pontos no 2.º/3.º ciclo, CEF e profissional por domínio; 0–20 valores no secundário.
+// A média ponderada dos parâmetros está nessa escala e é depois convertida para a cotação do momento (m.scale).
+const oralScale = c => isBasic(c) ? 100 : 20;
+const oralRubrics = c => c.oralRubrics || [];
+const oralRubricWeightSum = r => round(sum((r.params || []).map(p => Number(p.weight) || 0)), 2);
+function newOralRubric(name = 'Grelha de oralidade') {
+  return { id: uid(), name, params: [['Correção linguística', 20], ['Fluência e dicção', 20], ['Organização do discurso', 20], ['Conteúdo e pertinência', 25], ['Postura e comunicação não-verbal', 15]].map(([name, weight]) => ({ id: uid(), name, weight })) };
+}
+/** values = {paramId: número na escala natural (0–100 ou 0–20)}. Devolve {value, complete} na escala natural, ou null se faltar algum parâmetro com peso. */
+function oralRubricScore(r, values, ns) {
+  const params = (r.params || []).filter(p => Number(p.weight) > 0);
+  if (!params.length) return null;
+  const vals = params.map(p => values?.[p.id]);
+  if (vals.some(v => !isNum(v))) return { value: null, complete: false };
+  const W = sum(params.map(p => Number(p.weight) || 0)); if (W <= 0) return null;
+  const value = sum(params.map((p, i) => Number(vals[i]) * (Number(p.weight) || 0))) / W;
+  return { value: Math.max(0, Math.min(ns, value)), complete: true };
+}
+/** Converte a nota (escala natural) para a cotação deste momento (m.scale: 100, 200 ou 20). */
+const oralToPoints = (value, ns, max) => value === null ? null : round(value / ns * max, 1);
 
 // ---------------------------------------------------------------- estado e gravação
 const APP = {
@@ -1217,9 +1242,12 @@ function momentForm(c, existing = null) {
       const opts = isBasic(c) ? [[100, 'pontos (0 a 100)']] : [[200, 'pontos (0 a 200)'], [20, 'valores (0 a 20)']];
       if (existing && !opts.some(o => o[0] === Number(existing.scale))) opts.push([Number(existing.scale) || 200, `0 a ${Number(existing.scale) || 200} (escala com que este momento foi criado)`]);
       if (!opts.some(o => o[0] === Number(m.scale))) m.scale = opts[0][0];
+      const orList = oralRubrics(c);
+      const orPick = orList.length ? `<div class="flabel">Grelha de oralidade (opcional)</div><p class="hint">Para um domínio avaliado com parâmetros próprios (ex.: oralidade), escolha a grelha; ao corrigir, introduz o valor de cada parâmetro e a PAUTA calcula a nota do domínio.</p>
+        <div class="fgrid">${c.domains.filter(d => sel.has(d.id)).map(d => `<label class="f">${esc(d.name)}<select data-oron="${d.id}"><option value="">— sem grelha, nota direta —</option>${orList.map(r => `<option value="${r.id}" ${m.oralRubric?.[d.id] === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`).join('')}</div>` : '';
       qbox.innerHTML = `<div class="scalepick"><span>Vai introduzir a nota de cada domínio em</span>
         ${opts.map(([v, l]) => `<label><input type="radio" name="scale" value="${v}" ${Number(m.scale) === v ? 'checked' : ''}> ${l}</label>`).join('')}</div>
-        <p class="hint">Útil quando corrige em papel: introduz só o resultado final de cada domínio, sem perguntas.${c.domains.some(writingOK) ? ' Na Escrita pode usar a rubrica de exame.' : ''}</p>`;
+        <p class="hint">Útil quando corrige em papel: introduz só o resultado final de cada domínio, sem perguntas.${c.domains.some(writingOK) ? ' Na Escrita pode usar a rubrica de exame.' : ''}</p>${orPick}`;
       return;
     }
     const doms = c.domains.filter(d => sel.has(d.id));
@@ -1274,12 +1302,13 @@ function momentForm(c, existing = null) {
         const t = e.target;
         if (t.dataset.dom) {
           const id = t.dataset.dom;
-          if (m.mode === 'dominios') { m.domainIds = t.checked ? [...new Set([...m.domainIds, id])] : m.domainIds.filter(x => x !== id); }
+          if (m.mode === 'dominios') { m.domainIds = t.checked ? [...new Set([...m.domainIds, id])] : m.domainIds.filter(x => x !== id); if (!t.checked && m.oralRubric) delete m.oralRubric[id]; }
           else if (t.checked) { const d = c.domains.find(x => x.id === id); m.questions.push({ id: uid(), label: nextLabel(id), domainId: id, max: S, rubric: !!(isPortuguese(c) && d.writing) }); sortQuestions(); m._pending = (m._pending || []).filter(x => x !== id); }
           else { if (m.questions.some(q => q.domainId === id && Object.values(m.scores).some(r => isNum(r[q.id])))) { t.checked = true; return mErr('Este domínio já tem pontos lançados. Apague-os primeiro.'); } m.questions = m.questions.filter(q => q.domainId !== id); autoLabels(); m._pending = (m._pending || []).filter(x => x !== id); }
           draw(box); return;
         }
         if (t.name === 'scale') { m.scale = Number(t.value); return; }
+        if (t.dataset.oron) { m.oralRubric ||= {}; if (t.value) m.oralRubric[t.dataset.oron] = t.value; else delete m.oralRubric[t.dataset.oron]; return; }
         if (t.dataset.qr) { const q = m.questions.find(x => x.id === t.dataset.qr); q.rubric = t.checked; }
         if (t.dataset.qsub) { const q = m.questions.find(x => x.id === t.dataset.qsub); if (q) { if (t.value) q.sub = t.value; else delete q.sub; sortQuestions(); draw(box); } return; }
         if (t.dataset.subw) { const [did, sb] = t.dataset.subw.split('|'); const v = parseNum(t.value); m.subw ||= {}; m.subw[did] ||= {}; if (Number.isFinite(v) && v >= 0) m.subw[did][sb] = v; return; }
@@ -1322,6 +1351,7 @@ function momentHTML() {
   const c = cur(), m = curMoment(); const ids = momentDomainIds(c, m); const students = activeStudents(c);
   const D = id => c.domains.find(d => d.id === id);
   const rubricCell = (sid, key, max) => { const v = scoreOf(m, sid, key); return `<button class="rubbtn ${v !== null ? 'has' : ''}" data-rubric="${sid}|${key}|${max}" title="Corrigir com a rubrica de exame">${v !== null ? fmt(v, 1) : 'Rubrica'}</button>`; };
+  const oralCell = (sid, did, max) => { const v = scoreOf(m, sid, did); return `<button class="rubbtn ${v !== null ? 'has' : ''}" data-oral="${sid}|${did}|${max}" title="Classificar com a grelha de oralidade">${v !== null ? fmt(v, 1) : 'Grelha'}</button>`; };
   const hasSub = momentHasSub(m); const RS = hasSub ? 3 : 2; let headS = '';
   let head1 = `<th rowspan="${RS}" class="n">N.º</th><th rowspan="${RS}" class="nm">Aluno</th>`, head2 = '';
   if (m.mode === 'perguntas') {
@@ -1343,7 +1373,8 @@ function momentHTML() {
     } else {
       for (const id of ids) {
         const max = m.scale || 200;
-        cells += `<td class="in wide"><div class="dcell"><input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">${isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
+        const orId = m.oralRubric?.[id]; const rub = orId && oralRubrics(c).find(r => r.id === orId);
+        cells += `<td class="in wide"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
       }
     }
     return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
@@ -1476,6 +1507,35 @@ function openRubric(sid, key, max) {
   });
 }
 
+/** Classifica um domínio avaliado com uma grelha de oralidade (parâmetros definidos pelo professor). */
+function openOralRubric(sid, did, max) {
+  const c = cur(), m = curMoment(); const s = c.students.find(x => x.id === sid);
+  const did2 = did; const rid = m.oralRubric?.[did2]; const R = oralRubrics(c).find(x => x.id === rid);
+  const D = c.domains.find(x => x.id === did2); const ns = oralScale(c);
+  if (!R) return toast('Esta grelha de oralidade já não existe. Escolha outra em «Editar momento».', 4500);
+  const v = { ...(m.oralScores?.[sid]?.[did2] || {}) };
+  const draw = box => {
+    const sc = oralRubricScore(R, v, ns);
+    box.querySelector('#orBody').innerHTML = R.params.map(p => `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}%</small></span><input type="number" min="0" max="${ns}" step="0.5" data-orv="${p.id}" value="${isNum(v[p.id]) ? v[p.id] : ''}" placeholder="0 a ${ns}"></label>`).join('');
+    box.querySelector('#orTotal').innerHTML = !sc || sc.value === null
+      ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>`
+      : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns} · = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos em ${esc(D.name)}</span>`;
+  };
+  const students = activeStudents(c).filter(x => !isAbsent(m, x.id)); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
+  const save = () => { const sc = oralRubricScore(R, v, ns); m.oralScores ||= {}; m.oralScores[sid] ||= {}; m.oralScores[sid][did2] = { ...v }; m.scores[sid] ||= {}; if (!sc || sc.value === null) delete m.scores[sid][did2]; else m.scores[sid][did2] = oralToPoints(sc.value, ns, max); changed(); };
+  modal({
+    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `Escreva o valor de cada parâmetro, de 0 a ${ns}${ns === 20 ? ' valores' : ' pontos'}. A PAUTA pondera pelos pesos e converte para a cotação deste domínio (${fmtMax(max)} pontos).`, wide: true,
+    body: `<div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
+    onOpen: box => {
+      draw(box);
+      box.addEventListener('input', e => { const k = e.target.dataset.orv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n; draw(box); });
+    },
+    actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
+      ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openOralRubric(next.id, did2, max), 10); } }] : []),
+      { label: 'Guardar', kind: 'primary', run: () => { save(); render(); } }],
+  });
+}
+
 // --- distribuição das classificações no período (classificação final decidida; se ainda não houver, a proposta)
 function termDistribution(c, t) {
   const basic = c.level === 'basico'; const out = { values: [], decided: 0 };
@@ -1587,6 +1647,12 @@ function configHTML(c) {
     <p class="hint">A escola tem critérios próprios? Use <b>Importar grelha da escola</b>: a PAUTA lê o ficheiro (Excel, Word ou PDF), mostra os domínios e as percentagens que encontrou e só aplica depois de confirmar. As notas já lançadas não se perdem.</p></section>
   <section><h2>Conteúdos <small style="font-weight:500;color:var(--graph)">(opcional)</small></h2><p class="hint">Só para escolas em que os domínios são gerais (por exemplo Conhecimento, Comunicação…) e os conteúdos da disciplina entram dentro deles. Escreva os conteúdos separados por vírgulas, por exemplo: <i>Educação Literária, Gramática, Leitura, Escrita, Oralidade</i>. Em cada teste, cada pergunta passa a ter o seu domínio e o seu conteúdo, e o mesmo conteúdo pode contar para domínios diferentes. Se deixar em branco, nada muda.</p>
     <div class="f"><input data-conteudos value="${esc(conteudosOf(c).join(', '))}" placeholder="Educação Literária, Gramática, Leitura, Escrita, Oralidade"></div></section>
+  <section><h2>Grelhas de oralidade</h2><p class="hint">Crie uma grelha com os parâmetros que usa para avaliar uma apresentação oral (cada um com o seu peso; têm de somar 100%). Ao criar um momento de avaliação pode escolher uma destas grelhas para um domínio — a PAUTA calcula a nota a partir dos parâmetros e também a pode imprimir em papel para preencher à mão.</p>
+    ${oralRubrics(c).map(r => { const ws2 = oralRubricWeightSum(r); return `<div class="oralrub" data-oralrub="${r.id}">
+      <div class="oralrubh"><input class="orname" data-orname="${r.id}" value="${esc(r.name)}" aria-label="Nome da grelha"><span class="wsum ${Math.abs(ws2 - 100) < 0.01 ? 'ok' : 'bad'}">${fmtMax(ws2)}%</span><button class="btn xs icon danger" data-del-oralrub="${r.id}" aria-label="Apagar grelha">${ic('trash')}</button></div>
+      <div class="dlist">${(r.params || []).map(p => `<div class="drow"><input data-orpname="${r.id}|${p.id}" value="${esc(p.name)}" aria-label="Parâmetro"><span class="wbox"><input data-orpweight="${r.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><button class="btn xs icon" data-del-orparam="${r.id}|${p.id}" aria-label="Apagar parâmetro">${ic('trash')}</button></div>`).join('')}</div>
+      <div class="btnrow left"><button class="btn sm" data-add-orparam="${r.id}">${ic('plus')}Acrescentar parâmetro</button></div></div>`; }).join('')}
+    <div class="btnrow left"><button class="btn sm primary" data-add-oralrub>${ic('plus')}Nova grelha de oralidade</button></div></section>
   ${isPortuguese(c) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
     <label class="f wide">Modelo<select data-cfg="writingModel"><option value="exame639" ${R.id === 'exame639' ? 'selected' : ''}>Exame Nacional 639 (secundário) — A, B, C + correção linguística · 44 pontos</option><option value="prova91" ${R.id === 'prova91' ? 'selected' : ''}>Prova Final 91 (9.º ano) — A, B, C, D, E · 20 pontos</option></select></label>
     <label class="f">Mínimo de palavras<input data-wlim="0" value="${lim[0]}" inputmode="numeric"></label><label class="f">Máximo de palavras<input data-wlim="1" value="${lim[1]}" inputmode="numeric"></label></div>
@@ -1694,17 +1760,25 @@ function printBlank(c, m) {
       if (hasSub) hS += subGroups(qs, q => q.rubric ? rubCols.length + 1 : 1).map(g => `<th colspan="${g.n + (sc ? 1 : 0)}" class="sub">${esc(g.sub || '—')}</th>`).join('') + `<th rowspan="2" class="tot">${sc ? 'Domínio<small>%</small>' : `Total<small>${fmtMax(domainMaxIn(m, id))}</small>`}</th>`;
       h2 += subJoin(m, id, qs.map(q => q.rubric ? rubCols.map(k => `<th class="rub">${esc(q.label)}·${k}</th>`).join('') + `<th>${esc(q.label)}<small>${fmtMax(q.max)}</small></th>` : `<th>${esc(q.label)}<small>${fmtMax(q.max)}</small></th>`), g => `<th class="tot">Nota<small>${fmtMax(sum(g.qs.map(q => Number(q.max) || 0)))}</small></th>`) + (hasSub ? '' : `<th class="tot">Total<small>${fmtMax(domainMaxIn(m, id))}</small></th>`);
     }
-  } else { for (const id of ids) { ncols++; h1 += `<th rowspan="2">${esc(D(id).name)}<small>0–${m.scale || 200}</small></th>`; } }
+  } else {
+    for (const id of ids) {
+      const rub = m.oralRubric?.[id] && oralRubrics(c).find(r => r.id === m.oralRubric[id]);
+      if (rub) { const ps = rub.params.filter(p => Number(p.weight) > 0); ncols += ps.length + 1; h1 += `<th colspan="${ps.length + 1}">${esc(D(id).name)}<small>${esc(rub.name)}</small></th>`; hS += ps.map(p => `<th>${esc(p.name)}<small>${fmtMax(p.weight)}%</small></th>`).join('') + `<th class="tot">Nota<small>0–${oralScale(c)}</small></th>`; }
+      else { ncols++; h1 += `<th rowspan="2">${esc(D(id).name)}<small>0–${m.scale || 200}</small></th>`; }
+    }
+  }
   h1 += `<th rowspan="${RS}" class="tot">%</th>`;
   const nRub = rubricFor(c).params.length + rubricFor(c).errors.length;
-  const blankCells = m.mode === 'perguntas' ? ids.map(id => subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? '<td class="rub"></td>'.repeat(nRub) + '<td></td>' : '<td></td>'), () => '<td class="tot"></td>') + '<td class="tot"></td>').join('') : ids.map(() => '<td></td>').join('');
+  const blankCells = m.mode === 'perguntas' ? ids.map(id => subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? '<td class="rub"></td>'.repeat(nRub) + '<td></td>' : '<td></td>'), () => '<td class="tot"></td>') + '<td class="tot"></td>').join('')
+    : ids.map(id => { const rub = m.oralRubric?.[id] && oralRubrics(c).find(r => r.id === m.oralRubric[id]); return rub ? '<td></td>'.repeat(rub.params.filter(p => Number(p.weight) > 0).length) + '<td class="tot"></td>' : '<td></td>'; }).join('');
   const rows = st.map((s, i) => `<tr><td class="n">${s ? (s.n || '') : ''}</td><td class="nm">${s ? esc(s.name) : ''}</td>${blankCells}<td class="tot"></td></tr>`).join('');
   const fs = ncols > 26 ? 7 : ncols > 18 ? 8 : 9;
   const writing = m.mode === 'perguntas' && m.questions.some(q => q.rubric);
   const R = rubricFor(c);
+  const oralUsed = m.mode === 'dominios' ? [...new Set(Object.values(m.oralRubric || {}))].map(rid => oralRubrics(c).find(r => r.id === rid)).filter(Boolean) : [];
   printDoc(`<div class="pdoc" style="--fs:${fs}pt">${docHeader(c, 'Grelha de correção — ' + m.name, momentWhen(c, m) + (m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''))}
     <table class="pt blank"><thead><tr>${h1}</tr>${hS ? `<tr>${hS}</tr>` : ''}${h2 ? `<tr>${h2}</tr>` : ''}</thead><tbody>${rows}</tbody></table>
-    <footer class="pf"><span>${isBasic(c) ? 'Cada domínio é cotado até 100 pontos (resultado em %).' : 'Cada domínio é convertido para 200 pontos (20 valores).'} % do teste = média dos domínios avaliados.${licenseLine() ? ' <b>' + esc(licenseLine()) + '.</b>' : ''}${writing ? ` Escrita: ${esc(R.name)} — ${R.params.map(p => p.key + ' ' + p.name).join(' · ')} · ${R.errors.map(e => e.name).join(' · ')} (máx. ${R.max}).` : ''}</span>${pautaMark()}</footer></div>`, { landscape: ncols > 8, title: 'Grelha ' + m.name });
+    <footer class="pf"><span>${isBasic(c) ? 'Cada domínio é cotado até 100 pontos (resultado em %).' : 'Cada domínio é convertido para 200 pontos (20 valores).'} % do teste = média dos domínios avaliados.${licenseLine() ? ' <b>' + esc(licenseLine()) + '.</b>' : ''}${writing ? ` Escrita: ${esc(R.name)} — ${R.params.map(p => p.key + ' ' + p.name).join(' · ')} · ${R.errors.map(e => e.name).join(' · ')} (máx. ${R.max}).` : ''}${oralUsed.length ? ` ${oralUsed.map(r => `${esc(r.name)}: cada parâmetro de 0 a ${oralScale(c)}, ponderado pelo peso indicado.`).join(' ')}` : ''}</span>${pautaMark()}</footer></div>`, { landscape: ncols > 8, title: 'Grelha ' + m.name });
 }
 
 // ---------------------------------------------------------------- pauta do período (A4, 30 alunos)
@@ -2186,7 +2260,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.5.2';
+const PAUTA_VERSAO = '3.6.0';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2333,6 +2407,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Novas «Grelhas de oralidade»: em «Editar turma» crie uma grelha com os seus próprios parâmetros (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso. Ao criar um momento de avaliação, escolha essa grelha para um domínio; ao corrigir, introduza o valor de cada parâmetro (0 a 20 no secundário, 0 a 100 no 2.º/3.º ciclo, CEF e profissional) e a PAUTA calcula a nota. A «Grelha em branco» desse momento já sai com uma coluna por parâmetro, pronta a imprimir em papel com os logótipos da escola, do professor e da PAUTA.',
   '«Comparar turmas» › comparação por domínio com novo visual: um cartão por domínio, com uma barra colorida por turma e a média no fim, em vez da tabela simples.',
   '«Comparar turmas» com novo visual: cartões por turma e um mapa de calor (vermelho/amarelo/verde) na comparação por domínio.',
   'Em «Definições» › «Cópia automática na nuvem»: escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalada no computador e a PAUTA escreve lá, todos os dias e sem precisar de fazer nada, uma cópia cifrada dos dados. Protege contra perder o computador e a pen ao mesmo tempo.',
@@ -2454,11 +2529,13 @@ function copyClassSetup(src, dest, { moments = false, students = false } = {}) {
   dest.domains = src.domains.map(d => { const id = uid(); map[d.id] = id; return { ...JSON.parse(JSON.stringify(d)), id }; });
   dest.levelCuts = (src.levelCuts || [20, 50, 70, 90]).slice(); dest.cumulative = src.cumulative !== false;
   dest.writing = JSON.parse(JSON.stringify(src.writing || { model: dest.level === 'basico' ? 'prova91' : 'exame639' }));
+  const ormap = {}; dest.oralRubrics = (src.oralRubrics || []).map(r => { const id = uid(); ormap[r.id] = id; return { ...JSON.parse(JSON.stringify(r)), id }; });
   const mmap = {}; if (src.modules?.length) { dest.modules = src.modules.map(x => { const id = uid(); mmap[x.id] = id; return { ...x, id }; }); dest.modMin = isNum(src.modMin) ? src.modMin : 10; }
   if (moments) dest.moments = src.moments.map(m => {
-    const n = JSON.parse(JSON.stringify(m)); n.id = uid(); n.created = Date.now() + Math.random(); n.scores = {}; n.rubrics = {}; n.absent = {}; n.na = {};
+    const n = JSON.parse(JSON.stringify(m)); n.id = uid(); n.created = Date.now() + Math.random(); n.scores = {}; n.rubrics = {}; n.oralScores = {}; n.absent = {}; n.na = {};
     n.questions = (n.questions || []).filter(q => map[q.domainId]).map(q => ({ ...q, id: uid(), domainId: map[q.domainId] }));
     n.domainIds = (n.domainIds || []).filter(id => map[id]).map(id => map[id]);
+    if (n.oralRubric) n.oralRubric = Object.fromEntries(Object.entries(n.oralRubric).filter(([did]) => map[did]).map(([did, rid]) => [map[did], ormap[rid]]).filter(([, rid]) => rid));
     if (n.term >= terms(dest).length) n.term = terms(dest).length - 1;
     if (n.moduleId) n.moduleId = mmap[n.moduleId] || '';
     return n;
@@ -2563,12 +2640,17 @@ document.addEventListener('click', async e => {
   if (a('[data-cmp-excel]')) return compareExcelClick().catch(err => toast('Não foi possível criar o Excel: ' + err.message));
   if ((el = a('[data-fill]'))) { const [key, max, label] = el.dataset.fill.split('|'); return fillColumn(key, Number(max), label); }
   if ((el = a('[data-rubric]'))) { const [sid, key, max] = el.dataset.rubric.split('|'); if (isAbsent(curMoment(), sid)) return; return openRubric(sid, key, Number(max)); }
+  if ((el = a('[data-oral]'))) { const [sid, did, max] = el.dataset.oral.split('|'); if (isAbsent(curMoment(), sid)) return; return openOralRubric(sid, did, Number(max)); }
   if (a('[data-add-students]')) return addStudentsDialog(cur());
   if ((el = a('[data-left]'))) { const s = cur().students.find(x => x.id === el.dataset.left); s.left = true; changed(); render(); return toast(`${s.name} saiu da turma. As notas ficam guardadas.`); }
   if ((el = a('[data-back-student]'))) { const s = cur().students.find(x => x.id === el.dataset.backStudent); delete s.left; changed(); return render(); }
   if ((el = a('[data-del-student]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.delStudent); if (await confirmBox('Apagar ' + esc(s.name) + '?', 'Apaga o aluno e todas as suas notas. Se o aluno saiu da turma, use antes «Saiu da turma».', 'Apagar', true)) { c.students = c.students.filter(x => x !== s); c.moments.forEach(m => { delete m.scores[s.id]; delete m.rubrics?.[s.id]; delete m.absent?.[s.id]; delete m.na?.[s.id]; }); changed(); render(); } return; }
   if (a('[data-add-domain]')) { cur().domains.push({ id: uid(), name: 'Novo domínio', weight: 0, writing: false }); changed(); render(); setTimeout(() => $$('[data-dname]').at(-1)?.select(), 30); return; }
   if ((el = a('[data-del-domain]'))) { const c = cur(); const d = c.domains.find(x => x.id === el.dataset.delDomain); const used = c.moments.some(m => momentDomainIds(c, m).includes(d.id)); if (used) return toast('Este domínio é usado em momentos de avaliação. Retire-o primeiro desses momentos.', 4500); c.domains = c.domains.filter(x => x !== d); changed(); return render(); }
+  if (a('[data-add-oralrub]')) { const c = cur(); c.oralRubrics ||= []; c.oralRubrics.push(newOralRubric()); changed(); render(); setTimeout(() => $$('[data-orname]').at(-1)?.select(), 30); return; }
+  if ((el = a('[data-del-oralrub]'))) { const c = cur(); const id = el.dataset.delOralrub; const used = c.moments.some(m => Object.values(m.oralRubric || {}).includes(id)); if (used) return toast('Esta grelha está a ser usada num momento de avaliação. Retire-a primeiro desse momento.', 4500); if (!(await confirmBox('Apagar esta grelha de oralidade?', 'As notas já lançadas com esta grelha não se perdem, mas deixa de poder editá-la.', 'Apagar', true))) return; c.oralRubrics = (c.oralRubrics || []).filter(r => r.id !== id); changed(); return render(); }
+  if ((el = a('[data-add-orparam]'))) { const r = (cur().oralRubrics || []).find(x => x.id === el.dataset.addOrparam); r.params.push({ id: uid(), name: 'Novo parâmetro', weight: 0 }); changed(); render(); setTimeout(() => $$('[data-orpname]').at(-1)?.select(), 30); return; }
+  if ((el = a('[data-del-orparam]'))) { const [rid, pid] = el.dataset.delOrparam.split('|'); const r = (cur().oralRubrics || []).find(x => x.id === rid); r.params = r.params.filter(p => p.id !== pid); changed(); return render(); }
   if (a('[data-del-class]')) { const c = cur(); if (await confirmBox('Apagar a turma ' + esc(c.name) + '?', 'Apaga a turma, os alunos e todas as notas. Não pode ser desfeito.', 'Apagar turma', true)) { APP.state.classes = APP.state.classes.filter(x => x !== c); changed(); go('home'); } return; }
   if (a('[data-del-logo]')) { APP.state.teacher.logo = ''; changed(); return render(); }
   if (a('[data-del-tlogo]')) { APP.state.teacher.teacherLogo = ''; changed(); return render(); }
@@ -2653,6 +2735,9 @@ document.addEventListener('input', e => {
   if (t.dataset.mednota) { const s = c.students.find(x => x.id === t.dataset.mednota); s.medidasNota = t.value; changed(); return; }
   if (t.dataset.dname) { c.domains.find(d => d.id === t.dataset.dname).name = t.value; changed(); return; }
   if (t.dataset.dweight) { const v = parseNum(t.value); if (Number.isFinite(v) && v >= 0) { c.domains.find(d => d.id === t.dataset.dweight).weight = v; changed(); const ws = weightSum(c); const el = $('.wsum'); if (el) { el.textContent = fmtMax(ws) + '%'; el.className = 'wsum ' + (Math.abs(ws - 100) < 0.01 ? 'ok' : 'bad'); } } return; }
+  if (t.dataset.orname) { const r = (c.oralRubrics || []).find(x => x.id === t.dataset.orname); if (r) { r.name = t.value; changed(); } return; }
+  if (t.dataset.orpname) { const [rid, pid] = t.dataset.orpname.split('|'); const r = (c.oralRubrics || []).find(x => x.id === rid); const p = r?.params.find(x => x.id === pid); if (p) { p.name = t.value; changed(); } return; }
+  if (t.dataset.orpweight) { const [rid, pid] = t.dataset.orpweight.split('|'); const v = parseNum(t.value); if (Number.isFinite(v) && v >= 0) { const r = (c.oralRubrics || []).find(x => x.id === rid); const p = r?.params.find(x => x.id === pid); if (p) { p.weight = v; changed(); const ws2 = oralRubricWeightSum(r); const box = t.closest('[data-oralrub]'); const el = box?.querySelector('.wsum'); if (el) { el.textContent = fmtMax(ws2) + '%'; el.className = 'wsum ' + (Math.abs(ws2 - 100) < 0.01 ? 'ok' : 'bad'); } } } return; }
   if (t.dataset.teacher) { APP.state.teacher[t.dataset.teacher] = t.value; changed(); return; }
   if (t.dataset.cfg && t.tagName === 'INPUT' && t.type !== 'checkbox') { c[t.dataset.cfg] = t.value; changed(); renderSide(); return; }
 });
