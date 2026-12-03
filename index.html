@@ -85,6 +85,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}.phead h2{margin:0;font-size:23px}.phead p{margin:5px 0 0;color:var(--graph);max-width:70ch}
 .alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn)}
 .alert.soft{background:#f1f5f3;border-color:var(--line)}.alert.soft .ic{color:var(--ink3)}
+.alert.neg{background:#fdf0ee;border-color:#f3c7bf}.alert.neg .ic{color:var(--bad)}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px}.empty.sm{padding:34px 20px;border-radius:12px}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
@@ -1592,6 +1593,27 @@ function termDistribution(c, t) {
   out.mean = n ? sum(out.values) / n : null; out.n = n; out.basic = basic;
   return out;
 }
+function negativeStudents(c, t) {
+  const basic = c.level === 'basico'; const out = [];
+  for (const s of activeStudents(c)) {
+    const fin = c.termNotes?.[t]?.[s.id]?.final; let v = null, decided = false;
+    if (isNum(fin)) { v = Number(fin); decided = true; }
+    else { const fg = finalGrade(c, s, t); if (fg) v = basic ? basicLevel(c, fg.pct) : Math.round(fg.v20); }
+    if (v === null) continue;
+    if (basic ? v < 3 : v < 10) out.push({ name: s.name, label: basic ? 'Nível ' + v : v + ' val.', decided });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+}
+function refreshDistBoxes(c, t) {
+  const box = $('.dist'); const h = distributionHTML(c, t); if (box && h) box.outerHTML = h;
+  const neg = $('.alert.neg'); const nh = negativeNamesHTML(c, t);
+  if (neg) { if (nh) neg.outerHTML = nh; else neg.remove(); }
+  else if (nh) { const after = $('.dist'); if (after) after.insertAdjacentHTML('afterend', nh); }
+}
+function negativeNamesHTML(c, t) {
+  const neg = negativeStudents(c, t); if (!neg.length) return '';
+  return `<div class="alert neg">${ic('help')}<span><b>${neg.length} aluno${neg.length === 1 ? '' : 's'} com negativa</b> neste período: ${neg.map(n => `${esc(n.name)} (${n.label}${n.decided ? '' : ', proposta'})`).join(', ')}.</span></div>`;
+}
 function distributionHTML(c, t) {
   const d = termDistribution(c, t); if (!d.n) return '';
   const max = Math.max(1, ...d.bins.map(b => b.count));
@@ -1633,6 +1655,7 @@ function pautaScreenHTML(c) {
   return `<div class="phead"><div><h2>Pauta do ${esc(T)}</h2><p>Por domínio: a nota de cada momento (${basic ? 'em %' : '0–20'}), a média e o valor ponderado pelo peso. A PAUTA calcula a proposta; à direita regista a autoavaliação, a classificação final que decide e observações.${c.cumulative && t > 0 ? ' Inclui os momentos dos períodos anteriores (avaliação contínua).' : ''}</p></div>
     <div class="btnrow"><button class="btn primary" data-print-pauta>${ic('print')}Imprimir pauta (A4, 30 alunos)</button><button class="btn" data-excel-pauta>${ic('excel')}Excel</button><button class="btn" data-inovar>${ic('check')}Passar para o Inovar</button></div></div>
     ${distributionHTML(c, t)}
+    ${negativeNamesHTML(c, t)}
     ${missing.size ? `<div class="alert soft">${ic('help')}<span>Notas em falta: ${[...missing].map(([d, n]) => `<b>${esc(d)}</b> (${n === students.length ? 'todos os alunos' : n + ' aluno' + (n === 1 ? '' : 's')})`).join(', ')}. Nesses casos a classificação (assinalada com *) é calculada com os restantes domínios, redistribuindo os pesos.</span></div>` : ''}
     ${students.length ? `<div class="tablewrap"><table class="grade pauta"><thead><tr>${head1}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty sm"><p>Adicione alunos para ver a pauta.</p></div>'}
     ${moms.length ? `<p class="legend">${moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ` (${esc(terms(c)[m.term])})` : ''}${Number(m.weight) === 2 ? ' — conta a dobrar' : ''}`).join(' · ')}</p>` : ''}`;
@@ -2374,7 +2397,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.3';
+const PAUTA_VERSAO = '3.7.4';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2531,6 +2554,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Pauta do período: passa a mostrar logo uma lista com os nomes dos alunos com negativa no período (antes só havia a percentagem de positivas e as células a vermelho).',
   'Correção importante: a PAUTA da pen/exe nunca conseguia detetar nem instalar atualizações (o pedido à Internet era bloqueado por regras de segurança do próprio browser). Passa a usar outra via que não tem esse problema — a partir de agora, a verificação e a atualização na pen voltam a funcionar.',
   'Correção: ao escrever a nota de um domínio «sem testes» (ex.: Atitudes) diretamente na pauta do período, a proposta de classificação final já atualiza logo, sem ser preciso sair e voltar a entrar na pauta.',
   'A página «Como funciona» passa a começar por um índice de situações («O que quer fazer agora?») que salta logo para o passo a passo certo, em vez de uma única lista corrida.',
@@ -2878,7 +2902,7 @@ document.addEventListener('change', async e => {
   if (t.dataset.tn) { const [sid, k] = t.dataset.tn.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); const v = t.value.trim(); const before = row[k];
     if (v === '') delete row[k]; else row[k] = k === 'obs' ? v : Number(v.replace(',', '.'));
     if (k === 'final' && before !== row[k]) { const prop = proposalOf(c, c.students.find(x => x.id === sid), tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste'); }
-    changed(); if (view.tab === 'grelha') return render(); if (k === 'final') { const box = $('.dist'); const h = distributionHTML(c, tt); if (box && h) box.outerHTML = h; } return; }
+    changed(); if (view.tab === 'grelha') return render(); if (k === 'final') refreshDistBoxes(c, tt); return; }
   if (t.dataset.direct) { const [sid, did] = t.dataset.direct.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); row.direct ||= {};
     const v = t.value.trim(); const max = isBasic(c) ? 100 : 20;
     if (v === '') delete row.direct[did]; else { const n = Number(v.replace(',', '.')); if (!Number.isFinite(n)) return; row.direct[did] = Math.max(0, Math.min(max, n)); }
@@ -2889,7 +2913,7 @@ document.addEventListener('change', async e => {
       if (fins[1]) { fins[1].className = 'fin' + (neg ? ' gneg' : ''); fins[1].innerHTML = basic ? `<b>${fg ? basicLevel(c, fg.pct) : '—'}</b>` : `${fg ? fmt(fg.pct, 0) + '%' : '—'}`; }
       const finalSel = tr.querySelector('select.final'); if (finalSel && !finalSel.value) finalSel.options[0].textContent = fg ? 'Proposta: ' + (basic ? basicLevel(c, fg.pct) : Math.round(fg.v20)) : '—';
     }
-    const box = $('.dist'); const h = distributionHTML(c, tt); if (box && h) box.outerHTML = h; return; }
+    refreshDistBoxes(c, tt); return; }
   if (t.dataset.absent) { const m = curMoment(); m.absent ||= {}; if (t.checked) m.absent[t.dataset.absent] = true; else delete m.absent[t.dataset.absent]; changed(); render(); return; }
   if (t.dataset.sn) { const s = c.students.find(x => x.id === t.dataset.sn); const v = parseInt(t.value, 10); s.n = Number.isFinite(v) ? v : null; changed(); render(); return; }
   if (t.dataset.medidas) { const s = c.students.find(x => x.id === t.dataset.medidas); if (t.checked) s.medidas = true; else { delete s.medidas; delete s.medidasNota; } changed(); render(); return; }
