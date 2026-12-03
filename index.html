@@ -2313,7 +2313,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.0';
+const PAUTA_VERSAO = '3.7.1';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2460,6 +2460,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Domínios «sem testes» podem agora ser subdivididos em critérios próprios (ex.: Atitudes = Responsabilidade 50% + Participação 50%), cada um com o seu peso, em «Editar turma». Na pauta do período aparece um botão «Critérios» para classificar cada um; a PAUTA pondera-os e calcula a nota do domínio.',
   'Domínios «sem testes» (ex.: Atitudes): em «Editar turma», marque um domínio como «Sem testes (nota na pauta)». Deixa de aparecer nos momentos de avaliação e passa a ter uma coluna própria, editável, na pauta do período — escreve-se ali diretamente a nota de cada aluno, sem ser preciso criar nenhum momento de avaliação. Se o domínio já tinha notas lançadas em momentos anteriores, a PAUTA aproveita-as automaticamente para não se perderem.',
   'Novas «Grelhas de oralidade»: em «Editar turma» crie uma grelha com os seus próprios parâmetros (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso. Ao criar um momento de avaliação, escolha essa grelha para um domínio; ao corrigir, introduza o valor de cada parâmetro (0 a 20 no secundário, 0 a 100 no 2.º/3.º ciclo, CEF e profissional) e a PAUTA calcula a nota. A «Grelha em branco» desse momento já sai com uma coluna por parâmetro, pronta a imprimir em papel com os logótipos da escola, do professor e da PAUTA.',
   '«Comparar turmas» › comparação por domínio com novo visual: um cartão por domínio, com uma barra colorida por turma e a média no fim, em vez da tabela simples.',
