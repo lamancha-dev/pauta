@@ -2417,7 +2417,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.17';
+const PAUTA_VERSAO = '3.7.18';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2587,6 +2587,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Síntese do aluno: o texto gerado automaticamente passa a usar articuladores («quanto a...», «por outro lado», «relativamente a...») entre as frases, para ler como um parágrafo e não como uma lista de frases soltas.',
   'Momentos de avaliação: lista repensada de raiz — cada teste/trabalho numa linha compacta, com nome, data e domínios de um relance, progresso alinhado à direita e as opções menos usadas escondidas no botão «⋯».',
   'Momentos de avaliação: cada cartão passa a ter um fundo verde muito suave, para se distinguirem melhor uns dos outros na lista.',
   'Momentos de avaliação: a barra de progresso ficou mais curta e alinhada à direita, em vez de esticada a toda a largura.',
@@ -3693,6 +3694,15 @@ function medidasFrase(med, quem, periodo) {
 // ---- texto da síntese de um aluno
 const sintRec = (c, t, sid) => c.sinteses?.[t]?.[sid] || null;
 function sintEfetiva(c, s, t) { return sintRec(c, t, s.id) || { sel: sintSugestoes(c, s, t), med: [], virtual: true }; }
+const SINT_CONN = {
+  evol: 'Quanto à evolução ao longo do período, ',
+  dom: 'Em termos de desempenho por domínio, ',
+  emp: 'No que respeita ao empenho e à participação, ',
+  comp: 'Relativamente ao comportamento, ',
+  org: 'Quanto aos métodos de trabalho, ',
+  ass: 'No que diz respeito à assiduidade, ',
+  rec: 'Como recomendação para o período seguinte, ',
+};
 function gerarSintese(c, s, t, rec = sintEfetiva(c, s, t)) {
   const ctx = sintContext(c, s, t); const sel = new Set(rec.sel || []); const out = [];
   for (const cat of SINT_CATS) {
@@ -3701,9 +3711,15 @@ function gerarSintese(c, s, t, rec = sintEfetiva(c, s, t)) {
       if (f) out.push({ t: f, subj: false });
       continue;
     }
+    let idxInCat = 0;
     for (const f of frasesDe('s', cat, { todas: true })) {
       if (!sel.has(f.id)) continue; if (f.req && !ctx.has[f.req]) continue;
-      out.push({ t: fillTokens(f.t, ctx).trim(), subj: f.t.includes('{S}') });
+      let txt = fillTokens(f.t, ctx).trim();
+      // junta as frases com articuladores, para o texto ler-se como um parágrafo e não uma lista
+      const conn = cat.id === 'aprov' ? '' : cat.id === 'dom' && idxInCat > 0 ? 'Por outro lado, ' : (SINT_CONN[cat.id] || '');
+      if (conn) txt = conn + txt.charAt(0).toLowerCase() + txt.slice(1);
+      out.push({ t: txt, subj: f.t.includes('{S}') });
+      idxInCat++;
     }
   }
   if (!out.length) return '';
