@@ -141,7 +141,21 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .dcell{display:flex;align-items:center;gap:6px;justify-content:center}.dcell input[data-s]{width:72px}.dcell small{color:var(--graph);font-size:11.5px;min-width:52px;text-align:left}
 .rubbtn{min-width:70px;height:34px;padding:0 10px;border-radius:7px;border:1.5px dashed #e6a2aa;background:var(--pen3);color:var(--pen2);font-weight:700;font-size:12.5px}
 .rubbtn.has{border:0;border-bottom:1.5px solid #c3d1ca;border-radius:4px 4px 0 0;background:#f7f9f8;color:var(--pen);font-size:13.5px}.rubbtn:hover{border-color:var(--ink)}
-.grade.pauta td.dt{background:#f1f6f3}.grade.pauta td.fin{background:#fff;color:var(--pen);font-weight:700}.grade.pauta th.fin{background:var(--pen3)}
+.grade.pauta td.dt{background:#f1f6f3}.grade.pauta td.fin{background:var(--pen3);color:var(--pen2);font-weight:700;font-size:14.5px}.grade.pauta th.fin{background:var(--pen3)}
+/* pauta do período — retoque visual: mesma estrutura de colunas, cabeçalho e linhas mais claros */
+.grade.pauta thead th{background:var(--ink);color:#fff}
+.grade.pauta thead .nm{background:var(--ink);color:#fff}
+.grade.pauta thead tr:nth-child(2) th{background:var(--ink2);color:#eafaf1}
+.grade.pauta .dg{background:#d9ebe2!important;color:var(--ink)}
+.grade.pauta .dg.fin,.grade.pauta th.fin{background:var(--pen3)!important;color:var(--pen2)}
+.grade.pauta tbody tr:nth-child(even) td{background:#f6faf8}
+.grade.pauta tbody tr:nth-child(even) td.nm{background:#f6faf8}
+.grade.pauta tbody tr:nth-child(even) td.dt{background:#eef5f1}
+.grade.pauta tbody tr:nth-child(even) td.fin{background:#ffe9d6}
+.grade.pauta tbody tr:hover td{background:#eef6f1}
+.grade.pauta tbody tr:hover td.nm{background:#eef6f1}
+.grade.pauta td.nm{color:var(--ink);font-weight:700}
+.grade.pauta td.tn select.final{background:#fff7f0;border-color:#e6b58f}
 .legend{color:var(--graph);font-size:12.5px;margin:12px 0 0}
 
 /* alunos */
@@ -2417,7 +2431,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.18';
+const PAUTA_VERSAO = '3.7.19';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2587,6 +2601,8 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Balanço da turma: o texto gerado também passa a usar articuladores entre as frases, tal como a síntese do aluno.',
+  'Pauta do período: a grelha ficou mais clara — cabeçalho verde, linhas alternadas e a coluna «Proposta» mais destacada — mantendo exatamente as mesmas colunas (cada teste, média e ponderação de cada domínio).',
   'Síntese do aluno: o texto gerado automaticamente passa a usar articuladores («quanto a...», «por outro lado», «relativamente a...») entre as frases, para ler como um parágrafo e não como uma lista de frases soltas.',
   'Momentos de avaliação: lista repensada de raiz — cada teste/trabalho numa linha compacta, com nome, data e domínios de um relance, progresso alinhado à direita e as opções menos usadas escondidas no botão «⋯».',
   'Momentos de avaliação: cada cartão passa a ter um fundo verde muito suave, para se distinguirem melhor uns dos outros na lista.',
@@ -3764,6 +3780,14 @@ function balSugestoes(c, t, S = balStats(c, t)) {
 }
 const balRec = (c, t) => c.balanco?.[t] || null;
 function balEfetivo(c, t) { return balRec(c, t) || { sel: balSugestoes(c, t), med: [], virtual: true }; }
+const BAL_CONN = {
+  neg: 'Quanto às classificações negativas, ',
+  evol: 'Em relação à evolução, ',
+  dom: 'Em termos de desempenho por domínio, ',
+  emp: 'No que respeita ao empenho e à participação, ',
+  comp: 'Relativamente ao comportamento, ',
+  estr: 'Para o período seguinte, ',
+};
 function gerarBalanco(c, t, rec = balEfetivo(c, t)) {
   const ctx = balContext(c, t); const sel = new Set(rec.sel || []); const out = [];
   for (const cat of BAL_CATS) {
@@ -3774,7 +3798,16 @@ function gerarBalanco(c, t, rec = balEfetivo(c, t)) {
       if (rec.medAlunos && nMed) out.push(`${nMed} aluno${nMed === 1 ? ' beneficiou' : 's beneficiaram'} de medidas universais definidas individualmente.`);
       continue;
     }
-    for (const f of frasesDe('b', cat, { todas: true })) { if (!sel.has(f.id)) continue; if (f.req && !ctx.has[f.req]) continue; out.push(fillTokens(f.t, ctx).trim()); }
+    let idxInCat = 0;
+    for (const f of frasesDe('b', cat, { todas: true })) {
+      if (!sel.has(f.id)) continue; if (f.req && !ctx.has[f.req]) continue;
+      let txt = fillTokens(f.t, ctx).trim();
+      // junta as frases com articuladores, para o texto ler-se como um parágrafo e não uma lista
+      const conn = cat.id === 'aprov' ? '' : cat.id === 'dom' && idxInCat > 0 ? 'Por outro lado, ' : (BAL_CONN[cat.id] || '');
+      if (conn) txt = conn + txt.charAt(0).toLowerCase() + txt.slice(1);
+      out.push(txt);
+      idxInCat++;
+    }
   }
   return out.filter(Boolean).join(' ');
 }
