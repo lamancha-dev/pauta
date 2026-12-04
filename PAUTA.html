@@ -104,7 +104,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* momentos */
 .mlist{display:flex;flex-direction:column;gap:12px}
-.mcard{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.mcard{border:1px solid var(--line);border-radius:14px;background:var(--mark2);overflow:hidden}
 .mhead2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px}
 .mhead2:hover .mtitles b{color:var(--ink3)}
 .mhead2 .cavatar{width:50px;height:50px;border-radius:10px;font-size:17px}
@@ -112,7 +112,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .mtitles b{font:600 18px/1.25 var(--serif);display:block;color:var(--ink)}.mtitles .csub{color:var(--graph);font-size:12.5px}
 .mbody2{padding:0 18px 6px;display:flex;flex-direction:column;gap:10px}
 .mprog{display:flex;align-items:center;gap:10px;align-self:flex-end}
-.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mark2);color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:#fff;color:var(--ink3)}
 .mprog small{color:var(--graph);font-size:12.5px;white-space:nowrap;order:-1}.mprog .bar{width:120px;flex:none;display:block;height:6px;border-radius:9px;background:#e5ece8;overflow:hidden}.mprog .bar i{display:block;height:100%;background:var(--ink3);border-radius:9px}
 .mtools{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px dashed var(--line);margin-top:6px}
 
@@ -2418,7 +2418,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.15';
+const PAUTA_VERSAO = '3.7.16';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2588,6 +2588,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Momentos de avaliação: cada cartão passa a ter um fundo verde muito suave, para se distinguirem melhor uns dos outros na lista.',
   'Momentos de avaliação: a barra de progresso ficou mais curta e alinhada à direita, em vez de esticada a toda a largura.',
   'Retoques visuais: lista de Alunos com linhas separadas, Balanço da turma com etiquetas de cor em vez de texto simples, e Definições organizadas em blocos.',
   'Momentos de avaliação: a faixa verde a toda a largura (que ficava pesada com muitos testes seguidos) voltou a ser só o selo à esquerda, sobre fundo branco.',
