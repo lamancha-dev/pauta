@@ -104,14 +104,16 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* momentos */
 .mlist{display:flex;flex-direction:column;gap:12px}
-.mcard{border:1px solid var(--line);border-radius:12px;background:#fff}
-.mmain{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr 220px;gap:18px;align-items:center;width:100%;padding:16px 18px}
-.mmain:hover .minfo b{color:var(--ink3)}
-.mshort{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;background:var(--ink);color:#fff;font:600 18px var(--serif)}
-.minfo b{font:600 19px/1.25 var(--serif);display:block}.minfo small{color:var(--graph)}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.chip{font-size:12px;padding:2px 9px;border-radius:5px;background:#ecf2ef;color:var(--ink2)}
+.mcard{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.mhead2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;background:var(--ink)}
+.mhead2:hover{background:var(--ink2)}
+.mtitles{flex:1;min-width:0}
+.mtitles b{font:600 18px/1.25 var(--serif);display:block;color:#fff}.mtitles .csub{color:#bcd8cb;font-size:12.5px}
+.mbody2{padding:14px 18px 6px;display:flex;flex-direction:column;gap:10px}
+.mprog{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mark2);color:var(--ink3)}
 .mprog small{color:var(--graph);font-size:12.5px}.bar{display:block;height:6px;border-radius:9px;background:#e5ece8;overflow:hidden;margin-bottom:7px}.bar i{display:block;height:100%;background:var(--ink3);border-radius:9px}
-.mtools{display:flex;gap:7px;flex-wrap:wrap;padding:10px 18px;border-top:1px dashed var(--line);border-radius:0 0 12px 12px}
+.mtools{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 16px}
 
 /* tabelas de notas */
 .tiphint{display:block;color:var(--graph);font-size:13px;margin:0 0 10px;line-height:1.9}.tiphint .ic{color:var(--ok);vertical-align:-4px;margin-right:6px}.tiphint kbd{margin:0 1px}
@@ -274,13 +276,14 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .grade.results tr.low td{background:var(--pen3)}
 .grade td.gneg,.res.gneg{background:#fdf0ee!important}.grade td.gneg b,.res.gneg b{color:var(--bad)}
 .cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:28px}
-.cmpcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px 22px 18px 24px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
-.cmpcard::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--pen)}
-.cmpcard.wlow::before{background:var(--bad)}
-.cmphead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.cmphead b{font:600 21px/1.15 var(--serif);letter-spacing:-.01em}
-.cmppct{font:700 30px/1 var(--serif);color:var(--ok)}
-.cmppct.low{color:var(--bad)}
+.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px #0b2a2214;overflow:hidden}
+.cmphead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--ink)}
+.cmpcard.wlow .cmphead2{background:var(--bad)}
+.cmptitles{flex:1;min-width:0}
+.cmptitles b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff}.cmptitles .csub{color:#bcd8cb;font-size:12px}
+.cmpcard.wlow .cmptitles .csub{color:#ffd6cf}
+.cmppct{font:700 26px/1 var(--serif);color:#fff;flex:none}
+.cmpbody{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px}
 .cmpbarwrap{height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .cmpbar{height:100%;border-radius:5px;background:var(--ok)}
 .cmpbar.low{background:var(--bad)}
@@ -1109,15 +1112,16 @@ function compareHTML() {
   const heatFg = v => v === null ? 'inherit' : v < 50 ? '#b42318' : v < 70 ? '#a0620a' : '#0b4d3e';
   const cards = data.map(x => {
     const low = x.media !== null && x.media < 50;
+    const initials = esc(x.c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
     return `<div class="cmpcard${low ? ' wlow' : ''}">
-      <div class="cmphead"><div><b>${esc(x.c.name)}</b><div class="csub">${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}</div></div>
+      <div class="cmphead2"><span class="cavatar">${initials}</span><div class="cmptitles"><b>${esc(x.c.name)}</b><span class="csub">${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}</span></div>
         <div class="cmppct${low ? ' low' : ''}">${x.media !== null ? fmt(x.media, 0) + '%' : '—'}</div></div>
-      <div><div class="cmprow"><span>Positivas</span><span>${x.positivas !== null ? fmt(x.positivas, 0) + '%' : '—'}</span></div>
-        <div class="cmpbarwrap"><div class="cmpbar${x.positivas !== null && x.positivas < 50 ? ' low' : ''}" style="width:${x.positivas !== null ? Math.max(3, x.positivas) : 0}%"></div></div></div>
+      <div class="cmpbody"><div class="cmprow"><span>Positivas</span><span>${x.positivas !== null ? fmt(x.positivas, 0) + '%' : '—'}</span></div>
+        <div class="cmpbarwrap"><div class="cmpbar${x.positivas !== null && x.positivas < 50 ? ' low' : ''}" style="width:${x.positivas !== null ? Math.max(3, x.positivas) : 0}%"></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         ${x.melhor ? `<span class="chip good">${ic('check', 'sm')}${esc(x.melhor.d.name)} ${fmt(x.melhor.pct, 0)}%</span>` : ''}
         ${x.pior ? `<span class="chip ${x.pior.pct < 50 ? 'bad' : 'mut'}">${esc(x.pior.d.name)} ${fmt(x.pior.pct, 0)}%</span>` : ''}
-      </div></div>`;
+      </div></div></div>`;
   }).join('');
   const barColor = v => v === null ? 'transparent' : v < 50 ? 'var(--bad)' : v < 70 ? '#c98a1b' : 'var(--ok)';
   const domRowHTML = (lbl, v, isAvg = false) => `<div class="domrow${isAvg ? ' avg' : ''}"><span class="lbl" title="${esc(lbl)}">${esc(lbl)}</span>
@@ -1211,12 +1215,14 @@ function momentsHTML(c) {
     const avg = (() => { const v = activeStudents(c).map(s => momentPercent(c, m, s.id)).filter(x => x !== null); return v.length ? sum(v) / v.length : null; })();
     const pct = p.total ? Math.round(p.done / p.total * 100) : 0;
     return `<article class="mcard">
-      <button class="mmain" data-open-moment="${m.id}">
-        <span class="mshort">${esc(shortName(m))}</span>
-        <span class="minfo"><b>${esc(m.name)}</b><small>${m.date ? new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') + ' · ' : ''}${m.mode === 'perguntas' ? `${m.questions.length} pergunta${m.questions.length === 1 ? '' : 's'}` : 'Nota por domínio (0–' + (m.scale || 200) + (Number(m.scale) === 20 ? ' valores' : ' pontos') + ')'}${Number(m.weight) === 2 ? ' · conta a dobrar' : ''}</small>
-          <span class="chips">${ids.map(id => `<span class="chip">${esc(c.domains.find(d => d.id === id)?.name)}</span>`).join('')}</span></span>
-        <span class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><small>${p.done} de ${p.total} corrigidos${avg !== null ? ` · média ${fmt(avg, 0)}%` : ''}</small></span>
+      <button class="mhead2" data-open-moment="${m.id}">
+        <span class="cavatar">${esc(shortName(m))}</span>
+        <span class="mtitles"><b>${esc(m.name)}</b><span class="csub">${m.date ? new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') + ' · ' : ''}${m.mode === 'perguntas' ? `${m.questions.length} pergunta${m.questions.length === 1 ? '' : 's'}` : 'Nota por domínio (0–' + (m.scale || 200) + (Number(m.scale) === 20 ? ' valores' : ' pontos') + ')'}${Number(m.weight) === 2 ? ' · conta a dobrar' : ''}</span></span>
       </button>
+      <div class="mbody2">
+        <span class="chips">${ids.map(id => `<span class="chip">${esc(c.domains.find(d => d.id === id)?.name)}</span>`).join('')}</span>
+        <span class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><small>${p.done} de ${p.total} corrigidos${avg !== null ? ` · média ${fmt(avg, 0)}%` : ''}</small></span>
+      </div>
       <div class="mtools">
         <button class="btn primary sm" data-open-moment="${m.id}">${ic('pen')}Corrigir</button>
         <button class="btn sm" data-print-blank="${m.id}" title="Grelha em branco para corrigir em papel">${ic('print')}Grelha em branco</button>
@@ -2407,7 +2413,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.12';
+const PAUTA_VERSAO = '3.7.13';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2577,6 +2583,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Momentos de avaliação e «Comparar turmas»: os cartões passam a ter a mesma faixa verde do ecrã inicial, em vez do visual mais pobre que tinham.',
   'Dentro de cada turma: o cabeçalho (visível em todos os separadores) passa a usar o mesmo selo e as mesmas etiquetas dos cartões do ecrã inicial, para ficar tudo coerente.',
   'Ecrã inicial: novo visual dos cartões das turmas, com um cabeçalho verde compacto e o resto do cartão em branco.',
   'Momentos de avaliação: um aviso logo no topo mostra quantos testes/trabalhos ainda têm notas por lançar, com um atalho direto para cada um.',
