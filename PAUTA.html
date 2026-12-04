@@ -111,9 +111,9 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .mtitles{flex:1;min-width:0}
 .mtitles b{font:600 18px/1.25 var(--serif);display:block;color:var(--ink)}.mtitles .csub{color:var(--graph);font-size:12.5px}
 .mbody2{padding:0 18px 6px;display:flex;flex-direction:column;gap:10px}
-.mprog{display:block}
+.mprog{display:flex;align-items:center;gap:10px;align-self:flex-end}
 .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mark2);color:var(--ink3)}
-.mprog small{color:var(--graph);font-size:12.5px}.bar{display:block;height:6px;border-radius:9px;background:#e5ece8;overflow:hidden;margin-bottom:7px}.bar i{display:block;height:100%;background:var(--ink3);border-radius:9px}
+.mprog small{color:var(--graph);font-size:12.5px;white-space:nowrap;order:-1}.mprog .bar{width:120px;flex:none;display:block;height:6px;border-radius:9px;background:#e5ece8;overflow:hidden}.mprog .bar i{display:block;height:100%;background:var(--ink3);border-radius:9px}
 .mtools{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px dashed var(--line);margin-top:6px}
 
 /* tabelas de notas */
@@ -143,8 +143,10 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .legend{color:var(--graph);font-size:12.5px;margin:12px 0 0}
 
 /* alunos */
-.slist{display:flex;flex-direction:column;gap:2px;max-width:640px}
-.srow{display:flex;gap:8px;align-items:center}.srow input{height:38px;border:1px solid transparent;border-radius:6px;padding:0 10px;background:transparent}.srow input:hover{border-color:var(--line)}.srow input:focus{background:var(--mark2);border-color:transparent;outline:none}
+.slist{display:flex;flex-direction:column;max-width:640px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.srow{display:flex;gap:8px;align-items:center;padding:2px 12px;border-bottom:1px solid var(--line2);transition:background .1s}.srow:last-child{border-bottom:none}.srow:hover{background:var(--mark2)}
+.srow input{height:38px;border:1px solid transparent;border-radius:6px;padding:0 10px;background:transparent}.srow input:hover{border-color:var(--line)}.srow input:focus{background:#fff;border-color:var(--line);outline:none}
+.srow input.sn{width:38px;flex:none;text-align:center;font-weight:700;color:var(--ink3);background:var(--mark2)}
 .sn{width:56px;text-align:center;color:var(--graph)}.sname{flex:1;font-weight:600}
 .leftlist{margin-top:18px;color:var(--graph)}.leftlist .srow{justify-content:space-between;max-width:640px;padding:5px 0}
 .importbox{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -168,8 +170,9 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .scalepick{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 14px;border-radius:10px;background:#f1f5f3;margin-top:12px}.scalepick label{display:flex;gap:6px;align-items:center;font-weight:600}.scalepick input{accent-color:var(--ink)}
 
 /* configuração */
-.cfg>section{padding:0 0 24px;margin-bottom:24px;border-bottom:1px dashed var(--line)}.cfg>section:last-child{border:0;margin:0}
-.cfg h2{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.cfg{display:flex;flex-direction:column;gap:16px}
+.cfg>section{padding:18px 20px;border-radius:12px;background:var(--mark2)}
+.cfg h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:10px;color:var(--ink)}
 .wsum{font:700 13px var(--sans);padding:2px 10px;border-radius:5px}.wsum.ok{background:#e2f2ea;color:var(--ok)}.wsum.bad{background:#fde5e3;color:var(--bad)}
 .dlist{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-width:720px}.drow{display:flex;align-items:center;gap:10px}
 .drow>input{flex:1;height:38px;border:1px solid #cfdad5;border-radius:8px;padding:0 10px;font-weight:600}
@@ -360,7 +363,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .pch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
 .pch small{color:var(--graph)}.pch span{margin-left:auto;font-size:13px}
 /* ---- PAUTA 3.2: sínteses, balanço, medidas universais, importar grelha ---- */
-.sbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#f1f5f3}
+.sbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--mark2)}
 .sprog{display:flex;align-items:center;gap:10px}.sprog .bar{display:inline-block;width:160px;height:8px;border-radius:5px;background:#dfe9e4;overflow:hidden}.sprog .bar i{display:block;height:100%;background:var(--ok)}
 .f.inline{flex-direction:row;align-items:center;gap:8px}.f.inline select{height:34px}
 .sx{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
@@ -395,9 +398,10 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .stfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.stfoot small{color:var(--graph)}
 .tagw{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:5px;background:var(--pen3);color:var(--pen2);font-size:11.5px;font-weight:700}
 .link{border:0;background:none;padding:0;color:var(--pen2);font-weight:600;text-decoration:underline;cursor:pointer}
-.bdoms{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.bdoms{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13.5px}
 .bdoms>b{width:100%;font-size:12.5px;color:var(--graph);font-weight:600}
-.bdoms span.up b{color:var(--ok)}.bdoms span.down b{color:var(--bad)}.bdoms .sep2{margin-left:auto;color:var(--graph)}
+.bdomchips{display:flex;flex-wrap:wrap;gap:6px}
+.bdoms .sep2{margin-left:auto;color:var(--graph)}
 .fbank section{padding:10px 0;border-bottom:1px dashed var(--line)}.fbank h4{margin:0 0 6px;font:700 13.5px var(--sans)}
 .fbrow{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-size:13.5px}.fbrow input{margin-top:3px}
 .fbrow.own{justify-content:space-between;padding-left:22px;color:var(--ink2)}.fbrow.own span::before{content:'✎ ';color:var(--pen)}
@@ -2414,7 +2418,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.14';
+const PAUTA_VERSAO = '3.7.15';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2584,6 +2588,8 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Momentos de avaliação: a barra de progresso ficou mais curta e alinhada à direita, em vez de esticada a toda a largura.',
+  'Retoques visuais: lista de Alunos com linhas separadas, Balanço da turma com etiquetas de cor em vez de texto simples, e Definições organizadas em blocos.',
   'Momentos de avaliação: a faixa verde a toda a largura (que ficava pesada com muitos testes seguidos) voltou a ser só o selo à esquerda, sobre fundo branco.',
   '«Comparar turmas»: cartões com a faixa verde do ecrã inicial.',
   'Dentro de cada turma: o cabeçalho (visível em todos os separadores) passa a usar o mesmo selo e as mesmas etiquetas dos cartões do ecrã inicial, para ficar tudo coerente.',
@@ -3828,7 +3834,7 @@ function balancoHTML(c) {
   return `<div class="phead"><div><h2>Balanço da turma · ${esc(terms(c)[t])}</h2><p>Os números vêm da pauta (classificações finais que decidiu ou, se ainda não decidiu, a proposta). Escolha as frases: o texto escreve-se sozinho e pode corrigi-lo à mão.</p></div>
     <div class="btnrow"><button class="btn" data-frases="b">${ic('pen')}As minhas frases</button><button class="btn primary" data-bal-print>${ic('print')}Imprimir balanço</button></div></div>
     ${distributionHTML(c, t) || '<div class="alert soft">' + ic('help') + '<span>Ainda não há classificações neste período: lance avaliações para o balanço ter números.</span></div>'}
-    ${S.doms.length ? `<div class="bdoms"><b>Média da turma por domínio</b>${S.doms.map(x => `<span class="${S.fortes.includes(x.d.name) ? 'up' : S.fracos.includes(x.d.name) ? 'down' : ''}">${esc(x.d.name)} <b>${fmt(gShow(c, x.avg), 1)}${basic ? '%' : ''}</b></span>`).join('')}${S.prev ? `<span class="sep2">Período anterior: <b>${fmt(S.prev.positive, 0)}%</b> de positivas · média <b>${fmt(S.prev.mean, 1)}</b></span>` : ''}</div>` : ''}
+    ${S.doms.length ? `<div class="bdoms"><b>Média da turma por domínio</b><span class="bdomchips">${S.doms.map(x => `<span class="chip ${S.fortes.includes(x.d.name) ? 'good' : S.fracos.includes(x.d.name) ? 'bad' : 'mut'}">${esc(x.d.name)} ${fmt(gShow(c, x.avg), 1)}${basic ? '%' : ''}</span>`).join('')}</span>${S.prev ? `<span class="sep2">Período anterior: <b>${fmt(S.prev.positive, 0)}%</b> de positivas · média <b>${fmt(S.prev.mean, 1)}</b></span>` : ''}</div>` : ''}
     <div class="bcats">${BAL_CATS.map(cat => cat.medidas
       ? `<section class="scat smedcat"><h4>${esc(cat.nome)} <small>marque o que foi feito com a turma</small></h4>${medidasHTML('b', rec)}
          ${nMed ? `<label class="smest main" style="margin-top:8px"><input type="checkbox" data-bmedal ${rec.medAlunos ? 'checked' : ''}><span>Referir que ${nMed} aluno${nMed === 1 ? '' : 's'} beneficia${nMed === 1 ? '' : 'm'} de medidas definidas nas sínteses individuais</span></label>` : ''}</section>`
