@@ -91,13 +91,17 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
 
 /* turmas: cada turma é uma folha de caderno */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;padding:20px 22px 18px 24px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 var(--line);transition:border-color .12s,box-shadow .12s}
-.ccard::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--ink)}
-.ccard:hover{border-color:#b3c6bd;box-shadow:0 6px 18px #0b2a2214}
-.ccard b{font:600 25px/1.15 var(--serif);letter-spacing:-.01em}.csub{color:var(--graph)}
-.ctag{align-self:flex-start;font-size:12px;font-weight:600;color:var(--ink2);background:#eaf3ee;padding:2px 9px;border-radius:5px;margin-bottom:8px}
-.cmeta{display:flex;gap:14px;margin-top:12px;color:var(--graph);font-size:13px}.cmeta span{display:flex;gap:5px;align-items:center}.cmeta .ic{width:15px;height:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;padding:22px 22px 20px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px #0b2a2208;transition:transform .14s,border-color .14s,box-shadow .14s;overflow:hidden}
+.ccard::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--ink) 0%,var(--ink2) 55%,var(--pen) 100%)}
+.ccard:hover{border-color:#b3c6bd;box-shadow:0 14px 28px #0b2a2216;transform:translateY(-2px)}
+.chead2{display:flex;align-items:flex-start;gap:14px;margin-top:4px}
+.cavatar{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--mark);color:var(--ink);font:700 16px/1 var(--serif);letter-spacing:-.02em;box-shadow:inset 0 0 0 1px #ffffffa0}
+.ccard:hover .cavatar{background:var(--ink);color:#fff}
+.ctitles{flex:1;min-width:0}
+.ccard b{display:block;font:600 24px/1.15 var(--serif);letter-spacing:-.01em}.csub{color:var(--graph);font-size:13px}
+.ctag{align-self:flex-start;font-size:11.5px;font-weight:600;color:var(--ink2);background:#eaf3ee;padding:3px 9px;border-radius:99px;margin-bottom:9px;letter-spacing:.01em}
+.cmeta{display:flex;gap:8px;margin-top:14px;font-size:12.5px}.cmeta span{display:flex;gap:5px;align-items:center;padding:4px 10px;border-radius:99px;background:var(--mark2);color:var(--ink3);font-weight:600}.cmeta .ic{width:14px;height:14px}
 
 /* momentos */
 .mlist{display:flex;flex-direction:column;gap:12px}
@@ -1057,7 +1061,9 @@ function homeHTML() {
   return `<section class="hero"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button></section>
   <div class="cards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
-    return `<button class="ccard" data-open-class="${c.id}"><span class="ctag">${esc(levelTag(c))}</span><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span>
+    const initials = esc(c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
+    return `<button class="ccard" data-open-class="${c.id}"><span class="ctag">${esc(levelTag(c))}</span>
+      <span class="chead2"><span class="cavatar">${initials}</span><span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
       <span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${ic('test')}${moms} momento${moms === 1 ? '' : 's'}</span></span></button>`;
   }).join('')}</div>`;
 }
@@ -2399,7 +2405,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.7';
+const PAUTA_VERSAO = '3.7.8';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2569,6 +2575,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Ecrã inicial: os cartões das turmas ficaram mais bonitos, com as iniciais da turma e as cores da PAUTA.',
   'Momentos de avaliação: um aviso logo no topo mostra quantos testes/trabalhos ainda têm notas por lançar, com um atalho direto para cada um.',
   'Pauta do período: a lista de "notas em falta" passa a mostrar os nomes dos alunos em causa, em vez de apenas o número.',
   'Cópia automática na nuvem: quando a autorização da pasta (OneDrive/Google Drive/Dropbox) deixa de estar ativa, a PAUTA agora avisa logo com um botão para autorizar outra vez — já não é preciso ir às Definições para reparar nisso.',
