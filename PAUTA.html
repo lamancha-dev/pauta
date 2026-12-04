@@ -105,15 +105,16 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 /* momentos */
 .mlist{display:flex;flex-direction:column;gap:12px}
 .mcard{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
-.mhead2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;background:var(--ink)}
-.mhead2:hover{background:var(--ink2)}
+.mhead2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px}
+.mhead2:hover .mtitles b{color:var(--ink3)}
+.mhead2 .cavatar{width:50px;height:50px;border-radius:10px;font-size:17px}
 .mtitles{flex:1;min-width:0}
-.mtitles b{font:600 18px/1.25 var(--serif);display:block;color:#fff}.mtitles .csub{color:#bcd8cb;font-size:12.5px}
-.mbody2{padding:14px 18px 6px;display:flex;flex-direction:column;gap:10px}
+.mtitles b{font:600 18px/1.25 var(--serif);display:block;color:var(--ink)}.mtitles .csub{color:var(--graph);font-size:12.5px}
+.mbody2{padding:0 18px 6px;display:flex;flex-direction:column;gap:10px}
 .mprog{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mark2);color:var(--ink3)}
 .mprog small{color:var(--graph);font-size:12.5px}.bar{display:block;height:6px;border-radius:9px;background:#e5ece8;overflow:hidden;margin-bottom:7px}.bar i{display:block;height:100%;background:var(--ink3);border-radius:9px}
-.mtools{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 16px}
+.mtools{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px dashed var(--line);margin-top:6px}
 
 /* tabelas de notas */
 .tiphint{display:block;color:var(--graph);font-size:13px;margin:0 0 10px;line-height:1.9}.tiphint .ic{color:var(--ok);vertical-align:-4px;margin-right:6px}.tiphint kbd{margin:0 1px}
@@ -2413,7 +2414,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.13';
+const PAUTA_VERSAO = '3.7.14';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2583,7 +2584,8 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
-  'Momentos de avaliação e «Comparar turmas»: os cartões passam a ter a mesma faixa verde do ecrã inicial, em vez do visual mais pobre que tinham.',
+  'Momentos de avaliação: a faixa verde a toda a largura (que ficava pesada com muitos testes seguidos) voltou a ser só o selo à esquerda, sobre fundo branco.',
+  '«Comparar turmas»: cartões com a faixa verde do ecrã inicial.',
   'Dentro de cada turma: o cabeçalho (visível em todos os separadores) passa a usar o mesmo selo e as mesmas etiquetas dos cartões do ecrã inicial, para ficar tudo coerente.',
   'Ecrã inicial: novo visual dos cartões das turmas, com um cabeçalho verde compacto e o resto do cartão em branco.',
   'Momentos de avaliação: um aviso logo no topo mostra quantos testes/trabalhos ainda têm notas por lançar, com um atalho direto para cada um.',
