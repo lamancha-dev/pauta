@@ -634,7 +634,7 @@ const CL639 = [ // linhas = erros tipo B (0..7); colunas = erros tipo A (0..14)
   [8, 5, 5, 5, 2, 2, 2],
   [5, 5, 2, 2, 2],
   [2], [2]];
-function cl639(errA, errB) { const row = CL639[errB]; if (!row) return 0; const v = row[errA]; return v === undefined ? 0 : v; }
+function cl639(errA, errB) { const row = CL639[errB]; if (!row) return 0; const idx = errA - errB; if (idx < 0) return 0; const v = row[idx]; return v === undefined ? 0 : v; }
 function ortografia91(n) { return n <= 4 ? 4 : n <= 10 ? 3 : n <= 16 ? 1 : 0; }
 
 const RUBRICS = {
@@ -2417,7 +2417,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.21';
+const PAUTA_VERSAO = '3.7.22';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2587,6 +2587,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Grelha de escrita (639/91): corrigida a contagem de pontos de correção linguística — a tabela de erros tipo A/B estava desalinhada e podia atribuir mais pontos do que devia em alguns casos.',
   'Pauta do período: a grelha voltou ao visual anterior (cabeçalho cinza, sem linhas alternadas).',
   'Momentos de avaliação: cada teste/trabalho volta a ser um retângulo próprio, com espaço entre eles, em vez de linhas seguidas numa única lista.',
   'Balanço da turma: o texto gerado também passa a usar articuladores entre as frases, tal como a síntese do aluno.',
