@@ -1542,8 +1542,8 @@ function openRubric(sid, key, max) {
     body: `<div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
     onOpen: box => {
       draw(box);
-      box.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); draw(box); } });
-      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; } });
+      box.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); draw(box); save(); } });
+      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; save(); } });
     },
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(r)) delete r[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openRubric(next.id, key, max), 10); } }] : []),
@@ -1572,7 +1572,7 @@ function openOralRubric(sid, did, max) {
     body: `<div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
     onOpen: box => {
       draw(box);
-      box.addEventListener('input', e => { const k = e.target.dataset.orv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n; draw(box); });
+      box.addEventListener('input', e => { const k = e.target.dataset.orv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n; draw(box); save(); });
     },
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openOralRubric(next.id, did2, max), 10); } }] : []),
@@ -1601,7 +1601,7 @@ function openDirectSub(sid, did) {
     body: `<div id="dsBody" class="fgrid"></div><div class="rtotal" id="dsTotal"></div>`,
     onOpen: box => {
       draw(box);
-      box.addEventListener('input', e => { const k = e.target.dataset.dsv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n; draw(box); });
+      box.addEventListener('input', e => { const k = e.target.dataset.dsv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n; draw(box); save(); });
     },
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openDirectSub(next.id, did), 10); } }] : []),
@@ -2528,7 +2528,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.27';
+const PAUTA_VERSAO = '3.7.28';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2698,6 +2698,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Correção importante: nas janelas de classificar a escrita (critérios A/B/C e erros) e a apresentação oral, os valores passam a ficar guardados logo que os escreve — antes só ficavam guardados se carregasse no botão «Guardar», e fechar a janela de outra forma (X, Esc, clicar fora) perdia-os sem avisar.',
   'Visual: afinação geral do aspeto — menu lateral com indicador de página ativa, tabelas da pauta com linhas alternadas mais fáceis de seguir, e o ecrã de configuração da turma mais limpo e organizado.',
   'Visual: o verde da marca ficou mais sóbrio e as sombras mais planas; o laranja manteve-se como estava, por ser parte da identidade do logótipo.',
   'Pauta do período: novo botão «Fechar período», com uma lista de verificação (notas em falta, pouca evidência, sínteses por concluir) e um histórico de quando cada período foi fechado ou reaberto.',
