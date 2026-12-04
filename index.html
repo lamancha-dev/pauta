@@ -1181,7 +1181,9 @@ function classHTML() {
   else if (view.tab === 'alunos') body = studentsHTML(c);
   else body = configHTML(c);
   const modWarn = prof && n && !(c.modules || []).length ? `<div class="alert">${ic('sliders')}<span><b>Falta indicar os módulos/UFCD da disciplina.</b> Cada momento de avaliação pertence a um módulo ou UFCD.</span><button class="btn primary sm" data-tab="config">Indicar módulos/UFCD</button></div>` : '';
-  return `<section class="chead"><div><div class="ctitle"><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div><p>${esc(c.subject)} · ${LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario} · ${esc(c.year)} · ${n} aluno${n === 1 ? '' : 's'}</p></div>
+  const initials2 = esc(c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
+  return `<section class="chead"><div><div class="ctitle"><span class="cavatar">${initials2}</span><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
+    <div class="cmeta" style="margin-top:10px"><span class="ctag">${esc(LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario)}</span><span>${esc(c.subject)}</span><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${esc(c.year)}</span></div></div>
     ${view.tab === 'sinteses' || view.tab === 'balanco' ? termTabs(c) : prof ? (view.tab === 'momentos' ? modTabs(c) : '') : (view.tab === 'momentos' || view.tab === 'pauta' || view.tab === 'grelha') ? termTabs(c) : ''}</section>
     ${warn || modWarn}
     <nav class="tabs">${tabs.map(([k, l, i]) => `<button class="${view.tab === k ? 'on' : ''}" data-tab="${k}">${ic(i)}${l}</button>`).join('')}</nav>
@@ -2405,7 +2407,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.11';
+const PAUTA_VERSAO = '3.7.12';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2575,6 +2577,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Dentro de cada turma: o cabeçalho (visível em todos os separadores) passa a usar o mesmo selo e as mesmas etiquetas dos cartões do ecrã inicial, para ficar tudo coerente.',
   'Ecrã inicial: novo visual dos cartões das turmas, com um cabeçalho verde compacto e o resto do cartão em branco.',
   'Momentos de avaliação: um aviso logo no topo mostra quantos testes/trabalhos ainda têm notas por lançar, com um atalho direto para cada um.',
   'Pauta do período: a lista de "notas em falta" passa a mostrar os nomes dos alunos em causa, em vez de apenas o número.',
