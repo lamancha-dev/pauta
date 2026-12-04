@@ -103,18 +103,20 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .cmeta{display:flex;gap:8px;margin-top:12px;font-size:12px}.cmeta span{display:flex;gap:5px;align-items:center;padding:4px 10px;border-radius:99px;background:var(--mark2);color:var(--ink3);font-weight:600}.cmeta .ic{width:14px;height:14px}
 
 /* momentos */
-.mlist{display:flex;flex-direction:column;gap:12px}
-.mcard{border:1px solid var(--line);border-radius:14px;background:var(--mark2);overflow:hidden}
-.mhead2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px}
-.mhead2:hover .mtitles b{color:var(--ink3)}
-.mhead2 .cavatar{width:50px;height:50px;border-radius:10px;font-size:17px}
-.mtitles{flex:1;min-width:0}
-.mtitles b{font:600 18px/1.25 var(--serif);display:block;color:var(--ink)}.mtitles .csub{color:var(--graph);font-size:12.5px}
-.mbody2{padding:0 18px 6px;display:flex;flex-direction:column;gap:10px}
-.mprog{display:flex;align-items:center;gap:10px;align-self:flex-end}
-.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:#fff;color:var(--ink3)}
-.mprog small{color:var(--graph);font-size:12.5px;white-space:nowrap;order:-1}.mprog .bar{width:120px;flex:none;display:block;height:6px;border-radius:9px;background:#e5ece8;overflow:hidden}.mprog .bar i{display:block;height:100%;background:var(--ink3);border-radius:9px}
-.mtools{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px dashed var(--line);margin-top:6px}
+.mtable{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line2)}.mrow:last-child{border-bottom:none}
+.mrow.warn{background:#fdf3e4}
+.cavatar2{flex:none;width:40px;height:40px;border-radius:9px;background:var(--mark);color:var(--ink2);font:700 12px/1 var(--serif);display:flex;align-items:center;justify-content:center}
+.mrow.warn .cavatar2{background:#fbe8d4;color:var(--warn)}
+.mrowinfo{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0}
+.mrowinfo b{display:block;font:600 15.5px/1.3 var(--serif);color:var(--ink)}.mrowinfo:hover b{color:var(--ink3)}
+.mrowinfo .csub{color:var(--graph);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mrowprog{display:flex;align-items:center;gap:8px;flex:none}
+.mrowprog .bar{width:70px;flex:none;height:5px;border-radius:4px;background:#e5ece8;overflow:hidden}.mrowprog .bar i{display:block;height:100%;background:var(--ink2)}
+.mrow.warn .mrowprog .bar i{background:var(--warn)}
+.mrowprog small{font-size:12px;color:var(--graph);white-space:nowrap}
+.mrow.warn .mrowprog small{color:var(--warn);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mark2);color:var(--ink3)}
 
 /* tabelas de notas */
 .tiphint{display:block;color:var(--graph);font-size:13px;margin:0 0 10px;line-height:1.9}.tiphint .ic{color:var(--ok);vertical-align:-4px;margin-right:6px}.tiphint kbd{margin:0 1px}
@@ -1215,36 +1217,33 @@ function momentsHTML(c) {
   const list = c.moments.filter(m => prof ? momentModule(c, m) === view.mod : m.term === view.term).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || a.created - b.created);
   const T = prof ? modLabel(c, view.mod) : terms(c)[view.term];
   const incomplete = list.map(m => ({ m, p: momentProgress(c, m) })).filter(x => x.p.total && x.p.done < x.p.total);
-  const cards = list.map(m => {
+  const rows = list.map(m => {
     const p = momentProgress(c, m); const ids = momentDomainIds(c, m);
     const avg = (() => { const v = activeStudents(c).map(s => momentPercent(c, m, s.id)).filter(x => x !== null); return v.length ? sum(v) / v.length : null; })();
     const pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-    return `<article class="mcard">
-      <button class="mhead2" data-open-moment="${m.id}">
-        <span class="cavatar">${esc(shortName(m))}</span>
-        <span class="mtitles"><b>${esc(m.name)}</b><span class="csub">${m.date ? new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') + ' · ' : ''}${m.mode === 'perguntas' ? `${m.questions.length} pergunta${m.questions.length === 1 ? '' : 's'}` : 'Nota por domínio (0–' + (m.scale || 200) + (Number(m.scale) === 20 ? ' valores' : ' pontos') + ')'}${Number(m.weight) === 2 ? ' · conta a dobrar' : ''}</span></span>
-      </button>
-      <div class="mbody2">
-        <span class="chips">${ids.map(id => `<span class="chip">${esc(c.domains.find(d => d.id === id)?.name)}</span>`).join('')}</span>
-        <span class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><small>${p.done} de ${p.total} corrigidos${avg !== null ? ` · média ${fmt(avg, 0)}%` : ''}</small></span>
-      </div>
-      <div class="mtools">
-        <button class="btn primary sm" data-open-moment="${m.id}">${ic('pen')}Corrigir</button>
-        <button class="btn sm" data-print-blank="${m.id}" title="Grelha em branco para corrigir em papel">${ic('print')}Grelha em branco</button>
-        <button class="btn sm" data-excel-moment="${m.id}">${ic('excel')}Excel</button>
-        <button class="btn sm" data-print-cards="${m.id}" title="Resultados de cada aluno para entregar">${ic('card')}Fichas</button>
-        <button class="btn sm" data-results="${m.id}" title="Média da turma em cada pergunta">${ic('grid')}Resultados</button>
-        <button class="btn sm" data-dup-moment="${m.id}" title="Copiar perguntas e cotações (sem notas) para outras turmas">${ic('copy')}Copiar para outras turmas</button>
-        <div class="menu"><button class="btn sm icon" data-menu aria-label="Mais">${ic('more')}</button><div class="pop right">
-          <button data-edit-moment="${m.id}">${ic('sliders')}<span>Editar momento</span></button>
-          <button data-del-moment="${m.id}" class="danger">${ic('trash')}<span>Apagar</span></button></div></div>
-      </div></article>`;
+    const falta = p.total - p.done; const warn = p.total && falta > 0;
+    const meta = [m.date ? new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : '', m.mode === 'perguntas' ? `${m.questions.length} pergunta${m.questions.length === 1 ? '' : 's'}` : 'Nota por domínio', Number(m.weight) === 2 ? 'conta a dobrar' : ''].filter(Boolean).join(' · ');
+    const doms = ids.map(id => esc(c.domains.find(d => d.id === id)?.name)).join(', ');
+    return `<div class="mrow ${warn ? 'warn' : ''}">
+      <span class="cavatar2">${esc(shortName(m))}</span>
+      <button type="button" class="mrowinfo" data-open-moment="${m.id}"><b>${esc(m.name)}</b><span class="csub">${meta}${doms ? ' · ' + doms : ''}</span></button>
+      <span class="mrowprog"><span class="bar"><i style="width:${pct}%"></i></span><small>${warn ? `falta${falta === 1 ? '' : 'm'} ${falta}` : `${p.done}/${p.total}${avg !== null ? ` · ${fmt(avg, 0)}%` : ''}`}</small></span>
+      <button class="btn sm primary" data-open-moment="${m.id}">Corrigir</button>
+      <div class="menu"><button class="btn sm icon" data-menu aria-label="Mais opções">${ic('more')}</button><div class="pop right">
+        <button data-print-blank="${m.id}">${ic('print')}<span>Grelha em branco<small>Para corrigir em papel</small></span></button>
+        <button data-excel-moment="${m.id}">${ic('excel')}<span>Excel</span></button>
+        <button data-print-cards="${m.id}">${ic('card')}<span>Fichas<small>Resultados de cada aluno para entregar</small></span></button>
+        <button data-results="${m.id}">${ic('grid')}<span>Resultados<small>Média da turma em cada pergunta</small></span></button>
+        <button data-dup-moment="${m.id}">${ic('copy')}<span>Copiar para outras turmas</span></button><hr>
+        <button data-edit-moment="${m.id}">${ic('sliders')}<span>Editar momento</span></button>
+        <button data-del-moment="${m.id}" class="danger">${ic('trash')}<span>Apagar</span></button></div></div>
+    </div>`;
   }).join('');
   const gridBtn = prof || isBasic(c) ? `<button class="btn" data-tab="grelha">${ic('excel')}Grelha final</button>` : '';
   return `<div class="phead"><div><h2>Momentos de avaliação · ${esc(T)}</h2><p>Testes, trabalhos, fichas, atitudes… ${scaleText(c)}</p></div>
     <div class="btnrow">${gridBtn}<button class="btn primary" data-new-moment>${ic('plus')}Novo momento</button></div></div>
     ${incomplete.length ? `<div class="alert soft">${ic('help')}<span><b>${incomplete.length} ${incomplete.length === 1 ? 'teste/trabalho ainda' : 'testes/trabalhos ainda'} por corrigir:</b> ${incomplete.map(x => `<button type="button" class="link" data-open-moment="${x.m.id}">${esc(shortName(x.m))}<small> (falta${x.p.total - x.p.done === 1 ? '' : 'm'} ${x.p.total - x.p.done})</small></button>`).join(' · ')}</span></div>` : ''}
-    ${list.length ? `<div class="mlist">${cards}</div>` : `<div class="empty sm">${ic('test', 'big')}<h3>Ainda não há avaliações ${prof ? 'em ' : 'no '}${esc(T)}</h3><p>Crie um teste para corrigir pergunta a pergunta, ou lance só a nota de cada domínio se já corrigiu em papel.</p><button class="btn primary" data-new-moment>${ic('plus')}Novo momento de avaliação</button></div>`}`;
+    ${list.length ? `<div class="mtable">${rows}</div>` : `<div class="empty sm">${ic('test', 'big')}<h3>Ainda não há avaliações ${prof ? 'em ' : 'no '}${esc(T)}</h3><p>Crie um teste para corrigir pergunta a pergunta, ou lance só a nota de cada domínio se já corrigiu em papel.</p><button class="btn primary" data-new-moment>${ic('plus')}Novo momento de avaliação</button></div>`}`;
 }
 
 // --- formulário de momento (novo/editar)
@@ -2418,7 +2417,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.16';
+const PAUTA_VERSAO = '3.7.17';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2588,6 +2587,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Momentos de avaliação: lista repensada de raiz — cada teste/trabalho numa linha compacta, com nome, data e domínios de um relance, progresso alinhado à direita e as opções menos usadas escondidas no botão «⋯».',
   'Momentos de avaliação: cada cartão passa a ter um fundo verde muito suave, para se distinguirem melhor uns dos outros na lista.',
   'Momentos de avaliação: a barra de progresso ficou mais curta e alinhada à direita, em vez de esticada a toda a largura.',
   'Retoques visuais: lista de Alunos com linhas separadas, Balanço da turma com etiquetas de cor em vez de texto simples, e Definições organizadas em blocos.',
