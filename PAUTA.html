@@ -60,9 +60,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;color:va
 body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .side{position:fixed;top:var(--top);bottom:0;left:0;width:var(--side);background:var(--ink);overflow-y:auto;z-index:50}
 .side nav{display:flex;flex-direction:column;gap:2px;min-height:100%;padding:14px 10px}
-.nav{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:#c9ddd4;font-weight:600;font-size:14px}
-.nav:hover{background:#ffffff12;color:#fff}
+.nav{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;align-items:center;gap:11px;padding:9px 12px 9px 14px;border-radius:8px;color:#c9ddd4;font-weight:600;font-size:14px;transition:background .12s,color .12s}
+.nav:hover{background:#ffffff14;color:#fff}
 .nav.on{background:#fff;color:var(--ink)}.nav.on .ic{color:var(--pen)}
+.nav.on::before{content:"";position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:3px;height:18px;border-radius:3px;background:var(--pen)}
 .nav.cls b{display:block;font:600 15px/1.25 var(--serif)}.nav.cls small{display:block;font-size:12px;font-weight:450;opacity:.75}
 .nav .dot{width:7px;height:7px;border-radius:50%;background:#ffffff40;flex:none}.nav.cls.on .dot{background:var(--pen)}
 .nav.add{color:#fff;opacity:.85}.nav.add:hover{opacity:1}
@@ -138,6 +139,8 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .grade td.res b{display:inline-block;color:var(--pen2);font:700 15px var(--sans);padding:3px 10px;border-radius:6px;background:var(--pen3)}
 .grade tfoot td{background:#f2f6f4;font-weight:600;position:sticky;bottom:0}.grade tfoot td.res b{background:none;padding:0}
 .grade tr.absent td{background:#f8f8f6;color:#98a8a1}.grade tbody tr:hover td.nm{background:#f1f4f2}
+.grade tbody tr:nth-child(even) td{background-color:#fafbfa}.grade tbody tr:nth-child(even) td.dt{background-color:#f5f8f6}.grade tbody tr:nth-child(even) td.nm{background-color:#fafbfa}.grade tbody tr.absent:nth-child(even) td{background-color:#f6f6f4}
+.grade tbody tr:hover td{background-color:#f0f5f2}.grade tbody tr:hover td.dt{background-color:#eaf2ed}
 .dcell{display:flex;align-items:center;gap:6px;justify-content:center}.dcell input[data-s]{width:72px}.dcell small{color:var(--graph);font-size:11.5px;min-width:52px;text-align:left}
 .rubbtn{min-width:70px;height:34px;padding:0 10px;border-radius:7px;border:1.5px dashed #e6a2aa;background:var(--pen3);color:var(--pen2);font-weight:700;font-size:12.5px}
 .rubbtn.has{border:0;border-bottom:1.5px solid #c3d1ca;border-radius:4px 4px 0 0;background:#f7f9f8;color:var(--pen);font-size:13.5px}.rubbtn:hover{border-color:var(--ink)}
@@ -173,8 +176,8 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 
 /* configuração */
 .cfg{display:flex;flex-direction:column;gap:16px}
-.cfg>section{padding:18px 20px;border-radius:12px;background:var(--mark2)}
-.cfg h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.cfg>section{padding:20px 0 22px;border-top:1px solid var(--line)}.cfg>section:first-child{border-top:0;padding-top:2px}
+.cfg h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:9px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;font-family:var(--sans);font-weight:700}
 .wsum{font:700 13px var(--sans);padding:2px 10px;border-radius:5px}.wsum.ok{background:#e2f2ea;color:var(--ok)}.wsum.bad{background:#fde5e3;color:var(--bad)}
 .dlist{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-width:720px}.drow{display:flex;align-items:center;gap:10px}
 .drow>input{flex:1;height:38px;border:1px solid #cfdad5;border-radius:8px;padding:0 10px;font-weight:600}
@@ -433,7 +436,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .gigroup.off span{color:var(--graph);text-decoration:line-through}.gigroup i{color:var(--pen2)}
 .sidever{position:sticky;bottom:0;display:block;width:100%;margin-top:-34px;padding:9px 12px;border:0;border-top:1px solid #ffffff22;background:var(--ink);color:#b9d3c9;font:600 12px var(--sans);text-align:left;cursor:pointer}.sidever:hover{color:#fff}
 .side nav{padding-bottom:48px}
-.undobar{display:flex;gap:4px}.undobar .btn:disabled{opacity:.35;cursor:default}
+.undobar{display:flex;gap:4px;padding-right:12px;margin-right:2px;border-right:1px solid var(--line)}.undobar .btn:disabled{opacity:.35;cursor:default}
 .gimerge{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px;padding:10px 14px;border-radius:10px;background:var(--pen3);color:var(--ink);font-size:13.5px;max-width:720px}.gimerge .ic{flex:none;color:var(--pen2);margin-top:2px}
 .qmv{height:32px;max-width:220px;border:1px solid #cfdad5;border-radius:8px;padding:0 6px;font-size:12.5px;color:var(--ink2);background:#fff}
 .grade thead tr:nth-child(3) th{top:62px}.grade thead tr.subrow th{font-style:italic;font-weight:600;font-size:12px;background:#f7faf8;color:var(--ink2)}.grade thead tr.subrow th.dt{font-style:normal}.pt th.sub{font-style:italic;font-weight:600}
@@ -2525,7 +2528,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.26';
+const PAUTA_VERSAO = '3.7.27';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2695,6 +2698,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Visual: afinação geral do aspeto — menu lateral com indicador de página ativa, tabelas da pauta com linhas alternadas mais fáceis de seguir, e o ecrã de configuração da turma mais limpo e organizado.',
   'Visual: o verde da marca ficou mais sóbrio e as sombras mais planas; o laranja manteve-se como estava, por ser parte da identidade do logótipo.',
   'Pauta do período: novo botão «Fechar período», com uma lista de verificação (notas em falta, pouca evidência, sínteses por concluir) e um histórico de quando cada período foi fechado ou reaberto.',
   'Pauta do período: novo botão junto a cada aluno para explicar a nota em linguagem simples, domínio a domínio, e simular quanto precisa no próximo teste para atingir um objetivo.',
