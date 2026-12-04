@@ -1901,6 +1901,11 @@ function helpHTML() {
     ['Quero imprimir uma grelha em branco para corrigir em papel', '#passo-imprimir'],
     ['Quero ver a classificação final do período', '#passo-pauta'],
     ['Quero decidir o nível/classificação final de cada aluno', '#passo-pauta'],
+    ['Quero perceber porque é que a nota de um aluno saiu assim', '#passo-explicar'],
+    ['Quero fechar o período para ninguém mexer mais nas notas', '#passo-fechar'],
+    ['Enganei-me e preciso de reabrir um período já fechado', '#passo-fechar'],
+    ['Quero ver o que foi alterado e quando (histórico)', '#passo-fechar'],
+    ['Escrevi uma nota muito diferente das dos outros alunos — é normal ficar amarela?', '#passo-suspeita'],
     ['Quero escrever as sínteses/relatórios do período', '#passo-sinteses'],
     ['Quero o balanço da turma para o conselho de turma', '#passo-balanco'],
     ['Quero a grelha final do ano (3.º ciclo)', '#passo-grelhafinal'],
@@ -1969,6 +1974,20 @@ function helpHTML() {
   <h2 id="passo-pauta">Pauta do período e classificação final</h2>
   <p><b>Pauta do período</b>: mostra, por domínio, a nota de cada momento, a média e o valor ponderado pelo peso; depois a proposta em 20 e em % (e o nível). À direita regista a <b>autoavaliação</b>, a <b>classificação final</b> que decide (pode ser diferente da proposta) e <b>observações</b>. Imprime em A4 com 30 linhas.</p>
   <p><b>Como é calculada</b>: nota do domínio no período = média das notas desse domínio nos momentos do período (um momento «a dobrar» conta duas vezes). Classificação = soma de (nota do domínio × peso). Exemplo: Leitura 15 × 20% + Escrita 12 × 25% + … Se um domínio ainda não tiver notas, os pesos dos restantes são redistribuídos e a pauta avisa. No 3.º ciclo o nível resulta da percentagem (limiares em «Editar turma»).</p>
+
+  <h2 id="passo-explicar">Explicar uma nota e simular o que falta</h2>
+  <p>Na «Pauta do período», ao lado de cada aluno há um botão ${ic('help')} (<b>Explicar esta nota</b>). Abre uma janela com a classificação explicada em linguagem simples, domínio a domínio (com o peso e a nota de cada um, e quais ainda não têm nota). Mais abaixo, escolha um domínio e a nota final que pretende atingir, e carregue em «Calcular»: a PAUTA diz quanto precisa nesse domínio para lá chegar, mantendo os outros como estão — ou avisa se já está garantido, ou se não é possível só com esse domínio.</p>
+
+  <h2 id="passo-fechar">Fechar e reabrir o período</h2>
+  <ol class="steps">
+    <li>Na «Pauta do período», o botão <b>«Fechar período»</b> mostra primeiro uma lista de verificação: notas em falta, domínios com pouca evidência (menos de 2 avaliações), alunos sem classificação final decidida e sínteses descritivas por concluir. Pode corrigir o que falta ou fechar mesmo assim.</li>
+    <li>Com o período fechado, as notas e a classificação final ficam bloqueadas, para não serem alteradas por engano mais tarde.</li>
+    <li>Para corrigir alguma coisa depois de fechado, use <b>«Reabrir período»</b> — pede confirmação e fica registado, com data e hora.</li>
+    <li>O botão <b>«Histórico»</b> mostra sempre quando cada período foi fechado e reaberto nesta turma.</li>
+  </ol>
+
+  <h2 id="passo-suspeita">Nota destacada a amarelo (possível engano)</h2>
+  <p>Ao lançar notas, se escrever um valor muito diferente dos outros alunos nesse mesmo teste ou pergunta, a caixa fica destacada a amarelo com o aviso «Esta nota está muito diferente das dos outros alunos neste item». Não impede de gravar — é só um alerta para confirmar que não trocou os números (ex.: escreveu 18 em vez de 8). Se a nota estiver mesmo certa, não precisa de fazer nada; o destaque desaparece se a corrigir.</p>
 
   <h2 id="passo-sinteses">Sínteses e relatórios do período</h2>
   <p>No separador «Sínteses» da turma, escolha as frases de cada aluno em cada período; a PAUTA sugere as do aproveitamento, da evolução e dos domínios a partir das notas. Marque as <b>medidas universais</b> e as estratégias que usou. O texto escreve-se sozinho, pode corrigi-lo à mão e copiá-lo para o Inovar. Imprime e exporta para Excel.</p>
@@ -2534,7 +2553,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.29';
+const PAUTA_VERSAO = '3.7.30';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2704,6 +2723,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Ajuda: acrescentadas as explicações de «Explicar a nota e simular o que falta», «Fechar e reabrir o período» (com a lista de verificação e o histórico) e o aviso de nota fora do padrão — com um atalho direto a partir do ecrã inicial.',
   'Oralidade e critérios diretos de domínio: já não precisa de clicar fora e voltar a clicar para escrever um número com mais de um dígito (ex.: 12) — a caixa deixou de "saltar" a cada tecla.',
   'Correção importante: nas janelas de classificar a escrita (critérios A/B/C e erros) e a apresentação oral, os valores passam a ficar guardados logo que os escreve — antes só ficavam guardados se carregasse no botão «Guardar», e fechar a janela de outra forma (X, Esc, clicar fora) perdia-os sem avisar.',
   'Visual: afinação geral do aspeto — menu lateral com indicador de página ativa, tabelas da pauta com linhas alternadas mais fáceis de seguir, e o ecrã de configuração da turma mais limpo e organizado.',
