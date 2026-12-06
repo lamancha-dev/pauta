@@ -2830,7 +2830,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.0';
+const PAUTA_VERSAO = '3.8.1';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3000,7 +3000,9 @@ function recuperar() {
 }
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
+const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'A janela de «Novidades» deixa de mostrar o histórico todo (já ia em dezenas de linhas) — passa a mostrar só as últimas 8.',
   'Atualizar a PAUTA deixa de pedir a palavra-passe outra vez logo a seguir: ao carregar em «Atualizar agora», a PAUTA abre direto depois de recarregar, sem ter de voltar a entrar.',
   'Sala de estudo: os alunos de cada turma passam a ficar escondidos num menu pendente (toque no nome da turma para abrir/fechar), em vez de ocuparem sempre todo o espaço. E o relatório para imprimir passa a ser sempre de uma turma de cada vez — já não sai com todas as turmas juntas.',
   'Apoios e Sala de estudo: o resumo passa a mostrar também as datas em que cada aluno foi (não só o total), e há um novo botão «Imprimir relatório» para um documento pronto a imprimir no fim do período — na Sala de estudo sai organizado por turma.',
@@ -3067,7 +3069,7 @@ async function mostrarNovidades(then) {
   let visto = null; try { visto = localStorage.getItem('pautaNovidades'); localStorage.setItem('pautaNovidades', PAUTA_VERSAO); } catch (e) { }
   const temChave = !!(await recLer());
   if (visto === PAUTA_VERSAO || APP.demo) { if (!temChave && !APP.demo) return lembrarChave(then); return then?.(); }
-  modal({ title: `Novidades da PAUTA ${PAUTA_VERSAO}`, body: `<ul style="margin:0;padding-left:1.2em;line-height:1.6">${NOVIDADES.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`,
+  modal({ title: `Novidades da PAUTA ${PAUTA_VERSAO}`, intro: NOVIDADES.length > NOVIDADES_VISIVEIS ? `As últimas ${NOVIDADES_VISIVEIS} novidades.` : '', body: `<ul style="margin:0;padding-left:1.2em;line-height:1.6">${NOVIDADES.slice(0, NOVIDADES_VISIVEIS).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`,
     actions: temChave ? [{ label: 'Fechar', kind: 'primary', run: () => { setTimeout(() => then?.(), 50); } }]
       : [{ label: 'Mais tarde', run: () => { setTimeout(() => then?.(), 50); } }, { label: 'Criar a minha chave de recuperação', kind: 'primary', run: () => { setTimeout(() => criarChave(null, then), 50); } }] });
 }
@@ -4500,7 +4502,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => { const el = e.target; if (el.matches?.('[data-newest]') && e.key === 'Enter') { e.preventDefault(); el.parentElement.querySelector('[data-addest]')?.click(); } });
 
 // número da versão (barra lateral e Ajuda): abre a lista de novidades
-document.addEventListener('click', e => { if (!e.target.closest('[data-versao]')) return; modal({ title: `Novidades da PAUTA ${PAUTA_VERSAO}`, body: `<ul style="margin:0;padding-left:1.2em;line-height:1.6">${NOVIDADES.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`, actions: [{ label: 'Fechar', kind: 'primary' }] }); });
+document.addEventListener('click', e => { if (!e.target.closest('[data-versao]')) return; modal({ title: `Novidades da PAUTA ${PAUTA_VERSAO}`, intro: NOVIDADES.length > NOVIDADES_VISIVEIS ? `As últimas ${NOVIDADES_VISIVEIS} novidades.` : '', body: `<ul style="margin:0;padding-left:1.2em;line-height:1.6">${NOVIDADES.slice(0, NOVIDADES_VISIVEIS).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`, actions: [{ label: 'Fechar', kind: 'primary' }] }); });
 
 // lista de conteúdos da turma (Editar turma)
 document.addEventListener('change', e => { const el = e.target; if (el.dataset?.conteudos === undefined) return; const c = cur(); if (!c) return; c.conteudos = [...new Set(el.value.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean))]; changed(); toast(c.conteudos.length ? `Conteúdos guardados: ${c.conteudos.join(', ')}.` : 'Conteúdos apagados.'); });
