@@ -2556,7 +2556,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.30';
+const PAUTA_VERSAO = '3.7.31';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2726,6 +2726,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Visual: sombras mais marcadas no cabeçalho, nos painéis e na tabela de correção, para dar mais profundidade ao visual; letras do texto corrido passam a usar o tipo de letra Inter.',
   'Ajuda: acrescentadas as explicações de «Explicar a nota e simular o que falta», «Fechar e reabrir o período» (com a lista de verificação e o histórico) e o aviso de nota fora do padrão — com um atalho direto a partir do ecrã inicial.',
   'Oralidade e critérios diretos de domínio: já não precisa de clicar fora e voltar a clicar para escrever um número com mais de um dígito (ex.: 12) — a caixa deixou de "saltar" a cada tecla.',
   'Correção importante: nas janelas de classificar a escrita (critérios A/B/C e erros) e a apresentação oral, os valores passam a ficar guardados logo que os escreve — antes só ficavam guardados se carregasse no botão «Guardar», e fechar a janela de outra forma (X, Esc, clicar fora) perdia-os sem avisar.',
