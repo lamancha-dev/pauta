@@ -2490,9 +2490,28 @@ async function boot() {
   if (new URLSearchParams(location.search).get('demo') === '1') { startDemo(); return; }
   await loadLicense();
   let vault = null; try { vault = await idbGet('vault'); } catch (e) { }
+  if (vault && await desbloqueioPendente(vault)) return;
   if (vault) { if (APP.license) lockScreen(); else licenseScreen(() => lockScreen(), () => licenseScreen(() => lockScreen())); }
   else if (LOCAL) { if (!APP.license) await licenseFromFolder(localDir()); openMyData(); }
   else welcome();
+}
+/** Depois de a própria PAUTA se atualizar (o botão «Atualizar agora»), a página recarrega — mas a chave
+ * ficou guardada (não a palavra-passe) por alguns segundos, só para não pedir a palavra-passe outra vez
+ * nesse recarregamento que a própria pessoa pediu. É de uso único e expira em poucos segundos. */
+async function desbloqueioPendente(vault) {
+  let pend = null; try { pend = await idbGet('pendingUnlock'); } catch (e) { }
+  if (!pend) return false;
+  try { await idbDel('pendingUnlock'); } catch (e) { }
+  if (!pend.exp || Date.now() > pend.exp) return false;
+  try {
+    const { data, key } = await decryptEnvelope(vault, pend.key);
+    if (!validState(data)) return false;
+    APP.state = data; APP.key = key; APP.salt = unb64(vault.salt); APP.demo = false; APP.version = APP.savedVersion = 0;
+    closeGate(); go('home');
+    try { restorePen(); } catch (e) { console.error(e); }
+    setTimeout(() => mostrarNovidades(ofertaInstalar), 1200);
+    return true;
+  } catch (e) { return false; }
 }
 
 // ---------------------------------------------------------------- ecrãs de entrada
@@ -2811,7 +2830,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.36';
+const PAUTA_VERSAO = '3.8.0';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2824,7 +2843,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
     d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:12px;background:#163a32;color:#fff;box-shadow:0 10px 30px #17211d66;max-width:calc(100vw - 32px)';
     d.innerHTML = `<span><b>Há uma versão nova da PAUTA.</b> Os seus dados não mudam.</span><button class="btn sm" id="nvGo" style="background:#ff6a1a;border-color:#ff6a1a;color:#fff">Atualizar agora</button>`;
     document.body.appendChild(d);
-    $('#nvGo').onclick = async () => { $('#nvGo').disabled = true; $('#nvGo').textContent = 'A atualizar…'; clearTimeout(saveTimer); try { await persist(); } catch (e) { } location.reload(); };
+    $('#nvGo').onclick = async () => { $('#nvGo').disabled = true; $('#nvGo').textContent = 'A atualizar…'; clearTimeout(saveTimer); try { await persist(); } catch (e) { } if (APP.key && !APP.demo) { try { await idbPut('pendingUnlock', { key: APP.key, exp: Date.now() + 20000 }); } catch (e) { } } location.reload(); };
   };
   setTimeout(verNova, 5000); setInterval(verNova, 20 * 60 * 1000); window.addEventListener('focus', verNova);
 }
@@ -2897,6 +2916,7 @@ if (location.protocol === 'file:' || LOCAL) {
       await writeFolderFileText(dir, 'PAUTA.html', html);
       // O ícone da PAUTA (PAUTA.exe, com o logótipo): abre a PAUTA sem pedir pastas. Vai para a pasta principal da PAUTA.
       if (!LOCAL) { try { const exe = await (await fetch(PAUTA_ONLINE + 'PAUTA.exe?t=' + Date.now(), { cache: 'no-store' })).blob(); if (exe.size > 500000) { const root = APP.folder?.dir || dir; const h = await root.getFileHandle('PAUTA.exe', { create: true }); const w = await h.createWritable({ keepExistingData: false }); await w.write(exe); await w.close(); } } catch (e) { } }
+      if (APP.key && !APP.demo) { try { await idbPut('pendingUnlock', { key: APP.key, exp: Date.now() + 20000 }); } catch (e) { } }
       location.reload();
     } catch (e) { b.disabled = false; b.textContent = 'Atualizar a PAUTA da pen'; toast('Não foi possível atualizar agora (sem Internet?). Tente mais tarde.', 5000); }
   }
@@ -2981,6 +3001,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Atualizar a PAUTA deixa de pedir a palavra-passe outra vez logo a seguir: ao carregar em «Atualizar agora», a PAUTA abre direto depois de recarregar, sem ter de voltar a entrar.',
   'Sala de estudo: os alunos de cada turma passam a ficar escondidos num menu pendente (toque no nome da turma para abrir/fechar), em vez de ocuparem sempre todo o espaço. E o relatório para imprimir passa a ser sempre de uma turma de cada vez — já não sai com todas as turmas juntas.',
   'Apoios e Sala de estudo: o resumo passa a mostrar também as datas em que cada aluno foi (não só o total), e há um novo botão «Imprimir relatório» para um documento pronto a imprimir no fim do período — na Sala de estudo sai organizado por turma.',
   'Nova funcionalidade: «Apoios» e «Sala de estudo» no menu lateral (em «Presenças»). Em «Apoios» cria uma turma de apoio (frequência obrigatória), junta os alunos — de uma das suas turmas ou escrevendo/colando a lista — e marca a presença em cada sessão, com resumo de assiduidade por aluno. Em «Sala de estudo» (frequência facultativa) marca por data quem foi, com alunos das suas 4 turmas e ainda alunos externos (importados/colados, numa lista reutilizável) — e um resumo com o total de presenças de cada aluno.',
