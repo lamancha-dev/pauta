@@ -955,6 +955,11 @@ const LOGO = '<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 8H52C77 8
 const view = { name: 'home', classId: null, tab: 'momentos', momentId: null, term: 0 };
 const cur = () => APP.state?.classes.find(c => c.id === view.classId) || null;
 const curMoment = () => cur()?.moments.find(m => m.id === view.momentId) || null;
+const apoiosOf = () => (APP.state.apoios ||= []);
+const curApoio = () => apoiosOf().find(a => a.id === view.apoioId) || null;
+const estudoOf = () => (APP.state.estudo ||= { externos: [], sessoes: {} });
+const newApoio = name => ({ id: uid(), name, students: [], sessoes: {} });
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
 // ---------------------------------------------------------------- pequenas peças
 function toast(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms); }
@@ -1046,6 +1051,9 @@ function renderSide() {
     <div class="navlabel">As minhas turmas</div>
     ${cls.map(c => `<button class="nav cls ${view.classId === c.id && view.name !== 'home' && view.name !== 'settings' && view.name !== 'help' ? 'on' : ''}" data-open-class="${c.id}"><span class="dot"></span><span><b>${esc(c.name)}</b><small>${esc(c.subject)}</small></span></button>`).join('')}
     <button class="nav add" data-new-class>${ic('plus')}<span>Nova turma</span></button>
+    <div class="navlabel">Presenças</div>
+    <button class="nav ${(view.name === 'apoios' || view.name === 'apoio') ? 'on' : ''}" data-go="apoios">${ic('check')}<span>Apoios</span></button>
+    <button class="nav ${view.name === 'estudo' ? 'on' : ''}" data-go="estudo">${ic('grid')}<span>Sala de estudo</span></button>
     <div class="navfoot">
       <button class="nav ${view.name === 'settings' ? 'on' : ''}" data-go="settings">${ic('gear')}<span>Definições</span></button>
       <button class="nav ${view.name === 'help' ? 'on' : ''}" data-go="help">${ic('help')}<span>Ajuda</span></button>
@@ -1060,12 +1068,203 @@ function render() {
   if (view.name === 'class' && !cur()) view.name = 'home';
   if (view.name === 'moment' && !curMoment()) view.name = cur() ? 'class' : 'home';
   if (view.name === 'compare' && APP.state.classes.length < 2) view.name = 'home';
+  if (view.name === 'apoio' && !curApoio()) view.name = 'apoios';
   if (view.name === 'home') main.innerHTML = homeHTML();
   else if (view.name === 'compare') main.innerHTML = compareHTML();
   else if (view.name === 'class') main.innerHTML = classHTML();
   else if (view.name === 'moment') { main.innerHTML = momentHTML(); afterMomentRender(); }
   else if (view.name === 'settings') { main.innerHTML = settingsHTML(); paintCloudInfo(); }
+  else if (view.name === 'apoios') main.innerHTML = apoiosHTML();
+  else if (view.name === 'apoio') main.innerHTML = apoioHTML();
+  else if (view.name === 'estudo') main.innerHTML = estudoHTML();
   else if (view.name === 'help') main.innerHTML = helpHTML();
+}
+
+
+// ---------------------------------------------------------------- apoios (frequência obrigatória)
+function apoiosHTML() {
+  const list = apoiosOf();
+  if (!list.length) return `<section class="hero"><div><h1>Apoios.</h1><p>Aulas de apoio de frequência obrigatória: crie a lista de alunos e marque a presença em cada sessão.</p></div><button class="btn primary lg" data-new-apoio>${ic('plus')}Novo apoio</button></section>
+    <div class="empty">${ic('check', 'big')}<h2>Ainda não tem apoios criados</h2><p>Crie um apoio, junte os alunos (de uma turma ou escrevendo a lista) e comece a marcar presenças por sessão.</p><button class="btn primary lg" data-new-apoio>${ic('plus')}Criar o primeiro apoio</button></div>`;
+  return `<section class="hero"><div><h1>Apoios.</h1><p>Frequência obrigatória: marque a presença em cada sessão.</p></div><button class="btn primary lg" data-new-apoio>${ic('plus')}Novo apoio</button></section>
+  <div class="cards">${list.map(a => {
+    const n = a.students.length; const nSess = Object.keys(a.sessoes).length;
+    const initials = (esc(a.name).replace(/[^\p{L}0-9ºª]/gu, '').slice(0, 3) || '?').toUpperCase();
+    return `<button class="ccard" data-open-apoio="${a.id}">
+      <span class="chead2"><span class="cavatar">${initials}</span><span class="ctitles"><b>${esc(a.name)}</b><span class="csub">${n} aluno${n === 1 ? '' : 's'}</span></span></span>
+      <span class="cbody"><span class="cmeta"><span>${ic('check')}${nSess} ${nSess === 1 ? 'sessão registada' : 'sessões registadas'}</span></span></span></button>`;
+  }).join('')}</div>`;
+}
+function apoioHTML() {
+  const a = curApoio(); const date = view.apoioDate || todayISO();
+  const dates = Object.keys(a.sessoes).sort();
+  const presentSet = new Set(a.sessoes[date] || []);
+  const totalSess = dates.length;
+  const resumo = a.students.map(s => {
+    const pres = dates.filter(d2 => (a.sessoes[d2] || []).includes(s.id)).length;
+    const pct = totalSess ? Math.round(pres / totalSess * 100) : null;
+    return { s, pres, falt: totalSess - pres, pct };
+  }).sort((x, y) => x.s.name.localeCompare(y.s.name, 'pt'));
+  return `<section class="chead"><div><button class="link" data-go="apoios">${ic('back')}Apoios</button><h1>${esc(a.name)}</h1><p>${a.students.length} aluno${a.students.length === 1 ? '' : 's'} · ${totalSess} ${totalSess === 1 ? 'sessão registada' : 'sessões registadas'}</p></div>
+    <div class="btnrow"><button class="btn" data-rename-apoio="${a.id}">${ic('pen')}Mudar nome</button><button class="btn danger" data-del-apoio="${a.id}">${ic('trash')}Apagar apoio</button></div></section>
+  <div class="panel">
+    <div class="phead"><h2>Alunos do apoio</h2><div class="btnrow"><button class="btn sm" data-apoio-add-turma="${a.id}">${ic('users')}Escolher de uma turma</button><button class="btn sm" data-apoio-add-custom="${a.id}">${ic('plus')}Escrever/colar lista</button></div></div>
+    ${a.students.length ? `<div class="slist">${a.students.map(s => `<div class="srow"><span style="flex:1">${esc(s.name)}</span><button class="btn xs icon" data-apoio-del-student="${a.id}|${s.id}" aria-label="Remover ${esc(s.name)}">${ic('trash')}</button></div>`).join('')}</div>` : `<p class="hint">Ainda não tem alunos neste apoio.</p>`}
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="phead"><h2>Sessão</h2><input type="date" value="${date}" data-apoio-date="${a.id}"></div>
+    ${a.students.length ? `<div class="slist">${a.students.map(s => `<label class="srow" style="cursor:pointer"><input type="checkbox" data-apoio-pres="${a.id}|${date}|${s.id}" ${presentSet.has(s.id) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`).join('')}</div>` : `<p class="hint">Junte alunos acima para começar a marcar presenças.</p>`}
+  </div>
+  ${a.students.length ? `<div class="panel" style="margin-top:18px">
+    <div class="phead"><h2>Resumo de assiduidade</h2></div>
+    <div class="tablewrap"><table class="grade"><thead><tr><th class="nm">Aluno</th><th>Presenças</th><th>Faltas</th><th>% assiduidade</th></tr></thead>
+    <tbody>${resumo.map(r => `<tr><td class="nm">${esc(r.s.name)}</td><td>${r.pres}</td><td>${r.falt}</td><td class="res ${r.pct !== null && r.pct < 50 ? 'gneg' : ''}">${r.pct === null ? '<span class="mut">—</span>' : `<b>${r.pct}%</b>`}</td></tr>`).join('')}</tbody>
+    </table></div></div>` : ''}`;
+}
+function newApoioDialog() {
+  modal({
+    title: 'Novo apoio', body: `<div class="fgrid"><label class="f wide">Nome do apoio<input id="apName" placeholder="Ex.: Apoio ao 9.º X"></label></div>`,
+    actions: [{ label: 'Cancelar' }, {
+      label: 'Criar', kind: 'primary', run: () => {
+        const name = $('#apName').value.trim(); if (!name) return mErr('Escreva o nome do apoio.');
+        const a = newApoio(name); apoiosOf().push(a); changed();
+        go('apoio', { apoioId: a.id });
+      }
+    }],
+  });
+}
+function renameApoioDialog(a) {
+  modal({
+    title: 'Mudar o nome do apoio', body: `<div class="fgrid"><label class="f wide">Nome<input id="apName2" value="${esc(a.name)}"></label></div>`,
+    actions: [{ label: 'Cancelar' }, {
+      label: 'Guardar', kind: 'primary', run: () => {
+        const name = $('#apName2').value.trim(); if (!name) return mErr('Escreva o nome do apoio.');
+        a.name = name; changed(); render();
+      }
+    }],
+  });
+}
+function apoioAddFromTurmaDialog(a) {
+  const cls = APP.state.classes;
+  if (!cls.length) return modal({ title: 'Escolher de uma turma', intro: 'Ainda não tem turmas criadas.', actions: [{ label: 'Compreendi', kind: 'primary' }] });
+  modal({
+    title: 'Escolher alunos de uma turma', wide: true,
+    body: `<div class="fgrid"><label class="f wide">Turma<select id="apTurma">${cls.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.subject)}</option>`).join('')}</select></label></div>
+      <div id="apTurmaList" class="slist" style="margin-top:12px"></div>`,
+    onOpen: box => {
+      const paint = () => {
+        const c = cls.find(x => x.id === box.querySelector('#apTurma').value);
+        const existing = new Set(a.students.map(s => normalize(s.name)));
+        box.querySelector('#apTurmaList').innerHTML = activeStudents(c).map(s => `<label class="srow" style="cursor:pointer"><input type="checkbox" data-apt="${s.id}" ${existing.has(normalize(s.name)) ? 'checked disabled' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`).join('');
+      };
+      box.querySelector('#apTurma').addEventListener('change', paint); paint();
+    },
+    actions: [{ label: 'Cancelar' }, {
+      label: 'Juntar selecionados', kind: 'primary', run: box => {
+        const c = cls.find(x => x.id === box.querySelector('#apTurma').value);
+        const existing = new Set(a.students.map(s => normalize(s.name)));
+        let added = 0;
+        box.querySelectorAll('[data-apt]:checked:not(:disabled)').forEach(chk => {
+          const s = c.students.find(x => x.id === chk.dataset.apt); if (!s || existing.has(normalize(s.name))) return;
+          a.students.push({ id: uid(), name: s.name }); existing.add(normalize(s.name)); added++;
+        });
+        changed(); render(); toast(`${added} aluno(s) adicionados ao apoio.`);
+      }
+    }],
+  });
+}
+function apoioAddCustomDialog(a) {
+  modal({
+    title: 'Escrever/colar lista de alunos', wide: true,
+    intro: 'Cole os nomes (um por linha; pode trazer o número antes) ou importe um ficheiro Word, Excel ou PDF.',
+    body: `<div class="importbox"><label class="btn">${ic('upload')}Importar ficheiro<input type="file" id="apFile" accept=".docx,.xlsx,.xls,.csv,.pdf,.txt" hidden></label><span class="hint" id="apFileInfo">Word (.docx), Excel (.xlsx, .xls, .csv), PDF com texto, ou .txt</span></div>
+      <textarea id="apText" rows="10" placeholder="Ana Beatriz Costa&#10;André Martins&#10;…"></textarea><p class="hint" id="apCount"></p>`,
+    onOpen: box => {
+      const count = () => { const n = parseNames(box.querySelector('#apText').value); box.querySelector('#apCount').textContent = n.length ? `${n.length} nome(s) reconhecido(s)` : ''; };
+      box.querySelector('#apText').addEventListener('input', count);
+      box.querySelector('#apFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; box.querySelector('#apFileInfo').textContent = 'A ler ' + f.name + '…'; try { const names = await readNamesFromFile(f); box.querySelector('#apText').value = names.map(x => x.name).join('\n'); box.querySelector('#apFileInfo').textContent = `${f.name}: ${names.length} nome(s).`; count(); } catch (err) { box.querySelector('#apFileInfo').textContent = 'Não foi possível ler: ' + err.message; } });
+    },
+    actions: [{ label: 'Cancelar' }, {
+      label: 'Juntar ao apoio', kind: 'primary', run: box => {
+        const names = parseNames(box.querySelector('#apText').value); if (!names.length) return mErr('Não reconheci nenhum nome.');
+        const existing = new Set(a.students.map(s => normalize(s.name))); let added = 0;
+        for (const x of names) { if (existing.has(normalize(x.name))) continue; a.students.push({ id: uid(), name: x.name }); existing.add(normalize(x.name)); added++; }
+        changed(); render(); toast(`${added} aluno(s) adicionados.${names.length - added ? ` ${names.length - added} já existiam.` : ''}`);
+      }
+    }],
+  });
+}
+
+// ---------------------------------------------------------------- sala de estudo (frequência facultativa)
+function estudoKeyName(key, est, classes) {
+  const p = key.split('|');
+  if (p[0] === 'x') { const e = est.externos.find(x => x.id === p[1]); return e ? { name: e.name, turma: 'Externo' } : null; }
+  const c = classes.find(x => x.id === p[1]); const s = c?.students.find(x => x.id === p[2]);
+  return s ? { name: s.name, turma: c.name } : null;
+}
+function estudoHTML() {
+  const est = estudoOf(); const date = view.estudoDate || todayISO();
+  const classes = APP.state.classes;
+  const presentSet = new Set((est.sessoes[date] && est.sessoes[date].presentes) || []);
+  const dates = Object.keys(est.sessoes).sort();
+  const counts = {};
+  dates.forEach(d => (est.sessoes[d].presentes || []).forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
+  const rows = Object.keys(counts).map(k => { const info = estudoKeyName(k, est, classes); return info ? { key: k, n: counts[k], ...info } : null; }).filter(Boolean)
+    .sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, 'pt'));
+  return `<section class="chead"><div><h1>Sala de estudo.</h1><p>Frequência facultativa: marque quem esteve presente em cada sessão.</p></div></section>
+  <div class="panel">
+    <div class="phead"><h2>Sessão</h2><input type="date" value="${date}" data-estudo-date></div>
+    ${classes.map(c => {
+      const st = activeStudents(c); if (!st.length) return '';
+      return `<p class="hint" style="margin-top:16px"><b>${esc(c.name)}</b></p><div class="slist">${st.map(s => {
+        const key = `c|${c.id}|${s.id}`;
+        return `<label class="srow" style="cursor:pointer"><input type="checkbox" data-estudo-pres="${key}" ${presentSet.has(key) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`;
+      }).join('')}</div>`;
+    }).join('')}
+    <div class="phead" style="margin-top:16px"><h2>Alunos externos</h2><button class="btn sm" data-estudo-externos>${ic('upload')}Importar/editar lista</button></div>
+    ${est.externos.length ? `<div class="slist">${est.externos.map(e => {
+      const key = `x|${e.id}`;
+      return `<label class="srow" style="cursor:pointer"><input type="checkbox" data-estudo-pres="${key}" ${presentSet.has(key) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(e.name)}</span></label>`;
+    }).join('')}</div>` : `<p class="hint">Ainda não importou alunos externos (de outras turmas ou escolas).</p>`}
+  </div>
+  ${rows.length ? `<div class="panel" style="margin-top:18px">
+    <div class="phead"><h2>Resumo de presenças</h2><p>${dates.length} ${dates.length === 1 ? 'sessão registada' : 'sessões registadas'} no total.</p></div>
+    <div class="tablewrap"><table class="grade"><thead><tr><th class="nm">Aluno</th><th>Turma</th><th>Presenças</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.turma)}</td><td><b>${r.n}</b></td></tr>`).join('')}</tbody></table></div>
+  </div>` : ''}`;
+}
+function estudoExternosDialog() {
+  const est = estudoOf();
+  modal({
+    title: 'Alunos externos da sala de estudo', wide: true,
+    intro: 'Alunos que não são seus (de outras turmas ou escolas). Fica uma lista reutilizável: cole ou importe nomes para a acrescentar.',
+    body: `<div class="importbox"><label class="btn">${ic('upload')}Importar ficheiro<input type="file" id="exFile" accept=".docx,.xlsx,.xls,.csv,.pdf,.txt" hidden></label><span class="hint" id="exFileInfo">Word (.docx), Excel (.xlsx, .xls, .csv), PDF com texto, ou .txt</span></div>
+      <textarea id="exText" rows="6" placeholder="Nome do aluno externo&#10;…"></textarea><p class="hint" id="exCount"></p>
+      <p class="hint" style="margin-top:14px"><b>Lista atual (${est.externos.length})</b></p>
+      <div id="exList" class="slist">${est.externos.map(e => `<div class="srow"><span style="flex:1">${esc(e.name)}</span><button class="btn xs icon" data-exdel="${e.id}" aria-label="Remover ${esc(e.name)}">${ic('trash')}</button></div>`).join('') || '<p class="hint" style="padding:10px 12px">Ainda não tem alunos externos.</p>'}</div>`,
+    onOpen: box => {
+      const count = () => { const n = parseNames(box.querySelector('#exText').value); box.querySelector('#exCount').textContent = n.length ? `${n.length} nome(s) reconhecido(s)` : ''; };
+      box.querySelector('#exText').addEventListener('input', count);
+      box.querySelector('#exFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; box.querySelector('#exFileInfo').textContent = 'A ler ' + f.name + '…'; try { const names = await readNamesFromFile(f); box.querySelector('#exText').value = names.map(x => x.name).join('\n'); box.querySelector('#exFileInfo').textContent = `${f.name}: ${names.length} nome(s).`; count(); } catch (err) { box.querySelector('#exFileInfo').textContent = 'Não foi possível ler: ' + err.message; } });
+      box.querySelector('#exList').addEventListener('click', e => {
+        const b = e.target.closest('[data-exdel]'); if (!b) return;
+        est.externos = est.externos.filter(x => x.id !== b.dataset.exdel);
+        Object.values(est.sessoes).forEach(s => { const key = `x|${b.dataset.exdel}`; const i = s.presentes.indexOf(key); if (i >= 0) s.presentes.splice(i, 1); });
+        changed(); b.closest('.srow').remove();
+      });
+    },
+    actions: [{ label: 'Fechar' }, {
+      label: 'Juntar à lista', kind: 'primary', keepOpen: true, run: box => {
+        const names = parseNames(box.querySelector('#exText').value); if (!names.length) return mErr('Não reconheci nenhum nome.');
+        const existing = new Set(est.externos.map(s => normalize(s.name))); let added = 0;
+        for (const x of names) { if (existing.has(normalize(x.name))) continue; est.externos.push({ id: uid(), name: x.name }); existing.add(normalize(x.name)); added++; }
+        changed(); toast(`${added} aluno(s) externo(s) adicionados.${names.length - added ? ` ${names.length - added} já existiam.` : ''}`);
+        box.querySelector('#exText').value = ''; box.querySelector('#exCount').textContent = '';
+        box.querySelector('#exList').innerHTML = est.externos.map(e => `<div class="srow"><span style="flex:1">${esc(e.name)}</span><button class="btn xs icon" data-exdel="${e.id}" aria-label="Remover ${esc(e.name)}">${ic('trash')}</button></div>`).join('') || '<p class="hint" style="padding:10px 12px">Ainda não tem alunos externos.</p>';
+        render();
+      }
+    }],
+  });
 }
 
 // ---------------------------------------------------------------- início
@@ -2556,7 +2755,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.33';
+const PAUTA_VERSAO = '3.7.34';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2726,6 +2925,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Nova funcionalidade: «Apoios» e «Sala de estudo» no menu lateral (em «Presenças»). Em «Apoios» cria uma turma de apoio (frequência obrigatória), junta os alunos — de uma das suas turmas ou escrevendo/colando a lista — e marca a presença em cada sessão, com resumo de assiduidade por aluno. Em «Sala de estudo» (frequência facultativa) marca por data quem foi, com alunos das suas 4 turmas e ainda alunos externos (importados/colados, numa lista reutilizável) — e um resumo com o total de presenças de cada aluno.',
   'Visual: ajuste fino depois da reformulação anterior — sombras mais discretas (menos "pesadas"), e o resultado de cada aluno passa a ficar verde quando é positivo e laranja quando é negativo (em vez de laranja sempre, com vermelho só na nota).',
   'Ajuda: acrescentadas as explicações de «Explicar a nota e simular o que falta», «Fechar e reabrir o período» (com a lista de verificação e o histórico) e o aviso de nota fora do padrão — com um atalho direto a partir do ecrã inicial.',
   'Oralidade e critérios diretos de domínio: já não precisa de clicar fora e voltar a clicar para escrever um número com mais de um dígito (ex.: 12) — a caixa deixou de "saltar" a cada tecla.',
@@ -3021,6 +3221,14 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-oral]'))) { const [sid, did, max] = el.dataset.oral.split('|'); if (isAbsent(curMoment(), sid)) return; return openOralRubric(sid, did, Number(max)); }
   if ((el = a('[data-directsub]'))) { const [sid, did] = el.dataset.directsub.split('|'); return openDirectSub(sid, did); }
   if (a('[data-add-students]')) return addStudentsDialog(cur());
+  if (a('[data-new-apoio]')) return APP.demo ? demoBlocked() : newApoioDialog();
+  if ((el = a('[data-open-apoio]'))) return go('apoio', { apoioId: el.dataset.openApoio });
+  if ((el = a('[data-rename-apoio]'))) return renameApoioDialog(apoiosOf().find(x => x.id === el.dataset.renameApoio));
+  if ((el = a('[data-del-apoio]'))) { const ap = apoiosOf().find(x => x.id === el.dataset.delApoio); if (await confirmBox('Apagar «' + esc(ap.name) + '»?', 'Apaga este apoio e todas as presenças registadas. Não pode ser desfeito.', 'Apagar', true)) { APP.state.apoios = apoiosOf().filter(x => x !== ap); changed(); go('apoios'); } return; }
+  if (a('[data-apoio-add-turma]')) return apoioAddFromTurmaDialog(curApoio());
+  if (a('[data-apoio-add-custom]')) return apoioAddCustomDialog(curApoio());
+  if ((el = a('[data-apoio-del-student]'))) { const [aid, sid] = el.dataset.apoioDelStudent.split('|'); const ap = apoiosOf().find(x => x.id === aid); ap.students = ap.students.filter(s => s.id !== sid); Object.values(ap.sessoes).forEach(arr => { const i = arr.indexOf(sid); if (i >= 0) arr.splice(i, 1); }); changed(); render(); return; }
+  if (a('[data-estudo-externos]')) return estudoExternosDialog();
   if ((el = a('[data-left]'))) { const s = cur().students.find(x => x.id === el.dataset.left); s.left = true; changed(); render(); return toast(`${s.name} saiu da turma. As notas ficam guardadas.`); }
   if ((el = a('[data-back-student]'))) { const s = cur().students.find(x => x.id === el.dataset.backStudent); delete s.left; changed(); return render(); }
   if ((el = a('[data-del-student]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.delStudent); if (await confirmBox('Apagar ' + esc(s.name) + '?', 'Apaga o aluno e todas as suas notas. Se o aluno saiu da turma, use antes «Saiu da turma».', 'Apagar', true)) { c.students = c.students.filter(x => x !== s); c.moments.forEach(m => { delete m.scores[s.id]; delete m.rubrics?.[s.id]; delete m.absent?.[s.id]; delete m.na?.[s.id]; }); changed(); render(); } return; }
@@ -3145,6 +3353,10 @@ document.addEventListener('change', async e => {
     }
     refreshDistBoxes(c, tt); return; }
   if (t.dataset.absent) { const m = curMoment(); m.absent ||= {}; if (t.checked) m.absent[t.dataset.absent] = true; else delete m.absent[t.dataset.absent]; changed(); render(); return; }
+  if (t.dataset.apoioPres) { const [aid, date, sid] = t.dataset.apoioPres.split('|'); const ap = apoiosOf().find(x => x.id === aid); if (!ap) return; ap.sessoes[date] ||= []; const arr = ap.sessoes[date]; const i = arr.indexOf(sid); if (t.checked) { if (i < 0) arr.push(sid); } else if (i >= 0) arr.splice(i, 1); changed(); render(); return; }
+  if (t.dataset.apoioDate) { view.apoioDate = t.value; return render(); }
+  if (t.dataset.estudoPres) { const key = t.dataset.estudoPres; const est = estudoOf(); const date = view.estudoDate || todayISO(); est.sessoes[date] ||= { presentes: [] }; const arr = est.sessoes[date].presentes; const i = arr.indexOf(key); if (t.checked) { if (i < 0) arr.push(key); } else if (i >= 0) arr.splice(i, 1); changed(); render(); return; }
+  if (t.dataset.estudoDate !== undefined) { view.estudoDate = t.value; return render(); }
   if (t.dataset.sn) { const s = c.students.find(x => x.id === t.dataset.sn); const v = parseInt(t.value, 10); s.n = Number.isFinite(v) ? v : null; changed(); render(); return; }
   if (t.dataset.medidas) { const s = c.students.find(x => x.id === t.dataset.medidas); if (t.checked) s.medidas = true; else { delete s.medidas; delete s.medidasNota; } changed(); render(); return; }
   if (t.dataset.dwriting) { c.domains.find(d => d.id === t.dataset.dwriting).writing = t.checked; changed(); return; }
