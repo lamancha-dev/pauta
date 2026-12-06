@@ -960,6 +960,7 @@ const curApoio = () => apoiosOf().find(a => a.id === view.apoioId) || null;
 const estudoOf = () => (APP.state.estudo ||= { externos: [], sessoes: {} });
 const newApoio = name => ({ id: uid(), name, students: [], sessoes: {} });
 const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDateShort = d => { const [y, m, day] = d.split('-'); return `${day}/${m}/${y.slice(2)}`; };
 
 // ---------------------------------------------------------------- pequenas peças
 function toast(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms); }
@@ -1101,9 +1102,10 @@ function apoioHTML() {
   const presentSet = new Set(a.sessoes[date] || []);
   const totalSess = dates.length;
   const resumo = a.students.map(s => {
-    const pres = dates.filter(d2 => (a.sessoes[d2] || []).includes(s.id)).length;
+    const presDates = dates.filter(d2 => (a.sessoes[d2] || []).includes(s.id));
+    const pres = presDates.length;
     const pct = totalSess ? Math.round(pres / totalSess * 100) : null;
-    return { s, pres, falt: totalSess - pres, pct };
+    return { s, pres, falt: totalSess - pres, pct, presDates };
   }).sort((x, y) => x.s.name.localeCompare(y.s.name, 'pt'));
   return `<section class="chead"><div><button class="link" data-go="apoios">${ic('back')}Apoios</button><h1>${esc(a.name)}</h1><p>${a.students.length} aluno${a.students.length === 1 ? '' : 's'} · ${totalSess} ${totalSess === 1 ? 'sessão registada' : 'sessões registadas'}</p></div>
     <div class="btnrow"><button class="btn" data-rename-apoio="${a.id}">${ic('pen')}Mudar nome</button><button class="btn danger" data-del-apoio="${a.id}">${ic('trash')}Apagar apoio</button></div></section>
@@ -1116,9 +1118,9 @@ function apoioHTML() {
     ${a.students.length ? `<div class="slist">${a.students.map(s => `<label class="srow" style="cursor:pointer"><input type="checkbox" data-apoio-pres="${a.id}|${date}|${s.id}" ${presentSet.has(s.id) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`).join('')}</div>` : `<p class="hint">Junte alunos acima para começar a marcar presenças.</p>`}
   </div>
   ${a.students.length ? `<div class="panel" style="margin-top:18px">
-    <div class="phead"><h2>Resumo de assiduidade</h2></div>
-    <div class="tablewrap"><table class="grade"><thead><tr><th class="nm">Aluno</th><th>Presenças</th><th>Faltas</th><th>% assiduidade</th></tr></thead>
-    <tbody>${resumo.map(r => `<tr><td class="nm">${esc(r.s.name)}</td><td>${r.pres}</td><td>${r.falt}</td><td class="res ${r.pct !== null && r.pct < 50 ? 'gneg' : ''}">${r.pct === null ? '<span class="mut">—</span>' : `<b>${r.pct}%</b>`}</td></tr>`).join('')}</tbody>
+    <div class="phead"><h2>Resumo de assiduidade</h2><button class="btn sm" data-print-apoio="${a.id}">${ic('print')}Imprimir relatório</button></div>
+    <div class="tablewrap"><table class="grade"><thead><tr><th class="nm">Aluno</th><th>Presenças</th><th>Faltas</th><th>% assiduidade</th><th class="nm">Datas em que foi</th></tr></thead>
+    <tbody>${resumo.map(r => `<tr><td class="nm">${esc(r.s.name)}</td><td>${r.pres}</td><td>${r.falt}</td><td class="res ${r.pct !== null && r.pct < 50 ? 'gneg' : ''}">${r.pct === null ? '<span class="mut">—</span>' : `<b>${r.pct}%</b>`}</td><td class="nm" style="white-space:normal">${r.presDates.length ? r.presDates.map(fmtDateShort).join(' · ') : '<span class="mut">—</span>'}</td></tr>`).join('')}</tbody>
     </table></div></div>` : ''}`;
 }
 function newApoioDialog() {
@@ -1207,10 +1209,12 @@ function estudoHTML() {
   const classes = APP.state.classes;
   const presentSet = new Set((est.sessoes[date] && est.sessoes[date].presentes) || []);
   const dates = Object.keys(est.sessoes).sort();
-  const counts = {};
-  dates.forEach(d => (est.sessoes[d].presentes || []).forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
-  const rows = Object.keys(counts).map(k => { const info = estudoKeyName(k, est, classes); return info ? { key: k, n: counts[k], ...info } : null; }).filter(Boolean)
+  const datesByKey = {};
+  dates.forEach(d => (est.sessoes[d].presentes || []).forEach(k => { (datesByKey[k] ||= []).push(d); }));
+  const rows = Object.keys(datesByKey).map(k => { const info = estudoKeyName(k, est, classes); return info ? { key: k, n: datesByKey[k].length, presDates: datesByKey[k], ...info } : null; }).filter(Boolean)
     .sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, 'pt'));
+  const rowGroups = []; const seenG = new Map();
+  rows.forEach(r => { if (!seenG.has(r.turma)) { seenG.set(r.turma, { label: r.turma, rows: [] }); rowGroups.push(seenG.get(r.turma)); } seenG.get(r.turma).rows.push(r); });
   return `<section class="chead"><div><h1>Sala de estudo.</h1><p>Frequência facultativa: marque quem esteve presente em cada sessão.</p></div></section>
   <div class="panel">
     <div class="phead"><h2>Sessão</h2><input type="date" value="${date}" data-estudo-date></div>
@@ -1228,9 +1232,10 @@ function estudoHTML() {
     }).join('')}</div>` : `<p class="hint">Ainda não importou alunos externos (de outras turmas ou escolas).</p>`}
   </div>
   ${rows.length ? `<div class="panel" style="margin-top:18px">
-    <div class="phead"><h2>Resumo de presenças</h2><p>${dates.length} ${dates.length === 1 ? 'sessão registada' : 'sessões registadas'} no total.</p></div>
-    <div class="tablewrap"><table class="grade"><thead><tr><th class="nm">Aluno</th><th>Turma</th><th>Presenças</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.turma)}</td><td><b>${r.n}</b></td></tr>`).join('')}</tbody></table></div>
+    <div class="phead"><h2>Resumo de presenças</h2><p>${dates.length} ${dates.length === 1 ? 'sessão registada' : 'sessões registadas'} no total.</p><button class="btn sm" data-print-estudo>${ic('print')}Imprimir relatório</button></div>
+    ${rowGroups.map(g => `<p class="hint" style="margin-top:14px"><b>${esc(g.label)}</b> · ${g.rows.length} aluno${g.rows.length === 1 ? '' : 's'}</p>
+    <div class="tablewrap"><table class="grade"><thead><tr><th class="nm">Aluno</th><th>Presenças</th><th class="nm">Datas em que foi</th></tr></thead>
+    <tbody>${g.rows.map(r => `<tr><td class="nm">${esc(r.name)}</td><td><b>${r.n}</b></td><td class="nm" style="white-space:normal">${r.presDates.map(fmtDateShort).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`).join('')}
   </div>` : ''}`;
 }
 function estudoExternosDialog() {
@@ -1265,6 +1270,49 @@ function estudoExternosDialog() {
       }
     }],
   });
+}
+
+function printApoioRelatorio(a) {
+  const dates = Object.keys(a.sessoes).sort();
+  if (!dates.length) return toast('Ainda não há presenças registadas para imprimir.');
+  const resumo = a.students.map(s => {
+    const presDates = dates.filter(d2 => (a.sessoes[d2] || []).includes(s.id));
+    const pres = presDates.length; const pct = dates.length ? Math.round(pres / dates.length * 100) : null;
+    return { s, pres, falt: dates.length - pres, pct, presDates };
+  }).sort((x, y) => x.s.name.localeCompare(y.s.name, 'pt'));
+  const t = APP.state.teacher;
+  const body = `<table class="pt"><thead><tr><th class="nm">Aluno</th><th>Presenças</th><th>Faltas</th><th>%</th><th>Datas em que foi</th></tr></thead>
+    <tbody>${resumo.map(r => `<tr><td class="nm">${esc(r.s.name)}</td><td>${r.pres}</td><td>${r.falt}</td><td><b>${r.pct === null ? '—' : r.pct + '%'}</b></td><td style="text-align:left">${r.presDates.map(fmtDateShort).join(' · ') || '—'}</td></tr>`).join('')}</tbody></table>`;
+  printDoc(`<div class="pdoc">
+    <header class="ph"><div class="phl">${t.logo ? `<img src="${t.logo}" alt="">` : ''}<div><b>${esc(t.school || '')}</b><span>Ano letivo ${esc(anoLetivo())}</span></div></div>
+    <div class="phc"><h1>${esc(a.name)} — relatório de presenças</h1><span>${dates.length} sessão${dates.length === 1 ? '' : 'ões'} registada${dates.length === 1 ? '' : 's'} · ${fmtDateShort(dates[0])} a ${fmtDateShort(dates.at(-1))}</span></div>
+    <div class="phr"><div><span>${esc(t.name ? 'Prof. ' + t.name : '')}</span></div>${t.teacherLogo ? `<img src="${t.teacherLogo}" alt="">` : ''}</div></header>
+    ${body}
+    <footer class="pf"><span>Apoio de frequência obrigatória — assiduidade de cada aluno, com as datas das sessões em que esteve presente.</span>${pautaMark()}</footer></div>`, { landscape: false, title: 'Relatório — ' + a.name });
+}
+function printEstudoRelatorio() {
+  const est = estudoOf(); const classes = APP.state.classes;
+  const dates = Object.keys(est.sessoes).sort();
+  const datesByKey = {};
+  dates.forEach(d => (est.sessoes[d].presentes || []).forEach(k => { (datesByKey[k] ||= []).push(d); }));
+  const groups = [];
+  classes.forEach(c => {
+    const rows = activeStudents(c).map(s => { const ds = datesByKey[`c|${c.id}|${s.id}`] || []; return { name: s.name, n: ds.length, dates: ds }; }).filter(r => r.n > 0).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, 'pt'));
+    if (rows.length) groups.push({ label: c.name, rows });
+  });
+  const extRows = est.externos.map(e => { const ds = datesByKey[`x|${e.id}`] || []; return { name: e.name, n: ds.length, dates: ds }; }).filter(r => r.n > 0).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, 'pt'));
+  if (extRows.length) groups.push({ label: 'Alunos externos', rows: extRows });
+  if (!groups.length) return toast('Ainda não há presenças registadas para imprimir.');
+  const t = APP.state.teacher;
+  const body = groups.map(g => `<h2 style="font:700 11pt 'Lora PAUTA',Georgia,serif;color:#163a32;margin:4mm 0 1.5mm">${esc(g.label)} <small style="font:400 8.5pt Arial,Helvetica,sans-serif;color:#444">(${g.rows.length} aluno${g.rows.length === 1 ? '' : 's'})</small></h2>
+    <table class="pt"><thead><tr><th class="nm">Aluno</th><th>Presenças</th><th>Datas em que foi</th></tr></thead>
+    <tbody>${g.rows.map(r => `<tr><td class="nm">${esc(r.name)}</td><td><b>${r.n}</b></td><td style="text-align:left">${r.dates.map(fmtDateShort).join(' · ')}</td></tr>`).join('')}</tbody></table>`).join('');
+  printDoc(`<div class="pdoc">
+    <header class="ph"><div class="phl">${t.logo ? `<img src="${t.logo}" alt="">` : ''}<div><b>${esc(t.school || '')}</b><span>Ano letivo ${esc(anoLetivo())}</span></div></div>
+    <div class="phc"><h1>Sala de estudo — relatório de presenças</h1><span>${dates.length} sessão${dates.length === 1 ? '' : 'ões'} registada${dates.length === 1 ? '' : 's'} · ${fmtDateShort(dates[0])} a ${fmtDateShort(dates.at(-1))}</span></div>
+    <div class="phr"><div><span>${esc(t.name ? 'Prof. ' + t.name : '')}</span></div>${t.teacherLogo ? `<img src="${t.teacherLogo}" alt="">` : ''}</div></header>
+    ${body}
+    <footer class="pf"><span>Frequência facultativa — contagem de presenças por aluno, agrupadas por turma, com as datas das sessões em que esteve presente.</span>${pautaMark()}</footer></div>`, { landscape: false, title: 'Sala de estudo — relatório' });
 }
 
 // ---------------------------------------------------------------- início
@@ -2755,7 +2803,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.7.34';
+const PAUTA_VERSAO = '3.7.35';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -2925,6 +2973,7 @@ function recuperar() {
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES = [
+  'Apoios e Sala de estudo: o resumo passa a mostrar também as datas em que cada aluno foi (não só o total), e há um novo botão «Imprimir relatório» para um documento pronto a imprimir no fim do período — na Sala de estudo sai organizado por turma.',
   'Nova funcionalidade: «Apoios» e «Sala de estudo» no menu lateral (em «Presenças»). Em «Apoios» cria uma turma de apoio (frequência obrigatória), junta os alunos — de uma das suas turmas ou escrevendo/colando a lista — e marca a presença em cada sessão, com resumo de assiduidade por aluno. Em «Sala de estudo» (frequência facultativa) marca por data quem foi, com alunos das suas 4 turmas e ainda alunos externos (importados/colados, numa lista reutilizável) — e um resumo com o total de presenças de cada aluno.',
   'Visual: ajuste fino depois da reformulação anterior — sombras mais discretas (menos "pesadas"), e o resultado de cada aluno passa a ficar verde quando é positivo e laranja quando é negativo (em vez de laranja sempre, com vermelho só na nota).',
   'Ajuda: acrescentadas as explicações de «Explicar a nota e simular o que falta», «Fechar e reabrir o período» (com a lista de verificação e o histórico) e o aviso de nota fora do padrão — com um atalho direto a partir do ecrã inicial.',
@@ -3229,6 +3278,8 @@ document.addEventListener('click', async e => {
   if (a('[data-apoio-add-custom]')) return apoioAddCustomDialog(curApoio());
   if ((el = a('[data-apoio-del-student]'))) { const [aid, sid] = el.dataset.apoioDelStudent.split('|'); const ap = apoiosOf().find(x => x.id === aid); ap.students = ap.students.filter(s => s.id !== sid); Object.values(ap.sessoes).forEach(arr => { const i = arr.indexOf(sid); if (i >= 0) arr.splice(i, 1); }); changed(); render(); return; }
   if (a('[data-estudo-externos]')) return estudoExternosDialog();
+  if ((el = a('[data-print-apoio]'))) return printApoioRelatorio(apoiosOf().find(x => x.id === el.dataset.printApoio));
+  if (a('[data-print-estudo]')) return printEstudoRelatorio();
   if ((el = a('[data-left]'))) { const s = cur().students.find(x => x.id === el.dataset.left); s.left = true; changed(); render(); return toast(`${s.name} saiu da turma. As notas ficam guardadas.`); }
   if ((el = a('[data-back-student]'))) { const s = cur().students.find(x => x.id === el.dataset.backStudent); delete s.left; changed(); return render(); }
   if ((el = a('[data-del-student]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.delStudent); if (await confirmBox('Apagar ' + esc(s.name) + '?', 'Apaga o aluno e todas as suas notas. Se o aluno saiu da turma, use antes «Saiu da turma».', 'Apagar', true)) { c.students = c.students.filter(x => x !== s); c.moments.forEach(m => { delete m.scores[s.id]; delete m.rubrics?.[s.id]; delete m.absent?.[s.id]; delete m.na?.[s.id]; }); changed(); render(); } return; }
