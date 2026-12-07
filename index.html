@@ -41,6 +41,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;color:va
 .btn.icon{padding:0;width:38px}.btn.sm.icon{width:32px}.btn.xs.icon{width:28px}
 .link{background:none;border:0;color:var(--ink3);font-weight:600;padding:6px 0;display:inline-flex;gap:6px;align-items:center}.link:hover{text-decoration:underline}.link.danger{color:var(--bad)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btnrow.left{justify-content:flex-start}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:18px;background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow-sm)}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
 
 /* menus */
 .menu{position:relative}.pop{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:90;min-width:290px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #17211d1a,0 2px 6px #17211d0d}
@@ -116,8 +117,8 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .mrowinfo b{display:block;font:600 15.5px/1.3 var(--serif);color:var(--ink)}.mrowinfo:hover b{color:var(--ink3)}
 .mrowinfo .csub{color:var(--graph);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.momfalta{display:flex;align-items:center;gap:5px;color:var(--warn);font:600 12px var(--sans);margin-top:3px;white-space:normal}.momfalta .ic{width:12px;height:12px;flex:none;stroke:var(--warn)}
 .mrowprog{display:flex;align-items:center;gap:8px;flex:none}
-.mrowprog .bar{width:70px;flex:none;height:5px;border-radius:4px;background:#e5ece8;overflow:hidden}.mrowprog .bar i{display:block;height:100%;background:var(--ink2)}
-.momrow.warn .mrowprog .bar i{background:var(--warn)}
+.mrowprog .bar{width:76px;flex:none;height:7px;border-radius:7px;background:#e3ece7;overflow:hidden;box-shadow:inset 0 1px 2px rgba(22,58,50,.1)}.mrowprog .bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--ink3),var(--ok))}
+.momrow.warn .mrowprog .bar i{background:linear-gradient(90deg,#e8a33d,var(--warn))}
 .mrowprog small{font-size:12px;color:var(--graph);white-space:nowrap}
 .momrow.warn .mrowprog small{color:var(--warn);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mark2);color:var(--ink3)}
@@ -127,11 +128,11 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .tablewrap{overflow:auto;border:1px solid #e9eeec;border-radius:12px;background:#fff;max-height:calc(100vh - 230px);box-shadow:var(--shadow-md)}
 table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
 .grade th,.grade td{border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);padding:9px 10px;text-align:center;white-space:nowrap}
-.grade thead th{position:sticky;top:0;background:#eaf2ee;font-weight:800;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;z-index:2;color:var(--ink2);box-shadow:0 1px 0 #c9dbd1}.grade thead tr:nth-child(2) th{top:39px;text-transform:none;letter-spacing:0;font-weight:600}
+.grade thead th{position:sticky;top:0;background:linear-gradient(180deg,#f2f8f4,#e6f1eb);font-weight:700;font-size:12px;letter-spacing:.01em;text-transform:none;z-index:2;color:var(--ink2);box-shadow:0 1px 0 #c9dbd1}.grade thead tr:nth-child(2) th{top:39px;font-weight:600;background:#f7fbf9}
 .grade th small{display:block;font-weight:500;color:var(--graph);font-size:11px}
 .grade .n{width:44px;color:var(--graph)}.grade .nm{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:190px;font-weight:600}
 .grade thead .nm{z-index:3;background:#f2f6f4}
-.grade .dg{background:#dcecE3!important;font-family:var(--serif);font-size:14.5px;font-weight:600;border-right:3px solid #9fc3af!important}.grade .dg.fin{background:var(--pen3)!important;color:var(--pen2);border-right-color:#e8a96e!important}
+.grade .dg{background:linear-gradient(180deg,#e7f2ec,#d9ebe1)!important;font-family:var(--serif);font-size:14.5px;font-weight:600;border-right:1px solid #bcd6c7!important;box-shadow:inset 0 -2px 0 #8fb9a0}.grade .dg.fin{background:linear-gradient(180deg,#fff4ea,var(--pen3))!important;color:var(--pen2);border-right-color:#f0c097!important;box-shadow:inset 0 -2px 0 #e8a96e}
 .grade td.in{padding:3px 4px}
 .grade input[data-s]{width:62px;height:38px;text-align:center;border:0;border-bottom:2px solid #a9c2b6;border-radius:6px 6px 0 0;background:#f3f8f5;font-weight:700;font-size:14.5px;color:var(--pen)}
 .grade input[data-s]:focus{outline:none;border-bottom-color:var(--ink);background:#fff6ef}
@@ -287,7 +288,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .copyopts{display:grid;gap:6px;margin-top:10px}
 .grade.results td,.grade.results th{text-align:left;padding:8px 10px}
 .grade.results tr.low td{background:var(--pen3)}
-.grade td.gneg,.res.gneg{background:#fdf0ee!important}.grade td.gneg b,.res.gneg b{color:var(--bad)}.grade td.res.gneg b,.grade td.gneg b{background:var(--pen3)!important;color:var(--pen2)!important;box-shadow:none!important}
+.grade td.gneg,.res.gneg{background:#fdf3e4!important}.grade td.gneg b,.res.gneg b{color:var(--warn)}.grade td.res.gneg b,.grade td.gneg b{background:var(--pen3)!important;color:var(--pen2)!important;box-shadow:none!important}
 .cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:28px}
 .cmpcard{position:relative;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px #17211d10;overflow:hidden}
 .cmphead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--ink)}
@@ -386,11 +387,11 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .sxed{min-width:0;scroll-margin-top:calc(var(--top) + 10px)}
 .sxhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .sxhead h3{margin:0 0 3px;font-size:20px}.sxhead small{color:var(--graph)}
-.scat{padding:12px 0;border-bottom:1px dashed var(--line)}
+.scat{padding:16px 0;border-bottom:1px solid var(--line2)}
 .scat h4,.stext h4{margin:0 0 8px;font:700 13.5px var(--sans);color:var(--ink)}.scat h4 small,.stext h4 small{font-weight:500;color:var(--graph);margin-left:6px}
 .schips{display:flex;flex-wrap:wrap;gap:6px}
-.schip{display:inline-flex;align-items:flex-start;gap:5px;max-width:100%;padding:6px 11px;border:1px solid #d3ddd8;border-radius:16px;background:#fff;font-size:13px;line-height:1.35;text-align:left;color:var(--ink)}
-.schip:hover{border-color:#9fb8ad;background:#f6faf8}
+.schip{display:inline-flex;align-items:flex-start;gap:5px;max-width:100%;padding:7px 12px;border:1px solid #e3e9e6;border-radius:16px;background:#fbfcfb;font-size:13px;line-height:1.35;text-align:left;color:var(--graph)}
+.schip:hover{border-color:#9fb8ad;background:#f6faf8;color:var(--ink)}
 .schip.sug{border-color:#f3b88f;background:var(--pen3)}
 .schip.on{background:var(--ink);border-color:var(--ink);color:#fff}.schip.on .ic{opacity:1;margin-top:1px}
 .schip:disabled{opacity:.4;cursor:not-allowed}
@@ -1698,7 +1699,8 @@ function momentHTML() {
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
   return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
   <section class="chead"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p></div>
-    <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button><button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
+    <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
+  <div class="toolbar"><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button></div>
   ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:12px"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
@@ -2419,7 +2421,7 @@ function printPauta(c, t) {
     if (!s) return `<tr><td class="n"></td><td class="nm"></td>${cols.map(({ d, ms }) => d.direct ? '<td class="avg"></td>' : ms.map(() => '<td></td>').join('') + '<td class="avg"></td><td class="pond"></td>').join('')}<td class="fin"></td><td class="fin"></td><td class="dec"></td><td class="dec"></td></tr>`;
     const fg = finalGrade(c, s, t);
     return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => { const g = domainTermGrade(c, s, d.id, t); if (d.direct) return `<td class="avg">${g === null ? '' : fmt(gShow(c, g), basic ? 0 : 1)}</td>`; return ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(gShow(c, domainGrade(m, s.id, d.id)), basic ? 0 : 1) : ''}</td>`).join('') + `<td class="avg">${g === null ? '' : fmt(gShow(c, g), 1)}</td><td class="pond">${g === null ? '' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`; }).join('')}
-      ${(() => { const negS = fg && fg.pct < 50 ? ' style="color:#b42318"' : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
+      ${(() => { const negS = fg ? ` style="color:${fg.pct < 50 ? 'var(--warn)' : 'var(--ok)'}"` : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
   }).join('');
   const legend = moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ' (' + esc(terms(c)[m.term]) + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ');
   printDoc(`<div class="pdoc pauta" style="--fs:${fs}pt">${docHeader(c, 'Pauta de avaliação — ' + terms(c)[t], basic ? 'Níveis 1 a 5' : 'Classificações de 0 a 20 valores')}
@@ -2904,7 +2906,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.16';
+const PAUTA_VERSAO = '3.8.17';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3076,6 +3078,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Retoque visual: barras de progresso mais suaves e arredondadas, cabeçalhos de domínio na grelha de correção menos "pesados", botões do momento de avaliação organizados em duas filas (ações principais e ferramentas), notas negativas na Pauta do período a laranja em vez de vermelho, e chips das Sínteses mais leves.',
   'Corrigido: ao remover o painel «Por corrigir» do ecrã inicial, tinha ficado um resto de código que impedia de abrir qualquer momento de avaliação a partir de «Momentos de avaliação» (o clique em «Corrigir» ou no nome não fazia nada). Já está resolvido.',
   'Removido o painel «Por corrigir» do ecrã inicial.',
   'Momentos de avaliação: a lista de alunos "Não fez" só aparece depois de marcar o momento como "Concluir correção" — enquanto está a corrigir, um aluno sem nota pode só ainda não ter chegado a vez, por isso deixa de ser assumido como "não fez" antes do fim.',
@@ -3782,7 +3785,7 @@ function printGridBasic(c, t) {
   const h1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Nome</th>` + cols.map(({ d, ms }) => `<th colspan="${ms.length + 1}" class="dom">${esc(d.name)}<small>${fmtMax(d.weight)}%</small></th>`).join('') + `<th colspan="2" class="fin">Proposta</th><th colspan="2" class="dec" style="width:auto">Decisão do professor</th><th colspan="${T.length}">Evolução</th>`;
   const h2 = cols.map(({ ms }) => ms.map(m => `<th>${esc(shortName(m))}</th>`).join('') + '<th class="avg">%</th>').join('') + `<th class="fin">%</th><th class="fin">Nível</th><th class="dec" style="width:11mm">Nível final</th><th class="dec" style="width:18mm">Estado</th>${T.map((x, i) => `<th>${i + 1}.º</th>`).join('')}`;
   const body = st.map(r => `<tr><td class="n">${r.s.n || ''}</td><td class="nm">${esc(r.s.name)}</td>${cols.map(({ d, ms }, k) => ms.map(m => `<td>${isAbsent(m, r.s.id) ? 'F' : isNum(domainGrade(m, r.s.id, d.id)) ? fmt(gShow(c, domainGrade(m, r.s.id, d.id)), 0) : ''}</td>`).join('') + `<td class="avg">${r.doms[k].g === null ? '' : fmt(gShow(c, r.doms[k].g), 1)}</td>`).join('')}
-    <td class="fin"><b${r.fg && r.fg.pct < 50 ? ' style="color:#b42318"' : ''}>${r.fg ? fmt(r.fg.pct, 1) + (r.fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${r.fg && r.fg.pct < 50 ? ' style="color:#b42318"' : ''}>${r.prop ?? ''}</b></td><td class="dec"><b>${r.fin ?? ''}</b></td><td class="dec" style="width:18mm;white-space:nowrap;font-weight:400;font-size:.72em">${r.stale ? 'Rever' : r.st === 'val' ? 'Validado' : r.st === 'adj' ? 'Ajustado' : r.st === 'prop' ? 'A validar' : ''}</td>${r.evo.map(e => `<td${e && !e.dec ? ' style="color:#8a9a95;font-style:italic"' : ''}>${e ? e.v : ''}</td>`).join('')}</tr>`).join('');
+    <td class="fin"><b${r.fg ? ` style="color:${r.fg.pct < 50 ? 'var(--warn)' : 'var(--ok)'}"` : ''}>${r.fg ? fmt(r.fg.pct, 1) + (r.fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${r.fg ? ` style="color:${r.fg.pct < 50 ? 'var(--warn)' : 'var(--ok)'}"` : ''}>${r.prop ?? ''}</b></td><td class="dec"><b>${r.fin ?? ''}</b></td><td class="dec" style="width:18mm;white-space:nowrap;font-weight:400;font-size:.72em">${r.stale ? 'Rever' : r.st === 'val' ? 'Validado' : r.st === 'adj' ? 'Ajustado' : r.st === 'prop' ? 'A validar' : ''}</td>${r.evo.map(e => `<td${e && !e.dec ? ' style="color:#8a9a95;font-style:italic"' : ''}>${e ? e.v : ''}</td>`).join('')}</tr>`).join('');
   const legend = moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ' (' + esc(T[m.term]) + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ');
   printDoc(`<div class="pdoc pauta" style="--fs:${fs}pt">${docHeader(c, 'Grelha final de avaliação — ' + cic(c), T[t] + (t === T.length - 1 ? ' (final do ano)' : '') + ' · Níveis 1 a 5')}
     <table class="pt"><thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody></table>
