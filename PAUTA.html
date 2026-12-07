@@ -16,7 +16,7 @@
   --shadow-md:0 4px 14px #17211d17, 0 1px 3px #17211d0f;
   --shadow-lg:0 14px 32px #17211d20, 0 3px 8px #17211d14;
   --serif:'Lora PAUTA',Georgia,'Times New Roman',serif;
-  --sans:'Inter PAUTA',-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,Roboto,Arial,sans-serif;
   --circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Cpath d='M14 34C10 18 40 6 66 7c26 1 48 10 46 25-2 16-32 23-58 21C28 51 8 44 12 30c3-10 20-17 40-20' fill='none' stroke='%23e8590c' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
   font-family:var(--sans);color:var(--ink);background:var(--paper)
 }
@@ -157,7 +157,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .srow input.sn{width:38px;flex:none;text-align:center;font-weight:700;color:var(--ink3);background:var(--mark2)}
 .sn{width:56px;text-align:center;color:var(--graph)}.sname{flex:1;font-weight:600}
 .leftlist{margin-top:18px;color:var(--graph)}.leftlist .srow{justify-content:space-between;max-width:640px;padding:5px 0}
-.apgroup{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.apgroup+.apgroup{margin-top:10px}.apgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;font:600 15px var(--serif);color:var(--ink)}.apgroup summary::-webkit-details-marker{display:none}.apgroup summary::before{content:'▸';color:var(--graph);font-size:11px;transition:transform .15s}.apgroup[open] summary::before{transform:rotate(90deg)}.apgroup .slist{border:none;max-width:none;padding:0}
+.apgroup{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:#fff;box-shadow:var(--shadow-sm);transition:box-shadow .15s}.apgroup[open]{box-shadow:var(--shadow-md)}.apgroup+.apgroup{margin-top:12px}.apgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;font:600 16px var(--serif);color:var(--ink);padding:2px 0}.apgroup summary::-webkit-details-marker{display:none}.apgroup summary::before{content:'▸';display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--ink);width:18px;height:18px;border-radius:50%;font-size:10px;transition:transform .18s}.apgroup[open] summary::before{transform:rotate(90deg)}.apgroup .slist{border:none;max-width:none;padding:0;margin-top:10px}.apgroup .slist .srow:nth-child(odd){background:#17211d08}
 .importbox{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;resize:vertical;font-size:14px;line-height:1.6}
 
@@ -2830,7 +2830,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.2';
+const PAUTA_VERSAO = '3.8.3';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3002,6 +3002,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Visual: a letra volta a ser a de antes (deixa de usar a Inter), e os cartões de turma em Apoios e Sala de estudo ficam mais trabalhados — sombra, ícone de abrir/fechar redondo e linhas alternadas.',
   'Apoios e Sala de estudo: ao desmarcar o último aluno presente numa sessão, essa sessão apaga-se sozinha (deixa de contar nas datas e no resumo) — sem precisar de nenhum botão «apagar». Útil para corrigir datas de exemplo ou enganos.',
   'A janela de «Novidades» deixa de mostrar o histórico todo (já ia em dezenas de linhas) — passa a mostrar só as últimas 8.',
   'Atualizar a PAUTA deixa de pedir a palavra-passe outra vez logo a seguir: ao carregar em «Atualizar agora», a PAUTA abre direto depois de recarregar, sem ter de voltar a entrar.',
