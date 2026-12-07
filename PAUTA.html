@@ -101,7 +101,10 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid #e9eeec;box-shadow:var(--shadow-sm);transition:transform .16s,box-shadow .16s;overflow:hidden}
 .ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
 .chead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}
-.cavatar{flex:none;width:38px;height:38px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff7e35,var(--pen));color:#fff;font:700 14px/1 var(--serif);letter-spacing:-.02em;box-shadow:0 2px 6px #e8590c40}.cavatar b{font:600 9.5px/1 var(--sans);opacity:.82;letter-spacing:.02em}.cavatar i{font:800 16px/1.05 var(--serif);font-style:normal;margin-top:1px}
+.cbadgewrap{position:relative;display:inline-flex;flex:none}
+.cgradetag{position:absolute;top:-7px;left:-7px;background:#fff;color:var(--ink2);border:1px solid var(--line);border-radius:6px;font:800 9.5px/1 var(--sans);padding:2px 4px;box-shadow:var(--shadow-sm);z-index:2;letter-spacing:.01em}
+.cgradetag.sm{font-size:8px;padding:1.5px 3px;top:-6px;left:-6px;border-radius:5px}
+.cavatar{flex:none;width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff7e35,var(--pen));color:#fff;font:700 16px/1 var(--serif);letter-spacing:-.02em;box-shadow:0 2px 6px #e8590c40}
 .ctitles{flex:1;min-width:0}
 .ccard b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff}.csub{color:#bcd8cb;font-size:12px}
 .cbody{padding:14px 18px 16px;display:flex;flex-direction:column}
@@ -159,7 +162,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .srow input.sn{width:38px;flex:none;text-align:center;font-weight:700;color:var(--ink3);background:var(--mark2)}
 .sn{width:56px;text-align:center;color:var(--graph)}.sname{flex:1;font-weight:600}
 .leftlist{margin-top:18px;color:var(--graph)}.leftlist .srow{justify-content:space-between;max-width:640px;padding:5px 0}
-.apgroup{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:#fff;box-shadow:var(--shadow-sm);transition:box-shadow .15s}.apgroup[open]{box-shadow:var(--shadow-md)}.apgroup+.apgroup{margin-top:12px}.apgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;font:600 16px var(--serif);color:var(--ink);padding:2px 0}.apgroup summary::-webkit-details-marker{display:none}.apgroup summary::before{content:'▸';display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--ink);width:18px;height:18px;border-radius:50%;font-size:10px;transition:transform .18s}.apgroup[open] summary::before{transform:rotate(90deg)}.apgroup .slist{border:none;max-width:none;padding:0;margin-top:10px}.apgroup .slist .srow:nth-child(odd){background:#17211d08}.apavatar{flex:none;width:30px;height:30px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff7e35,var(--pen));color:#fff;font:700 12px/1 var(--serif);letter-spacing:-.02em;box-shadow:0 1px 4px #e8590c3a}.apavatar .ic{width:15px;height:15px;stroke:#fff}.apavatar b{font:600 7.5px/1 var(--sans);opacity:.82;letter-spacing:.01em}.apavatar i{font:800 12.5px/1.05 var(--serif);font-style:normal;margin-top:1px}.appill{margin-left:auto;font:600 11px var(--sans);color:var(--ok);background:#1f8a5c17;padding:3px 9px;border-radius:99px}
+.apgroup{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:#fff;box-shadow:var(--shadow-sm);transition:box-shadow .15s}.apgroup[open]{box-shadow:var(--shadow-md)}.apgroup+.apgroup{margin-top:12px}.apgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;font:600 16px var(--serif);color:var(--ink);padding:2px 0}.apgroup summary::-webkit-details-marker{display:none}.apgroup summary::before{content:'▸';display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--ink);width:18px;height:18px;border-radius:50%;font-size:10px;transition:transform .18s}.apgroup[open] summary::before{transform:rotate(90deg)}.apgroup .slist{border:none;max-width:none;padding:0;margin-top:10px}.apgroup .slist .srow:nth-child(odd){background:#17211d08}.apavatar{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff7e35,var(--pen));color:#fff;font:700 13px/1 var(--serif);letter-spacing:-.02em;box-shadow:0 1px 4px #e8590c3a}.apavatar .ic{width:15px;height:15px;stroke:#fff}.appill{margin-left:auto;font:600 11px var(--sans);color:var(--ok);background:#1f8a5c17;padding:3px 9px;border-radius:99px}
 .importbox{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;resize:vertical;font-size:14px;line-height:1.6;box-shadow:inset 0 1px 2px #17211d08}
 
@@ -464,18 +467,25 @@ const blob=await new Response(new Blob([bytes]).stream().pipeThrough(new Decompr
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Emblema da turma: evita repetir o ano/grau já escrito ao lado (ex. "12.º E") —
-// destaca a letra/grupo (a 2.ª palavra do nome), que é o que realmente distingue
-// turmas do mesmo ano; qualquer texto a seguir (ex. "(exemplo)") é ignorado.
+// Emblema da turma: a letra/grupo (ex. o "B" de "12.º B") é o que distingue turmas
+// do mesmo ano, por isso vai grande dentro do quadrado; o ano ("12º") passa para
+// uma etiqueta pequena fora do quadrado, em vez de repetir o nome por completo.
+// Aceita "12.º B", "12ºB", "12º B", etc. — com ou sem espaço/ponto.
 function classBadge(name) {
-  const parts = esc(name).trim().split(/\s+/);
-  const gm = parts[0] && parts[0].match(/^(\d{1,2})[.\s]*([ºª])?$/);
-  if (gm) {
-    const letter = (parts[1] || '').replace(/[^A-Za-zÀ-ÿ0-9]/g, '').slice(0, 2).toUpperCase();
-    if (letter) return `<b>${gm[1]}${gm[2] || 'º'}</b><i>${letter}</i>`;
-  }
-  const clean = esc(name).replace(/[^A-Za-zÀ-ÿ0-9ºª]/g, '');
-  return clean.slice(0, 3) || '?';
+  const raw = esc(name);
+  const m = raw.match(/^\s*(\d{1,2})[\sºª.]*([A-Za-zÀ-ÿ]{1,3})/);
+  if (m && m[2]) return { grade: m[1] + 'º', letter: m[2].toUpperCase() };
+  const clean = raw.replace(/[^A-Za-zÀ-ÿ0-9ºª]/g, '');
+  return { grade: null, letter: clean.slice(0, 3) || '?' };
+}
+// Monta o emblema completo (etiqueta do ano + quadrado com a letra).
+function classBadgeHTML(name, opts) {
+  opts = opts || {};
+  const b = classBadge(name);
+  const cls = opts.cls || 'cavatar';
+  const style = opts.style ? ` style="${opts.style}"` : '';
+  const tag = b.grade ? `<i class="cgradetag${cls === 'apavatar' ? ' sm' : ''}">${b.grade}</i>` : '';
+  return `<span class="cbadgewrap">${tag}<span class="${cls}"${style}>${esc(b.letter)}</span></span>`;
 }
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -1109,9 +1119,8 @@ function apoiosHTML() {
   return `<section class="hero"><div><h1>Apoios.</h1><p>Frequência obrigatória: marque a presença em cada sessão.</p></div><button class="btn primary lg" data-new-apoio>${ic('plus')}Novo apoio</button></section>
   <div class="cards">${list.map(a => {
     const n = a.students.length; const nSess = Object.keys(a.sessoes).length;
-    const badge = classBadge(a.name);
     return `<button class="ccard" data-open-apoio="${a.id}">
-      <span class="chead2"><span class="cavatar">${badge}</span><span class="ctitles"><b>${esc(a.name)}</b><span class="csub">${n} aluno${n === 1 ? '' : 's'}</span></span></span>
+      <span class="chead2">${classBadgeHTML(a.name)}<span class="ctitles"><b>${esc(a.name)}</b><span class="csub">${n} aluno${n === 1 ? '' : 's'}</span></span></span>
       <span class="cbody"><span class="cmeta"><span>${ic('check')}${nSess} ${nSess === 1 ? 'sessão registada' : 'sessões registadas'}</span></span></span></button>`;
   }).join('')}</div>`;
 }
@@ -1241,8 +1250,7 @@ function estudoHTML() {
     ${classes.map(c => {
       const st = activeStudents(c); if (!st.length) return '';
       const nMarked = st.filter(s => presentSet.has(`c|${c.id}|${s.id}`)).length;
-      const badge = classBadge(c.name);
-      return `<details class="apgroup" data-estudo-group="${c.id}" ${open[c.id] ? 'open' : ''} style="margin-top:12px"><summary><span class="apavatar">${badge}</span><b>${esc(c.name)}</b><span class="mut"> · ${st.length} aluno${st.length === 1 ? '' : 's'}</span>${nMarked ? `<span class="appill">${nMarked} marcado${nMarked === 1 ? '' : 's'}</span>` : ''}</summary>
+      return `<details class="apgroup" data-estudo-group="${c.id}" ${open[c.id] ? 'open' : ''} style="margin-top:12px"><summary>${classBadgeHTML(c.name, { cls: 'apavatar' })}<b>${esc(c.name)}</b><span class="mut"> · ${st.length} aluno${st.length === 1 ? '' : 's'}</span>${nMarked ? `<span class="appill">${nMarked} marcado${nMarked === 1 ? '' : 's'}</span>` : ''}</summary>
       <div class="slist" style="margin-top:8px">${st.map(s => {
         const key = `c|${c.id}|${s.id}`;
         return `<label class="srow" style="cursor:pointer"><input type="checkbox" data-estudo-pres="${key}" ${presentSet.has(key) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`;
@@ -1352,9 +1360,8 @@ function homeHTML() {
   return `<section class="hero"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button></section>
   <div class="cards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
-    const badge = classBadge(c.name);
     return `<button class="ccard" data-open-class="${c.id}">
-      <span class="chead2"><span class="cavatar">${badge}</span><span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
+      <span class="chead2">${classBadgeHTML(c.name)}<span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
       <span class="cbody"><span class="ctag">${esc(levelTag(c))}</span>
       <span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${ic('test')}${moms} momento${moms === 1 ? '' : 's'}</span></span></span></button>`;
   }).join('')}</div>
@@ -1366,9 +1373,8 @@ function arquivadasHTML() {
   <section class="chead"><div><h1>Turmas arquivadas.</h1><p>Ficam cá guardadas, com todos os dados, sem aparecer na lista principal. Pode a qualquer momento voltar a pô-las ativas.</p></div></section>
   ${cls.length ? `<div class="cards">${cls.map(c => {
     const n = activeStudents(c).length;
-    const badge = classBadge(c.name);
     return `<div class="ccard" style="cursor:default">
-      <span class="chead2"><span class="cavatar" style="background:var(--graph)">${badge}</span><span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
+      <span class="chead2">${classBadgeHTML(c.name, { style: 'background:var(--graph)' })}<span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
       <span class="cbody"><span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span></span>
       <div class="btnrow" style="margin-top:10px"><button class="btn sm" data-open-class="${c.id}">${ic('open')}Ver</button><button class="btn sm primary" data-unarchive-class="${c.id}">${ic('back')}Desarquivar</button></div></span></div>`;
   }).join('')}</div>` : `<div class="empty sm">${ic('open', 'big')}<h3>Sem turmas arquivadas</h3></div>`}`;
@@ -1415,9 +1421,8 @@ function compareHTML() {
   const heatFg = v => v === null ? 'inherit' : v < 50 ? '#b42318' : v < 70 ? '#a0620a' : '#163a32';
   const cards = data.map(x => {
     const low = x.media !== null && x.media < 50;
-    const badge = classBadge(x.c.name);
     return `<div class="cmpcard${low ? ' wlow' : ''}">
-      <div class="cmphead2"><span class="cavatar">${badge}</span><div class="cmptitles"><b>${esc(x.c.name)}</b><span class="csub">${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}</span></div>
+      <div class="cmphead2">${classBadgeHTML(x.c.name)}<div class="cmptitles"><b>${esc(x.c.name)}</b><span class="csub">${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}</span></div>
         <div class="cmppct${low ? ' low' : ''}">${x.media !== null ? fmt(x.media, 0) + '%' : '—'}</div></div>
       <div class="cmpbody"><div class="cmprow"><span>Positivas</span><span>${x.positivas !== null ? fmt(x.positivas, 0) + '%' : '—'}</span></div>
         <div class="cmpbarwrap"><div class="cmpbar${x.positivas !== null && x.positivas < 50 ? ' low' : ''}" style="width:${x.positivas !== null ? Math.max(3, x.positivas) : 0}%"></div></div>
@@ -1489,8 +1494,7 @@ function classHTML() {
   else if (view.tab === 'alunos') body = studentsHTML(c);
   else body = configHTML(c);
   const modWarn = prof && n && !(c.modules || []).length ? `<div class="alert">${ic('sliders')}<span><b>Falta indicar os módulos/UFCD da disciplina.</b> Cada momento de avaliação pertence a um módulo ou UFCD.</span><button class="btn primary sm" data-tab="config">Indicar módulos/UFCD</button></div>` : '';
-  const badge2 = classBadge(c.name);
-  return `<section class="chead"><div><div class="ctitle"><span class="cavatar">${badge2}</span><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
+  return `<section class="chead"><div><div class="ctitle">${classBadgeHTML(c.name)}<h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
     <div class="cmeta" style="margin-top:10px"><span class="ctag">${esc(LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario)}</span><span>${esc(c.subject)}</span><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${esc(c.year)}</span></div></div>
     ${view.tab === 'sinteses' || view.tab === 'balanco' ? termTabs(c) : prof ? (view.tab === 'momentos' ? modTabs(c) : '') : (view.tab === 'momentos' || view.tab === 'pauta' || view.tab === 'grelha') ? termTabs(c) : ''}</section>
     ${warn || modWarn}
@@ -2920,7 +2924,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.19';
+const PAUTA_VERSAO = '3.8.20';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3092,6 +3096,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Emblema da turma, tentativa 2: a letra/grupo (ex. o "B" de "12.º B") passa a ser mostrada grande dentro do quadrado — é o que realmente distingue as turmas; o ano ("12º") passou para uma etiqueta pequena fora do quadrado. Corrigido também: nomes sem espaço antes da letra ("12ºB", "12ºC") já são reconhecidos, o que antes falhava.',
   'Emblema da turma repensado: em vez de repetir o ano/grau (ex. mostrar "12º" quando o nome "12.º E" já o diz ao lado), o quadradinho agora destaca a letra ou grupo da turma, que é o que realmente a distingue de outras do mesmo ano — em todas as suas ocorrências (ecrã inicial, turmas arquivadas, comparar turmas, cabeçalho da turma, Sala de estudo e Apoios).',
   'Lavagem estética mais a fundo em toda a app: botões, separadores e cartões ganharam sombra e um leve relevo ao tocar-lhes; os cabeçalhos das turmas e os avatares laranja passaram a ter um gradiente em vez de cor lisa; os campos de preenchimento, a barra de estado e as caixas vazias ganharam profundidade subtil; e foi adicionada uma barra de deslocamento personalizada em toda a aplicação. As cores base (verde e laranja) mantêm-se.',
   'Retoque visual: barras de progresso mais suaves e arredondadas, cabeçalhos de domínio na grelha de correção menos "pesados", botões do momento de avaliação organizados em duas filas (ações principais e ferramentas), notas negativas na Pauta do período a laranja em vez de vermelho, e chips das Sínteses mais leves.',
