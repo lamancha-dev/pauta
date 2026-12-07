@@ -300,7 +300,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .cmphead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--ink)}
 .cmpcard.wlow .cmphead2{background:var(--bad)}
 .cmptitles{flex:1;min-width:0}
-.cmptitles b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff}.cmptitles .csub{color:#bcd8cb;font-size:12px}
+.cmptitles b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmptitles .csub{display:block;color:#bcd8cb;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmpcard.wlow .cmptitles .csub{color:#ffd6cf}
 .cmppct{font:700 26px/1 var(--serif);color:#fff;flex:none}
 .cmpbody{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px}
@@ -2926,7 +2926,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.21';
+const PAUTA_VERSAO = '3.8.22';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3098,6 +3098,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Comparar turmas: corrigido o desalinhamento entre cartões — a linha "disciplina · ano · alunos" já não quebra para 2 linhas em turmas com nomes/números mais compridos, o que empurrava o resto do cartão e desalinhava tudo por baixo (ex. "Positivas").',
   'Emblema da turma, tentativa 3: tirada a etiqueta pequena do canto — o "12º" passa a aparecer em texto simples logo a seguir ao quadrado laranja (que mantém só a letra/grupo, grande).',
   'Emblema da turma, tentativa 2: a letra/grupo (ex. o "B" de "12.º B") passa a ser mostrada grande dentro do quadrado — é o que realmente distingue as turmas; o ano ("12º") passou para uma etiqueta pequena fora do quadrado. Corrigido também: nomes sem espaço antes da letra ("12ºB", "12ºC") já são reconhecidos, o que antes falhava.',
   'Emblema da turma repensado: em vez de repetir o ano/grau (ex. mostrar "12º" quando o nome "12.º E" já o diz ao lado), o quadradinho agora destaca a letra ou grupo da turma, que é o que realmente a distingue de outras do mesmo ano — em todas as suas ocorrências (ecrã inicial, turmas arquivadas, comparar turmas, cabeçalho da turma, Sala de estudo e Apoios).',
