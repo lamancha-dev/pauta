@@ -2074,32 +2074,28 @@ function pautaScreenHTML(c) {
 }
 
 // --- alunos
-function studentMomentSeries(c, s) {
-  const ms = [...c.moments].sort((a, b) => a.term - b.term || String(a.date || '').localeCompare(String(b.date || '')) || a.created - b.created);
-  return ms.map(m => ({ m, pct: momentPercent(c, m, s.id) })).filter(x => x.pct !== null);
-}
+const termShort = (c, t) => (t + 1) + (c.regime === 'semestres' ? '.ºS' : '.ºP');
 function evolucaoHTML(c) {
-  const st = activeStudents(c);
+  const st = activeStudents(c); const T = terms(c);
   const rows = st.map(s => {
-    const series = studentMomentSeries(c, s);
+    const series = T.map((label, t) => ({ t, label, fg: finalGrade(c, s, t) })).filter(x => x.fg !== null);
     const last2 = series.slice(-2);
-    let alerta = null;
+    let alerta = null, trend = null;
     if (last2.length === 2) {
-      const drop = last2[0].pct - last2[1].pct;
-      if (last2.every(x => x.pct < 50)) alerta = 'abaixo de 50% nos últimos 2 momentos';
-      else if (drop >= 15) alerta = `desceu ${fmt(drop, 0)} pontos percentuais no último momento`;
-    } else if (last2.length === 1 && last2[0].pct < 50) alerta = 'abaixo de 50% no último momento';
-    const trend = last2.length === 2 ? last2[1].pct - last2[0].pct : null;
+      trend = last2[1].fg.pct - last2[0].fg.pct;
+      if (last2.every(x => x.fg.pct < 50)) alerta = `abaixo de 50% no ${last2[0].label} e no ${last2[1].label}`;
+      else if (trend <= -10) alerta = `desceu ${fmt(-trend, 0)} pontos percentuais do ${last2[0].label} para o ${last2[1].label}`;
+    }
     return { s, series, alerta, trend };
   }).sort((a, b) => (b.alerta ? 1 : 0) - (a.alerta ? 1 : 0) || a.s.name.localeCompare(b.s.name, 'pt'));
   const alertCount = rows.filter(r => r.alerta).length;
   const pillClass = pct => pct < 50 ? 'bad' : pct < 70 ? 'mid' : 'good';
   const trendIcon = t => t === null ? '' : t > 4 ? `<span class="evtrend up">▲ +${fmt(t, 0)}</span>` : t < -4 ? `<span class="evtrend down">▼ ${fmt(t, 0)}</span>` : `<span class="evtrend flat">≈ estável</span>`;
-  return `<div class="phead"><div><h2>Evolução dos alunos</h2><p>Classificação (% do teste) em cada momento de avaliação, ao longo do ano. ${alertCount ? `<b>${alertCount} aluno${alertCount === 1 ? '' : 's'}</b> a precisar de atenção — assinalados abaixo.` : 'Sem sinais de alerta de momento.'}</p></div></div>
+  return `<div class="phead"><div><h2>Evolução dos alunos</h2><p>Classificação final de cada período, para comparar um período com o outro. ${alertCount ? `<b>${alertCount} aluno${alertCount === 1 ? '' : 's'}</b> a descer de período para período — assinalados abaixo.` : 'Ainda sem alunos a descer de período para período.'}</p></div></div>
   ${rows.length ? `<div class="evolist">${rows.map(r => `
     <div class="evrow ${r.alerta ? 'warn' : ''}">
       <div class="evname"><b>${esc(r.s.name)}</b>${r.alerta ? `<span class="evalert">${ic('spark')}${esc(r.alerta)}</span>` : trendIcon(r.trend)}</div>
-      <div class="evpills">${r.series.length ? r.series.map(x => `<span class="evpill ${pillClass(x.pct)}" title="${esc(x.m.name)}"><small>${esc(shortName(x.m))}</small><b>${fmt(x.pct, 0)}%</b></span>`).join('') : '<span class="mut">Ainda sem momentos corrigidos.</span>'}</div>
+      <div class="evpills">${r.series.length ? r.series.map(x => `<span class="evpill ${pillClass(x.fg.pct)}" title="${esc(x.label)}"><small>${esc(termShort(c, x.t))}</small><b>${fmt(x.fg.pct, 0)}%</b></span>`).join('') : '<span class="mut">Ainda não tem classificação final em nenhum período.</span>'}</div>
     </div>`).join('')}</div>`
     : `<div class="empty sm">${ic('users', 'big')}<h3>Sem alunos</h3></div>`}`;
 }
@@ -2887,7 +2883,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.8';
+const PAUTA_VERSAO = '3.8.9';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3059,6 +3055,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Evolução: passa a comparar período a período (1.º, 2.º, 3.º período), não teste a teste — mostra a classificação final de cada aluno em cada período já fechado/calculado, e avisa quando desce de um período para o outro.',
   'Evolução: em vez de barrinhas sem números, cada momento mostra agora o nome (T1, Or, T2…) e a percentagem exata, e aparece uma seta com a diferença entre os dois últimos momentos — mais fácil de ler em cada aluno.',
   'Nova funcionalidade: separador «Evolução» em cada turma — mostra, aluno a aluno, a classificação em cada momento de avaliação ao longo do ano (mini-gráfico), e avisa sozinho quando um aluno está a descair (duas notas seguidas abaixo de 50%, ou uma queda grande de um teste para o seguinte).',
   'Nova funcionalidade: em testes por pergunta, pode agora corrigir «Por questão» — escolhe uma pergunta e corrige-a para todos os alunos seguidos, antes de passar à seguinte. O modo de sempre (grelha completa, com todas as perguntas lado a lado) continua disponível, ao lado.',
