@@ -8,7 +8,7 @@
   --ink:#163a32; --ink2:#1c4a40; --ink3:#3f6d61;
   --paper:#f8f6f2; --grid:transparent; --sheet:#fff;
   --pen:#e8590c; --pen2:#c2410c; --pen3:#fff1e6;
-  --mark:#e9eeec; --mark2:#f2f4f3;
+  --mark:#e9eeec; --mark2:#f2f4f3; --leaf:#eef3ee;
   --graph:#636b65; --line:#e3e5e2; --line2:#eef0ee;
   --ok:#1e7f55; --warn:#a0620a; --bad:#b42318;
   --top:62px; --side:236px; --r:16px;
@@ -100,7 +100,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
 .ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-5px)}
-.chead2{display:flex;align-items:center;gap:14px;padding:22px 18px 10px;border-left:7px solid var(--pen);background:#fbf9f5}
+.chead2{display:flex;align-items:center;gap:14px;padding:22px 18px 10px;border-left:7px solid var(--ink2);background:var(--leaf)}
 .cbadgewrap{display:inline-flex;align-items:center;gap:6px;flex:none}
 .cgrade{font:700 13px/1 var(--sans);opacity:.68;white-space:nowrap;color:var(--ink3)}
 .ctitle .cgrade{font-size:14px}
@@ -115,7 +115,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 /* momentos */
 .mtable{display:flex;flex-direction:column;gap:10px}
 .momrow{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px #17211d0c}
-.momrow.warn{background:#fdf3e4;border-color:#f3dba8}
+.momrow.warn{background:#fdf3e4;border-color:transparent}
 .cavatar2{flex:none;width:40px;height:40px;border-radius:9px;background:var(--mark);color:var(--ink2);font:700 12px/1 var(--serif);display:flex;align-items:center;justify-content:center}
 .momrow.warn .cavatar2{background:#fbe8d4;color:var(--warn)}
 .mrowinfo{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0}
@@ -296,36 +296,35 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .grade td.gneg,.res.gneg{background:#fdf3e4!important}.grade td.gneg b,.res.gneg b{color:var(--warn)}.grade td.res.gneg b,.grade td.gneg b{background:var(--pen3)!important;color:var(--pen2)!important;box-shadow:none!important}
 .cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:28px}
 .cmpcard{position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;box-shadow:0 2px 10px #17211d12;overflow:hidden}
-.cmphead2{display:flex;align-items:center;gap:14px;padding:22px 18px 10px;border-left:7px solid var(--pen);background:#fbf9f5}
-.cmpcard.wlow .cmphead2{border-left-color:var(--bad)}
+.cmphead2{display:flex;align-items:center;gap:14px;padding:22px 18px 10px;border-left:7px solid var(--ink2);background:var(--leaf)}
+.cmpcard.wlow .cmphead2{border-left-color:var(--pen2)}
 .cmptitles{flex:1;min-width:0}
 .cmptitles b{display:block;font:800 21px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmptitles .csub{display:block;color:var(--ink3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmpcard.wlow .cmptitles .csub{color:var(--bad)}
+.cmpcard.wlow .cmptitles .csub{color:var(--pen2)}
 .cmppct{font:700 28px/1 var(--serif);color:var(--ink);flex:none}
-.cmpcard.wlow .cmppct{color:var(--bad)}
+.cmpcard.wlow .cmppct{color:var(--pen2)}
 .cmpbody{padding:14px 18px 16px;margin-top:4px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:10px}
 .cmpbarwrap{height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .cmpbar{height:100%;border-radius:5px;background:var(--ok)}
-.cmpbar.low{background:var(--bad)}
+.cmpbar.low{background:var(--pen2)}
 .cmprow{display:flex;justify-content:space-between;font-size:13px;color:var(--graph)}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px}
 .chip.good{background:#e7ede9;color:#163a32}
-.chip.bad{background:#fdf0ee;color:var(--bad)}
+.chip.bad{background:var(--pen3);color:var(--pen2)}
 .chip.mut{background:var(--line2);color:var(--graph)}
-.domgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-bottom:28px}
-.domcard{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 22px 18px 24px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
-.domcard::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--pen)}
+.domgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-bottom:28px}
+.domcard{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px 22px;border-radius:20px;background:#fff;border:none;border-left:6px solid var(--line);box-shadow:0 2px 10px #17211d0f}
 .domhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.domhead b{font:600 18px/1.2 var(--serif);letter-spacing:-.01em}
-.domhead span{font-size:13px;color:var(--graph)}
-.domrows{display:flex;flex-direction:column;gap:7px}
-.domrow{display:grid;grid-template-columns:minmax(0,108px) 1fr 42px;align-items:center;gap:10px;font-size:13px}
-.domrow .lbl{font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.domrow .track{height:9px;border-radius:5px;background:var(--line2);overflow:hidden}
-.domrow .fill{height:100%;border-radius:5px}
-.domrow .val{text-align:right;font-weight:700}
-.domrow.avg{border-top:1px dashed var(--line);padding-top:8px;margin-top:1px}
-.domrow.avg .lbl,.domrow.avg .val{color:var(--graph)}
+.domhead b{font:800 17px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.domhead span{font-size:12.5px;color:var(--ink3);font-weight:700}
+.domrows{display:flex;flex-direction:column;gap:9px}
+.domrow{display:grid;grid-template-columns:minmax(0,100px) 1fr 44px;align-items:center;gap:12px;font-size:13px}
+.domrow .lbl{font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.domrow .track{height:10px;border-radius:99px;background:var(--mark2);overflow:hidden;box-shadow:inset 0 1px 2px #17211d14}
+.domrow .fill{height:100%;border-radius:99px;transition:width .3s}
+.domrow .val{text-align:right;font-weight:800}
+.domrow.avg{border-top:1px dashed var(--line);padding-top:9px;margin-top:2px}
+.domrow.avg .lbl,.domrow.avg .val{color:var(--ink3)}
 .grade.results .rcol{min-width:170px}.grade.results .rcol b{margin-left:8px}
 .rbar{display:inline-block;vertical-align:middle;width:100px;height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .rbar i{display:block;height:100%;background:var(--ok);border-radius:5px}.rbar.low i{background:var(--pen)}
@@ -351,7 +350,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .seg.modseg button{white-space:nowrap}
 .stb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
 .stb.ok{background:var(--mark);color:var(--ok);border-color:#bfdccd}
-.stb.nok{background:#fde2e1;color:var(--bad);border-color:#f3c0bc}
+.stb.nok{background:var(--pen3);color:var(--pen2);border-color:#f8d4b0}
 .stb.eval{background:#fff6d9;color:var(--warn);border-color:#f1dea0}
 .stb.adj{background:var(--pen3);color:var(--pen2);border-color:#f7cfae}
 .grade td.stc{text-align:left;white-space:nowrap}
@@ -359,9 +358,9 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .grade th.evo,.grade td.evo{min-width:34px}
 .grade td.evo.cur,.grade th.evo.cur{background:var(--mark2)}
 .grade td.evo i{font-style:normal;font-size:10px;margin-left:2px}
-.grade td.evo i.up{color:var(--ok)}.grade td.evo i.dn{color:var(--bad)}
+.grade td.evo i.up{color:var(--ok)}.grade td.evo i.dn{color:var(--pen2)}
 .grade td.gcell.ok{background:var(--mark);color:var(--ok)}
-.grade td.gcell.nok{background:#fde2e1;color:var(--bad)}
+.grade td.gcell.nok{background:var(--pen3);color:var(--pen2)}
 .grade td.gcell.eval{background:#fffaf0}
 .grade td.nm .link{padding:0;font-weight:inherit;text-align:left}
 .gsum{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:4px 0 12px;font-size:13.5px}
@@ -393,7 +392,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .sxed{min-width:0;scroll-margin-top:calc(var(--top) + 10px)}
 .sxhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .sxhead h3{margin:0 0 3px;font-size:20px}.sxhead small{color:var(--graph)}
-.scat{padding:16px 0;border-bottom:1px solid var(--line2)}
+.scat{padding:14px 18px;border-radius:14px;margin-bottom:8px}.scat:nth-child(odd){background:var(--leaf)}.scat:nth-child(even){background:#fff}
 .scat h4,.stext h4{margin:0 0 8px;font:700 13.5px var(--sans);color:var(--ink)}.scat h4 small,.stext h4 small{font-weight:500;color:var(--graph);margin-left:6px}
 .schips{display:flex;flex-wrap:wrap;gap:6px}
 .schip{display:inline-flex;align-items:flex-start;gap:5px;max-width:100%;padding:7px 12px;border:1px solid #e3e9e6;border-radius:16px;background:#fbfcfb;font-size:13px;line-height:1.35;text-align:left;color:var(--graph)}
@@ -1419,8 +1418,8 @@ function compareHTML() {
     return { label, vals, media };
   }).sort((a, b) => (a.media ?? 999) - (b.media ?? 999));
   // cor em escala (mapa de calor): vermelho < 50%, laranja 50-69%, verde ≥ 70%
-  const heat = v => v === null ? 'transparent' : v < 50 ? '#fdf0ee' : v < 70 ? '#fff6d9' : '#e7ede9';
-  const heatFg = v => v === null ? 'inherit' : v < 50 ? '#b42318' : v < 70 ? '#a0620a' : '#163a32';
+  const heat = v => v === null ? 'transparent' : v < 50 ? 'var(--pen3)' : v < 70 ? 'var(--mark2)' : '#e8f3ec';
+  const heatFg = v => v === null ? 'inherit' : v < 50 ? 'var(--pen2)' : v < 70 ? 'var(--graph)' : 'var(--ok)';
   const cards = data.map(x => {
     const low = x.media !== null && x.media < 50;
     return `<div class="cmpcard${low ? ' wlow' : ''}">
@@ -1433,18 +1432,18 @@ function compareHTML() {
         ${x.pior ? `<span class="chip ${x.pior.pct < 50 ? 'bad' : 'mut'}">${esc(x.pior.d.name)} ${fmt(x.pior.pct, 0)}%</span>` : ''}
       </div></div></div>`;
   }).join('');
-  const barColor = v => v === null ? 'transparent' : v < 50 ? 'var(--bad)' : v < 70 ? '#c98a1b' : 'var(--ok)';
+  const barColor = v => v === null ? 'transparent' : v < 50 ? 'var(--pen2)' : v < 70 ? 'var(--graph)' : 'var(--ok)';
   const domRowHTML = (lbl, v, isAvg = false) => `<div class="domrow${isAvg ? ' avg' : ''}"><span class="lbl" title="${esc(lbl)}">${esc(lbl)}</span>
     <div class="track"><div class="fill" style="width:${v !== null ? Math.max(3, v) : 0}%;background:${barColor(v)}"></div></div>
     <span class="val" style="color:${v !== null ? heatFg(v) : 'inherit'}">${v !== null ? fmt(v, 0) + '%' : '—'}</span></div>`;
-  const dominios = `<div class="domgrid">${domRows.map(r => `<div class="domcard">
+  const dominios = `<div class="domgrid">${domRows.map(r => `<div class="domcard" style="border-left-color:${barColor(r.media)}">
     <div class="domhead"><b>${esc(r.label)}</b>${r.media !== null ? `<span>média ${fmt(r.media, 0)}%</span>` : ''}</div>
     <div class="domrows">${data.map((x, i) => domRowHTML(x.c.name, r.vals[i])).join('')}${data.length > 1 ? domRowHTML('Média', r.media, true) : ''}</div>
   </div>`).join('')}</div>`;
   return `<section class="chead"><div><h1>Comparar turmas</h1><p>Resultados de ${choices[t] || '1.º período'} nas suas turmas (não inclui ensino profissional, que usa módulos/UFCD).</p></div>
     <div class="seg" role="tablist" aria-label="Período">${choices.map((lbl, i) => `<button role="tab" class="${t === i ? 'on' : ''}" data-term="${i}">${esc(lbl)}</button>`).join('')}</div></section>
     <section class="panel"><h2 style="margin-top:0">Resumo por turma</h2><div class="cmpcards">${cards}</div>
-    <h2>Comparação por domínio</h2><p class="hint">Domínios com o mesmo nome em turmas diferentes aparecem na mesma linha, para comparar — vermelho abaixo de 50%, amarelo 50-69%, verde 70% ou mais. Ordenados do mais fraco para o mais forte (média de todas as turmas).</p>${dominios}
+    <h2>Comparação por domínio</h2><p class="hint">Domínios com o mesmo nome em turmas diferentes aparecem na mesma linha, para comparar — laranja abaixo de 50%, cinzento 50-69%, verde 70% ou mais. Ordenados do mais fraco para o mais forte (média de todas as turmas).</p>${dominios}
     <button class="btn" data-cmp-excel>${ic('excel')}Excel</button></section>`;
 }
 async function compareExcelClick() {
@@ -2441,7 +2440,7 @@ function printPauta(c, t) {
     if (!s) return `<tr><td class="n"></td><td class="nm"></td>${cols.map(({ d, ms }) => d.direct ? '<td class="avg"></td>' : ms.map(() => '<td></td>').join('') + '<td class="avg"></td><td class="pond"></td>').join('')}<td class="fin"></td><td class="fin"></td><td class="dec"></td><td class="dec"></td></tr>`;
     const fg = finalGrade(c, s, t);
     return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => { const g = domainTermGrade(c, s, d.id, t); if (d.direct) return `<td class="avg">${g === null ? '' : fmt(gShow(c, g), basic ? 0 : 1)}</td>`; return ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(gShow(c, domainGrade(m, s.id, d.id)), basic ? 0 : 1) : ''}</td>`).join('') + `<td class="avg">${g === null ? '' : fmt(gShow(c, g), 1)}</td><td class="pond">${g === null ? '' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`; }).join('')}
-      ${(() => { const negS = fg ? ` style="color:${fg.pct < 50 ? 'var(--warn)' : 'var(--ok)'}"` : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
+      ${(() => { const negS = fg ? ` style="color:${fg.pct < 50 ? 'var(--pen2)' : 'var(--ok)'}"` : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
   }).join('');
   const legend = moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ' (' + esc(terms(c)[m.term]) + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ');
   printDoc(`<div class="pdoc pauta" style="--fs:${fs}pt">${docHeader(c, 'Pauta de avaliação — ' + terms(c)[t], basic ? 'Níveis 1 a 5' : 'Classificações de 0 a 20 valores')}
@@ -2926,7 +2925,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.1';
+const PAUTA_VERSAO = '3.9.2';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3098,6 +3097,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Cores de avaliação mais consistentes: na grelha de correção e na Pauta do período, as notas negativas aparecem sempre a laranja e as positivas a verde-escuro (sem vermelho). O mesmo em Comparar turmas — cartões, gráficos de domínio e indicadores de turma mais fraca. Nas Sínteses (e no Balanço), as categorias — Aproveitamento, Evolução, Domínios, etc. — passam a alternar o fundo (zebra) para ser mais fácil distingui-las. O cabeçalho das turmas em Comparar turmas voltou ao verde. E a lista de «Momentos de avaliação» perdeu o contorno à volta dos testes por corrigir, ficando só com o fundo.'
   'Direção visual nova aplicada a toda a app: fundo bege muito suave em vez de cinza-esverdeado; títulos em letra de forma grande e pesada em vez de serifada; avatares das turmas redondos; cartões mais arredondados, sem contorno, com uma barra de cor lateral (verde ou laranja); etiquetas ("3.º ciclo", "22 alunos") mais sólidas; botão principal em pílula; item ativo do menu lateral a laranja.',
   'Redesenho dos cartões de turma (Início, Arquivadas, Apoios e Comparar turmas): sai o bloco escuro sólido em cima e branco em baixo que a PAUTA sempre teve, entra um cartão todo claro, com uma faixa fina verde→laranja no topo como assinatura de cor, tipografia maior e mais respiração. O verde e o laranja mantêm-se, mas como acento, não como bloco.',
   'Comparar turmas: corrigido o desalinhamento entre cartões — a linha "disciplina · ano · alunos" já não quebra para 2 linhas em turmas com nomes/números mais compridos, o que empurrava o resto do cartão e desalinhava tudo por baixo (ex. "Positivas").',
@@ -3875,7 +3875,7 @@ function profGlobalTable(c) {
   const body = rows.map(r => `<tr><td class="n">${r.s.n || ''}</td><td class="nm"><button class="link" data-percurso="${r.s.id}">${esc(r.s.name)}</button></td>${r.cells.map(cs => cs.length ? cs.map(x => !x ? '<td><span class="mut">·</span></td>' : x.st === 'eval' ? `<td class="gcell eval">${x.prop !== null ? `<span class="mut">${x.prop}</span>` : '<span class="mut">—</span>'}</td>` : `<td class="gcell ${x.st}"><b>${x.v}</b></td>`).join('') : '<td></td>').join('')}
     <td class="fin"><b>${r.ok}</b>/${r.total}</td><td class="fin">${r.nok || ''}</td><td class="fin">${r.ev || ''}</td></tr>`).join('');
   return `<div class="tablewrap"><table class="grade pauta gfinal gglobal"><thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody></table></div>
-    <p class="legend"><span class="stb ok">verde</span> concluído · <span class="stb nok">vermelho</span> não concluído · <span class="mut">cinzento</span> proposta em avaliação · — sem avaliações · «·» aluno não encontrado nessa disciplina.</p>`;
+    <p class="legend"><span class="stb ok">verde</span> concluído · <span class="stb nok">laranja</span> não concluído · <span class="mut">cinzento</span> proposta em avaliação · — sem avaliações · «·» aluno não encontrado nessa disciplina.</p>`;
 }
 function percurso(c, sid) {
   const s = c.students.find(x => x.id === sid); if (!s) return;
