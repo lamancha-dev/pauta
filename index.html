@@ -337,7 +337,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .rbar{display:inline-block;vertical-align:middle;width:100px;height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .rbar i{display:block;height:100%;background:var(--ok);border-radius:5px}.rbar.low i{background:var(--pen)}
 .dist{display:flex;flex-wrap:wrap;gap:22px 28px;align-items:flex-start;margin:0 0 16px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;flex:1 1 300px;max-width:420px}.kpi{background:#fbf9f6;border:1px solid var(--line2);border-radius:12px;padding:10px 13px}.kpi .kpilabel{display:block;font:700 10px var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--pen2);margin-bottom:5px}.kpi b{display:block;font:800 20px/1.15 var(--sans);color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi small{display:block;font-size:11px;color:var(--graph);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.disthint{width:100%;color:var(--graph);font-size:12.5px}
+.kpis{display:flex;flex:1 1 320px;gap:8px;min-width:0}.kpi{flex:1 1 0;min-width:0;background:#fbf9f6;border:1px solid var(--line2);border-radius:12px;padding:9px 11px}.kpi .kpilabel{display:block;font:700 9.5px var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--pen2);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi b{display:block;font:800 18px/1.15 var(--sans);color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi small{display:block;font-size:10.5px;color:var(--graph);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.disthint{width:100%;color:var(--graph);font-size:12.5px}
 .distbars{display:flex;gap:10px;align-items:flex-end;height:120px}
 .dbin{display:flex;flex-direction:column;align-items:center;gap:4px;width:52px;height:100%}
 .dcount{font-weight:700;font-size:14px}.dlab{font-size:12px;color:var(--graph);white-space:nowrap}
@@ -2047,7 +2047,7 @@ function distributionHTML(c, t) {
     <div class="kpi"><span class="kpilabel">N.º de alunos</span><b>${d.n}</b><small>com classificação neste período</small></div>
     <div class="kpi"><span class="kpilabel">Domínio mais frágil</span><b>${weakest ? esc(weakest.d.name) : '—'}</b><small>${weakest ? 'média mais baixa da turma' : 'sem domínios suficientes'}</small></div>
   </div>`;
-  return `<div class="dist">${kpis}<div class="distbars">${d.bins.map(b => `<div class="dbin ${b.pos ? 'pos' : 'neg'}"><span class="dcount">${b.count}</span><span class="dcol"><i style="height:${b.count / max * 100}%"></i></span><span class="dlab">${esc(b.short)}</span></div>`).join('')}</div>
+  return `<div class="dist"><div class="distbars">${d.bins.map(b => `<div class="dbin ${b.pos ? 'pos' : 'neg'}"><span class="dcount">${b.count}</span><span class="dcol"><i style="height:${b.count / max * 100}%"></i></span><span class="dlab">${esc(b.short)}</span></div>`).join('')}</div>${kpis}
     <small class="disthint">${d.decided === d.n ? 'Com as classificações finais que decidiu.' : d.decided ? `Com as classificações finais que já decidiu (${d.decided}) e, nos restantes, a proposta.` : 'Com base na proposta da PAUTA (ainda não decidiu classificações finais).'}</small></div>`;
 }
 function distributionLine(c, t) {
@@ -2990,7 +2990,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.10';
+const PAUTA_VERSAO = '3.9.11';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3162,6 +3162,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Os 4 cartões de resumo (média, sucesso, alunos, domínio mais frágil) ficam agora todos numa única linha, ao lado do gráfico, que volta a ficar alinhado à esquerda.',
   'Os cartões de estatística (Pauta do período, Grelha final e Balanço) ficam mais estreitos, em grelha 2×2, para caberem ao lado do gráfico de distribuição em vez de ocuparem a largura toda por cima dele.',
   'Cartões de «Comparar turmas» voltam ao formato anterior (quadrado laranja com o nome da turma dentro), revertendo a experiência com nome a branco e barra separadora feita nesta turma de alterações.',
   'Corrigido um bug grave em «Comparar turmas»: a percentagem grande de cada turma (ex. "68%") aparecia "cortada" ao meio, por cima do cartão, em vez de dentro do cabeçalho verde — era uma div mal fechada desde a v3.9.6. Já está corrigido.',
