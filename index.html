@@ -1737,7 +1737,7 @@ function momentHTML() {
   return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
   <section class="chead"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p></div>
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
-  <div class="toolbar">${m.mode === 'perguntas' ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button></div>
+  <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button></div>
   ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:12px"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
@@ -1796,7 +1796,7 @@ function pt2num(s) {
   return ok ? total : null;
 }
 function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.'); }
-const DICT = { on: false, rec: null, qid: null, sn: null };
+const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false };
 function ditarPanel(txt) {
   let d = $('#ditarPanel');
   if (!d) {
@@ -1813,9 +1813,11 @@ function toggleDitado() {
   if (DICT.on) { DICT.on = false; try { DICT.rec && DICT.rec.stop(); } catch (e) { } ditarPanelOff(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('O ditado por voz só funciona no Google Chrome, com ligação à Internet.', 5000); return; }
-  const m = curMoment(); if (!m || m.mode !== 'perguntas') { toast('O ditado só está disponível em testes corrigidos por pergunta a pergunta.', 4500); return; }
-  DICT.on = true; DICT.qid = (view.qid && m.questions.some(q => q.id === view.qid)) ? view.qid : m.questions[0]?.id; DICT.sn = null;
-  ditarPanel('A ouvir… diga, por exemplo, «aluno número 1, 8 pontos».');
+  const c = cur(), m = curMoment(); if (!m) return;
+  DICT.on = true; DICT.sn = null; DICT.qChanged = false;
+  if (m.mode === 'perguntas') DICT.qid = (view.qid && m.questions.some(q => q.id === view.qid)) ? view.qid : m.questions[0]?.id;
+  else DICT.qid = momentDomainIds(c, m)[0];
+  ditarPanel('A ouvir… diga, por exemplo, «aluno número 1, questão 1, 8 pontos».');
   const rec = new SR(); DICT.rec = rec;
   rec.lang = 'pt-PT'; rec.continuous = true; rec.interimResults = true;
   rec.onresult = e => {
@@ -1828,25 +1830,31 @@ function toggleDitado() {
   rec.onend = () => { if (DICT.on) { try { rec.start(); } catch (e) { } } };
   try { rec.start(); } catch (e) { DICT.on = false; ditarPanelOff(); toast('Não foi possível iniciar o ditado.', 4000); }
 }
+function ditadoSlots(c, m) {
+  if (m.mode === 'perguntas') return m.questions.map(q => ({ id: q.id, label: q.label }));
+  const ids = momentDomainIds(c, m);
+  return ids.map((id, i) => ({ id, label: String(i + 1), name: c.domains.find(d => d.id === id)?.name || '' }));
+}
 function processarDitado(texto) {
   const c = cur(), m = curMoment(); if (!m) return;
   const words = texto.toLowerCase().replace(/[.!?]/g, ' ').replace(/,/g, ' ').split(/\s+/).filter(Boolean);
   const acoes = [];
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
-    if (w === 'questão' || w === 'questao' || w === 'pergunta') {
+    if (w === 'questão' || w === 'questao' || w === 'pergunta' || w === 'domínio' || w === 'dominio') {
       let j = i + 1; if (words[j] === 'número' || words[j] === 'numero') j++;
       const label = words[j]; const n = pt2num(label);
-      const q = m.questions.find(x => normLabel(x.label) === normLabel(label) || (n !== null && normLabel(x.label) === String(n)));
-      if (q) {
-        DICT.qid = q.id; acoes.push(`questão ${q.label}`);
-        if (view.corrMode === 'questao') { view.qid = q.id; render(); }   // muda já a coluna visível, para o resto do comando (ex.: pontos) acertar na célula certa
+      const slots = ditadoSlots(c, m);
+      const sl = slots.find(x => normLabel(x.label) === normLabel(label) || (n !== null && normLabel(x.label) === String(n)) || (x.name && normLabel(x.name) === normLabel(label)));
+      if (sl) {
+        DICT.qid = sl.id; DICT.qChanged = true; acoes.push(`${m.mode === 'perguntas' ? 'questão' : 'domínio'} ${sl.label}`);
+        if (view.corrMode === 'questao') { view.qid = sl.id; render(); }   // muda já a coluna visível, para o resto do comando (ex.: pontos) acertar na célula certa
       }
       i = j; continue;
     }
     if (w === 'número' || w === 'numero') {
       const n = pt2num(words[i + 1]);
-      if (n !== null) { DICT.sn = n; i++; }
+      if (n !== null) { DICT.sn = n; DICT.qChanged = false; i++; }
       continue;
     }
     if ((w === 'pontos' || w === 'ponto') && i > 0) {
@@ -1860,7 +1868,7 @@ function processarDitado(texto) {
             input.value = String(n); onGradeInput(input);
             input.classList.add('jumpflash'); setTimeout(() => input.classList.remove('jumpflash'), 1800);
             acoes.push(`${esc(st.name.split(' ')[0])} = ${n}`);
-            DICT.sn = DICT.sn + 1;
+            if (!DICT.qChanged) DICT.sn = DICT.sn + 1;   // só avança de aluno sozinho se não estivermos a percorrer perguntas/domínios do mesmo aluno
           } else acoes.push(`aluno ${DICT.sn}: célula não encontrada`);
         } else acoes.push(`não há aluno n.º ${DICT.sn}`);
       }
@@ -3091,7 +3099,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.13';
+const PAUTA_VERSAO = '3.9.14';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3263,6 +3271,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'O «Ditar notas» passa a funcionar também na grelha completa (sem ter de corrigir questão a questão) e em testes com nota direta por domínio. Agora também pode dizer, por um aluno de cada vez, «aluno número 1, questão 1, 8 pontos, questão 2, 4 pontos» (ou «domínio número 1, 15 pontos», em notas por domínio) — mantém-se no mesmo aluno até dizer um novo número.',
   'Nova funcionalidade: «Ditar notas», nos testes corrigidos pergunta a pergunta. Carregue no botão, e vá dizendo, por exemplo, «aluno número 1, 8 pontos», «número 2, 4 pontos» — a PAUTA lança a nota e avança sozinha para o aluno seguinte. Diga «questão número 2» para mudar de pergunta a meio. Precisa do Google Chrome e de Internet; funciona apenas em testes corrigidos por pergunta (não em notas diretas por domínio).',
   'Corrigido: depois de carregar em «Atualizar agora», por vezes a página ficava a meio caminho entre a versão antiga e a nova (dados sempre a salvo, mas com funcionalidades novas em falta, como «Apoios» ou «Sala de estudo»), por causa de como o processo de atualização em 2.º plano funciona. Agora, nesse caso, a PAUTA recarrega sozinha mais uma vez para garantir que fica mesmo na versão nova.',
   'Os 4 cartões de resumo (média, sucesso, alunos, domínio mais frágil) ficam agora todos numa única linha, ao lado do gráfico, que volta a ficar alinhado à esquerda.',
