@@ -1337,10 +1337,14 @@ function homeHTML() {
   const pendentes = [];
   cls.forEach(c => c.moments.forEach(m => { const p = momentProgress(c, m); if (p.total && p.done < p.total) pendentes.push({ c, m, p }); }));
   pendentes.sort((a, b) => (a.p.total - a.p.done === b.p.total - b.p.done) ? String(b.m.date || '').localeCompare(String(a.m.date || '')) : (b.p.total - b.p.done) - (a.p.total - a.p.done));
-  const porCorrigir = pendentes.length ? `<section class="panel" style="margin-bottom:22px"><div class="phead"><h2>${ic('test')}Por corrigir</h2><p class="hint" style="margin:0">${pendentes.length} momento${pendentes.length === 1 ? '' : 's'} com alunos por avaliar, em todas as turmas.</p></div>
-    <div class="slist">${pendentes.map(x => `<button class="srow" style="cursor:pointer;width:100%;text-align:left" data-open-moment="${x.c.id}|${x.m.id}"><span style="flex:1"><b>${esc(x.m.name)}</b><span class="mut"> · ${esc(x.c.name)}</span></span><span class="evpill ${x.p.done === 0 ? 'bad' : 'mid'}"><b>${x.p.done}/${x.p.total}</b></span></button>`).join('')}</div></section>` : '';
+  const porCorrigir = pendentes.length ? `<section class="panel" style="margin-top:22px"><div class="phead"><h2>${ic('test')}Por corrigir</h2><p class="hint" style="margin:0">${pendentes.length} momento${pendentes.length === 1 ? '' : 's'} com alunos por avaliar, em todas as turmas.</p></div>
+    <div class="mtable">${pendentes.map(x => `<div class="momrow ${x.p.done === 0 ? 'warn' : ''}">
+      <span class="cavatar2">${esc(x.c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?'}</span>
+      <button type="button" class="mrowinfo" data-open-moment="${x.c.id}|${x.m.id}"><b>${esc(x.m.name)}</b><span class="csub">${esc(x.c.name)}</span></button>
+      <span class="mrowprog"><span class="bar"><i style="width:${Math.round(x.p.done / x.p.total * 100)}%"></i></span><small>faltam ${x.p.total - x.p.done}</small></span>
+      <button class="btn sm primary" data-open-moment="${x.c.id}|${x.m.id}">Corrigir</button>
+    </div>`).join('')}</div></section>` : '';
   return `<section class="hero"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button></section>
-  ${porCorrigir}
   <div class="cards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
     const initials = esc(c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
@@ -1349,6 +1353,7 @@ function homeHTML() {
       <span class="cbody"><span class="ctag">${esc(levelTag(c))}</span>
       <span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${ic('test')}${moms} momento${moms === 1 ? '' : 's'}</span></span></span></button>`;
   }).join('')}</div>
+  ${porCorrigir}
   ${archN ? `<p class="hint" style="margin-top:22px">${ic('open')}${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'} — <button type="button" class="link" data-go="arquivadas">ver</button>.</p>` : ''}`;
 }
 function arquivadasHTML() {
@@ -1515,7 +1520,7 @@ function momentsHTML(c) {
     const faltam = warn ? activeStudents(c).filter(s => !isAbsent(m, s.id) && momentPercent(c, m, s.id) === null) : [];
     return `<div class="momrow ${warn ? 'warn' : ''}">
       <span class="cavatar2">${esc(shortName(m))}</span>
-      <button type="button" class="mrowinfo" data-open-moment="${m.id}"><b>${esc(m.name)}</b><span class="csub">${meta}${doms ? ' · ' + doms : ''}</span>${faltam.length ? `<span class="momfalta">${ic('users')}Falta corrigir: ${faltam.map(s => esc(s.name)).join(', ')}</span>` : ''}</button>
+      <button type="button" class="mrowinfo" data-open-moment="${m.id}"><b>${esc(m.name)}</b><span class="csub">${meta}${doms ? ' · ' + doms : ''}</span>${faltam.length ? `<span class="momfalta">${ic('users')}Não fez: ${faltam.map(s => esc(s.name)).join(', ')}</span>` : ''}</button>
       <span class="mrowprog"><span class="bar"><i style="width:${pct}%"></i></span><small>${warn ? `falta${falta === 1 ? '' : 'm'} ${falta}` : `${p.done}/${p.total}${avg !== null ? ` · ${fmt(avg, 0)}%` : ''}`}</small></span>
       <button class="btn sm primary" data-open-moment="${m.id}">Corrigir</button>
       <div class="menu"><button class="btn sm icon" data-menu aria-label="Mais opções">${ic('more')}</button><div class="pop right">
@@ -2102,8 +2107,9 @@ function pautaScreenHTML(c) {
 const termShort = (c, t) => (t + 1) + (c.regime === 'semestres' ? '.ºS' : '.ºP');
 function evolucaoHTML(c) {
   const st = activeStudents(c); const T = terms(c);
+  const termStarted = T.map((label, t) => c.moments.some(m => m.term === t));
   const rows = st.map(s => {
-    const series = T.map((label, t) => ({ t, label, fg: finalGrade(c, s, t) })).filter(x => x.fg !== null);
+    const series = T.map((label, t) => ({ t, label, fg: finalGrade(c, s, t) })).filter(x => x.fg !== null && termStarted[x.t]);
     const last2 = series.slice(-2);
     let alerta = null, trend = null;
     if (last2.length === 2) {
@@ -2909,7 +2915,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.12';
+const PAUTA_VERSAO = '3.8.13';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3081,6 +3087,9 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Evolução: corrigido — num período ainda sem nenhum momento de avaliação criado, já não aparece com a mesma nota do período anterior (só mostra os períodos que já têm pelo menos um elemento de avaliação lançado).',
+  'Painel «Por corrigir» no ecrã inicial: passa a aparecer por baixo das turmas (não acima), com um visual novo mais claro — barra de progresso, nome da turma e botão «Corrigir» direto.',
+  'Em «Momentos de avaliação», a lista de alunos em falta por baixo de cada elemento passa a chamar-se «Não fez» (antes dizia «Falta corrigir»).',
   'Em «Momentos de avaliação», cada teste/trabalho por corrigir mostra agora, por baixo do nome, os alunos que ainda faltam avaliar nesse elemento — já não precisa de abrir a grelha para saber quem falta.',
   'Novo painel «Por corrigir» no ecrã inicial: mostra logo, de todas as turmas, os momentos de avaliação que ainda têm alunos por avaliar (quantos faltam), com acesso direto a cada um — já não precisa de abrir turma a turma para ver o que falta.',
   'Nova funcionalidade: «Arquivar turma» (em Editar turma). No ano letivo seguinte, arquive as turmas do ano anterior: deixam de aparecer na lista principal e na barra lateral, mas nada se apaga — veja-as a qualquer momento em «Turmas arquivadas» e desarquive quando quiser.',
