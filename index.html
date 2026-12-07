@@ -80,7 +80,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:16px}
 .chead h1{margin:0;font-size:34px;line-height:1.1}.chead p{margin:6px 0 0;color:var(--graph)}
 .crumbs{margin-bottom:6px}
-.seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm)}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evbars{display:flex;align-items:flex-end;gap:4px;height:46px;flex:none;width:240px;max-width:40vw}.evbar{width:9px;border-radius:3px 3px 0 0;background:var(--ok)}.evbar.mid{background:var(--warn)}.evbar.bad{background:var(--bad)}
 .tabs{display:flex;gap:2px;margin-bottom:0;padding-left:4px}
 .tabs button{display:flex;align-items:center;gap:8px;border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--graph);border-radius:10px 10px 0 0;margin-bottom:-1px}
 .tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--ink);background:#fff;border-color:var(--line)}
@@ -1440,7 +1440,7 @@ function classHTML() {
   const prof = isProf(c);
   const tabs = [['momentos', 'Momentos de avaliação', 'test'], ...(prof ? [] : [['pauta', 'Pauta do período', 'grid']]),
     ...(prof ? [['grelha', 'Grelha final · Profissional', 'excel']] : isBasic(c) ? [['grelha', 'Grelha final · ' + cic(c), 'excel']] : []),
-    ['sinteses', 'Sínteses', 'text'], ['balanco', 'Balanço', 'chart'],
+    ['sinteses', 'Sínteses', 'text'], ['balanco', 'Balanço', 'chart'], ['evolucao', 'Evolução', 'spark'],
     ['alunos', 'Alunos', 'users'], ['config', 'Editar turma', 'pen']];
   if ((view.tab === 'pauta' && prof) || (view.tab === 'grelha' && !prof && !isBasic(c))) view.tab = 'momentos';
   const n = activeStudents(c).length; const ws = weightSum(c);
@@ -1452,6 +1452,7 @@ function classHTML() {
   else if (view.tab === 'grelha') body = prof ? gridProfHTML(c) : gridBasicHTML(c);
   else if (view.tab === 'sinteses') body = sintesesHTML(c);
   else if (view.tab === 'balanco') body = balancoHTML(c);
+  else if (view.tab === 'evolucao') body = evolucaoHTML(c);
   else if (view.tab === 'alunos') body = studentsHTML(c);
   else body = configHTML(c);
   const modWarn = prof && n && !(c.modules || []).length ? `<div class="alert">${ic('sliders')}<span><b>Falta indicar os módulos/UFCD da disciplina.</b> Cada momento de avaliação pertence a um módulo ou UFCD.</span><button class="btn primary sm" data-tab="config">Indicar módulos/UFCD</button></div>` : '';
@@ -2073,6 +2074,32 @@ function pautaScreenHTML(c) {
 }
 
 // --- alunos
+function studentMomentSeries(c, s) {
+  const ms = [...c.moments].sort((a, b) => a.term - b.term || String(a.date || '').localeCompare(String(b.date || '')) || a.created - b.created);
+  return ms.map(m => ({ m, pct: momentPercent(c, m, s.id) })).filter(x => x.pct !== null);
+}
+function evolucaoHTML(c) {
+  const st = activeStudents(c);
+  const rows = st.map(s => {
+    const series = studentMomentSeries(c, s);
+    const last2 = series.slice(-2);
+    let alerta = null;
+    if (last2.length === 2) {
+      const drop = last2[0].pct - last2[1].pct;
+      if (last2.every(x => x.pct < 50)) alerta = 'abaixo de 50% nos últimos 2 momentos';
+      else if (drop >= 15) alerta = `desceu ${fmt(drop, 0)} pontos percentuais no último momento`;
+    } else if (last2.length === 1 && last2[0].pct < 50) alerta = 'abaixo de 50% no último momento';
+    return { s, series, alerta };
+  }).sort((a, b) => (b.alerta ? 1 : 0) - (a.alerta ? 1 : 0) || a.s.name.localeCompare(b.s.name, 'pt'));
+  const alertCount = rows.filter(r => r.alerta).length;
+  return `<div class="phead"><div><h2>Evolução dos alunos</h2><p>Classificação (% do teste) em cada momento de avaliação, ao longo do ano. ${alertCount ? `<b>${alertCount} aluno${alertCount === 1 ? '' : 's'}</b> a precisar de atenção — assinalados abaixo.` : 'Sem sinais de alerta de momento.'}</p></div></div>
+  ${rows.length ? `<div class="evolist">${rows.map(r => `
+    <div class="evrow ${r.alerta ? 'warn' : ''}">
+      <div class="evname"><b>${esc(r.s.name)}</b>${r.alerta ? `<span class="evalert">${ic('spark')}${esc(r.alerta)}</span>` : ''}</div>
+      <div class="evbars">${r.series.length ? r.series.map(x => `<div class="evbar ${x.pct < 50 ? 'bad' : x.pct < 70 ? 'mid' : 'good'}" style="height:${Math.max(6, x.pct)}%" title="${esc(x.m.name)}: ${fmt(x.pct, 0)}%"></div>`).join('') : '<span class="mut">Ainda sem momentos corrigidos.</span>'}</div>
+    </div>`).join('')}</div>`
+    : `<div class="empty sm">${ic('users', 'big')}<h3>Sem alunos</h3></div>`}`;
+}
 function studentsHTML(c) {
   const st = activeStudents(c); const left = c.students.filter(s => s.left);
   return `<div class="phead"><div><h2>Alunos</h2><p>${st.length} aluno${st.length === 1 ? '' : 's'}. O número define a ordem na pauta.</p></div>
@@ -2857,7 +2884,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.6';
+const PAUTA_VERSAO = '3.8.7';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3029,6 +3056,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Nova funcionalidade: separador «Evolução» em cada turma — mostra, aluno a aluno, a classificação em cada momento de avaliação ao longo do ano (mini-gráfico), e avisa sozinho quando um aluno está a descair (duas notas seguidas abaixo de 50%, ou uma queda grande de um teste para o seguinte).',
   'Nova funcionalidade: em testes por pergunta, pode agora corrigir «Por questão» — escolhe uma pergunta e corrige-a para todos os alunos seguidos, antes de passar à seguinte. O modo de sempre (grelha completa, com todas as perguntas lado a lado) continua disponível, ao lado.',
   'Apoios e Sala de estudo: novo botão «Limpar esta sessão» junto à data, para apagar de uma vez todas as presenças marcadas numa data errada (em vez de ter de desmarcar aluno a aluno). Pede confirmação antes.',
   'Sala de estudo: cada turma passa a ter um ícone/avatar com as iniciais (como nos cartões da turma), e quantos alunos já foram marcados aparece num selo verde.',
