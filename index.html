@@ -2904,7 +2904,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.15';
+const PAUTA_VERSAO = '3.8.16';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3076,6 +3076,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Corrigido: ao remover o painel «Por corrigir» do ecrã inicial, tinha ficado um resto de código que impedia de abrir qualquer momento de avaliação a partir de «Momentos de avaliação» (o clique em «Corrigir» ou no nome não fazia nada). Já está resolvido.',
   'Removido o painel «Por corrigir» do ecrã inicial.',
   'Momentos de avaliação: a lista de alunos "Não fez" só aparece depois de marcar o momento como "Concluir correção" — enquanto está a corrigir, um aluno sem nota pode só ainda não ter chegado a vez, por isso deixa de ser assumido como "não fez" antes do fim.',
   'Evolução: corrigido — num período ainda sem nenhum momento de avaliação criado, já não aparece com a mesma nota do período anterior (só mostra os períodos que já têm pelo menos um elemento de avaliação lançado).',
@@ -3371,7 +3372,6 @@ document.addEventListener('click', async e => {
   if (a('[data-new-class]')) return APP.demo ? demoBlocked() : newClassDialog();
   if ((el = a('[data-new-class-from]'))) return APP.demo ? demoBlocked() : newClassDialog(el.dataset.newClassFrom);
   if ((el = a('[data-open-class]'))) return go('class', { classId: el.dataset.openClass, tab: 'momentos', term: bestTerm(APP.state.classes.find(c => c.id === el.dataset.openClass)) });
-  if ((el = a('[data-open-moment]'))) { const [cid, mid] = el.dataset.openMoment.split('|'); const c = APP.state.classes.find(x => x.id === cid); const m = c.moments.find(x => x.id === mid); view.classId = cid; return go('moment', { momentId: mid, term: m.term, mod: m.moduleId || '_none' }); }
   if ((el = a('[data-tab]'))) return go('class', { tab: el.dataset.tab });
   if ((el = a('[data-tab-go]'))) return go('class', { tab: el.dataset.tabGo });
   if ((el = a('[data-term]'))) { view.term = Number(el.dataset.term); return render(); }
