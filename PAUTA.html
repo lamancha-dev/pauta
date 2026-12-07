@@ -1046,13 +1046,15 @@ function refreshSaveStatus() {
 
 // ---------------------------------------------------------------- navegação lateral
 function renderSide() {
-  const cls = APP.state.classes;
+  const cls = APP.state.classes.filter(c => !c.archived);
+  const archN = APP.state.classes.filter(c => c.archived).length;
   $('#sideNav').innerHTML = `
     <button class="nav ${view.name === 'home' ? 'on' : ''}" data-go="home">${ic('home')}<span>Início</span></button>
     ${cls.length > 1 ? `<button class="nav ${view.name === 'compare' ? 'on' : ''}" data-go="compare">${ic('chart')}<span>Comparar turmas</span></button>` : ''}
     <div class="navlabel">As minhas turmas</div>
     ${cls.map(c => `<button class="nav cls ${view.classId === c.id && view.name !== 'home' && view.name !== 'settings' && view.name !== 'help' ? 'on' : ''}" data-open-class="${c.id}"><span class="dot"></span><span><b>${esc(c.name)}</b><small>${esc(c.subject)}</small></span></button>`).join('')}
     <button class="nav add" data-new-class>${ic('plus')}<span>Nova turma</span></button>
+    ${archN ? `<button class="nav ${view.name === 'arquivadas' ? 'on' : ''}" data-go="arquivadas">${ic('open')}<span>Turmas arquivadas (${archN})</span></button>` : ''}
     <div class="navlabel">Presenças</div>
     <button class="nav ${(view.name === 'apoios' || view.name === 'apoio') ? 'on' : ''}" data-go="apoios">${ic('check')}<span>Apoios</span></button>
     <button class="nav ${view.name === 'estudo' ? 'on' : ''}" data-go="estudo">${ic('grid')}<span>Sala de estudo</span></button>
@@ -1079,6 +1081,7 @@ function render() {
   else if (view.name === 'apoios') main.innerHTML = apoiosHTML();
   else if (view.name === 'apoio') main.innerHTML = apoioHTML();
   else if (view.name === 'estudo') main.innerHTML = estudoHTML();
+  else if (view.name === 'arquivadas') main.innerHTML = arquivadasHTML();
   else if (view.name === 'help') main.innerHTML = helpHTML();
 }
 
@@ -1326,10 +1329,11 @@ function printEstudoRelatorio(gid) {
 
 // ---------------------------------------------------------------- início
 function homeHTML() {
-  const cls = APP.state.classes;
+  const cls = APP.state.classes.filter(c => !c.archived);
+  const archN = APP.state.classes.filter(c => c.archived).length;
   const name = APP.state.teacher.name ? ', ' + esc(APP.state.teacher.name.split(' ')[0]) : '';
   if (!cls.length) return `<section class="hero"><div><h1>Olá${name}.</h1><p>Comece por criar uma turma. Demora menos de um minuto.</p></div></section>
-    <div class="empty">${ic('users', 'big')}<h2>Ainda não tem turmas</h2><p>Crie a turma, cole a lista de alunos e está pronta para lançar a primeira avaliação.</p><button class="btn primary lg" data-new-class>${ic('plus')}Criar a primeira turma</button>${hasFolderAPI() && !LOCAL ? `<p class="hint" style="margin-top:18px">Já tem turmas numa pen ou noutro computador?</p><button class="btn" data-data="open">${ic('usb')}Abrir as minhas turmas da pen</button>` : ''}</div>`;
+    <div class="empty">${ic('users', 'big')}<h2>Ainda não tem turmas</h2><p>Crie a turma, cole a lista de alunos e está pronta para lançar a primeira avaliação.</p><button class="btn primary lg" data-new-class>${ic('plus')}Criar a primeira turma</button>${hasFolderAPI() && !LOCAL ? `<p class="hint" style="margin-top:18px">Já tem turmas numa pen ou noutro computador?</p><button class="btn" data-data="open">${ic('usb')}Abrir as minhas turmas da pen</button>` : ''}${archN ? `<p class="hint" style="margin-top:18px">Tem ${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'}.</p><button class="btn" data-go="arquivadas">${ic('open')}Ver turmas arquivadas</button>` : ''}</div>`;
   return `<section class="hero"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button></section>
   <div class="cards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
@@ -1338,7 +1342,21 @@ function homeHTML() {
       <span class="chead2"><span class="cavatar">${initials}</span><span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
       <span class="cbody"><span class="ctag">${esc(levelTag(c))}</span>
       <span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${ic('test')}${moms} momento${moms === 1 ? '' : 's'}</span></span></span></button>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+  ${archN ? `<p class="hint" style="margin-top:22px">${ic('open')}${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'} — <button type="button" class="link" data-go="arquivadas">ver</button>.</p>` : ''}`;
+}
+function arquivadasHTML() {
+  const cls = APP.state.classes.filter(c => c.archived);
+  return `<div class="crumbs"><button class="link" data-go="home">${ic('back')}Início</button></div>
+  <section class="chead"><div><h1>Turmas arquivadas.</h1><p>Ficam cá guardadas, com todos os dados, sem aparecer na lista principal. Pode a qualquer momento voltar a pô-las ativas.</p></div></section>
+  ${cls.length ? `<div class="cards">${cls.map(c => {
+    const n = activeStudents(c).length;
+    const initials = esc(c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
+    return `<div class="ccard" style="cursor:default">
+      <span class="chead2"><span class="cavatar" style="background:var(--graph)">${initials}</span><span class="ctitles"><b>${esc(c.name)}</b><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
+      <span class="cbody"><span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span></span>
+      <div class="btnrow" style="margin-top:10px"><button class="btn sm" data-open-class="${c.id}">${ic('open')}Ver</button><button class="btn sm primary" data-unarchive-class="${c.id}">${ic('back')}Desarquivar</button></div></span></div>`;
+  }).join('')}</div>` : `<div class="empty sm">${ic('open', 'big')}<h3>Sem turmas arquivadas</h3></div>`}`;
 }
 
 // ---------------------------------------------------------------- comparar turmas
@@ -1361,7 +1379,7 @@ function compareTermChoices(cls) {
   return terms(sample).slice(0, n);
 }
 function compareHTML() {
-  const cls = APP.state.classes.filter(c => !isProf(c));
+  const cls = APP.state.classes.filter(c => !isProf(c) && !c.archived);
   if (cls.length < 2) return `<section class="hero"><div><h1>Comparar turmas</h1><p>Precisa de, pelo menos, duas turmas (sem ser de ensino profissional) para comparar resultados.</p></div></section>`;
   const choices = compareTermChoices(cls); if (view.term >= choices.length) view.term = 0;
   const t = view.term;
@@ -1408,7 +1426,7 @@ function compareHTML() {
     <button class="btn" data-cmp-excel>${ic('excel')}Excel</button></section>`;
 }
 async function compareExcelClick() {
-  const cls = APP.state.classes.filter(c => !isProf(c)); const choices = compareTermChoices(cls); const t = Math.min(view.term, choices.length - 1);
+  const cls = APP.state.classes.filter(c => !isProf(c) && !c.archived); const choices = compareTermChoices(cls); const t = Math.min(view.term, choices.length - 1);
   const data = cls.map(c => compareClassData(c, t)).filter(x => x.n);
   const domKey = n => normalize(n).replace(/\s+/g, ' ').trim();
   const domNames = new Map(); data.forEach(x => x.doms.forEach(({ d }) => { const k = domKey(d.name); if (!domNames.has(k)) domNames.set(k, d.name); }));
@@ -2172,6 +2190,7 @@ function configHTML(c) {
   ${isProf(c) ? modulesCfgHTML(c) : ''}
   ${c.level === 'basico' ? `<section><h2>Níveis (${cic(c)})</h2><p class="hint">Percentagem mínima para cada nível, de acordo com os critérios da escola.</p><div class="levels-cfg">${[2, 3, 4, 5].map((lv, i) => `<label class="f">Nível ${lv} a partir de<span class="wbox"><input data-cut="${i}" value="${c.levelCuts[i]}" inputmode="numeric"><span>%</span></span></label>`).join('')}</div></section>` : ''}
   <section><h2>Nova turma igual a esta</h2><p class="hint">Cria outra turma com os mesmos domínios, pesos e critérios (e, se quiser, os mesmos testes ou alunos). Útil para outra turma do mesmo ano ou para o ano letivo seguinte.</p><button class="btn" data-new-class-from="${c.id}">${ic('copy')}Criar turma a partir desta</button></section>
+  <section><h2>${c.archived ? 'Turma arquivada' : 'Arquivar turma'}</h2><p class="hint">${c.archived ? 'Esta turma está arquivada: não aparece na lista principal, mas todos os dados continuam guardados.' : 'Quando mudar de ano letivo e esta turma deixar de estar ativa, arquive-a: deixa de aparecer na lista principal (nem na barra lateral), mas nada é apagado — pode desarquivá-la sempre que quiser.'}</p><button class="btn ${c.archived ? 'primary' : ''}" data-${c.archived ? 'unarchive' : 'archive'}-class="${c.id}">${ic(c.archived ? 'back' : 'open')}${c.archived ? 'Desarquivar esta turma' : 'Arquivar esta turma'}</button></section>
   <section class="danger-zone"><h2>Apagar turma</h2><p class="hint">Apaga a turma, os alunos e todas as notas. Guarde antes uma cópia de segurança.</p><button class="btn danger" data-del-class>${ic('trash')}Apagar esta turma</button></section></div>`;
 }
 
@@ -2883,7 +2902,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.9';
+const PAUTA_VERSAO = '3.8.10';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3055,6 +3074,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Nova funcionalidade: «Arquivar turma» (em Editar turma). No ano letivo seguinte, arquive as turmas do ano anterior: deixam de aparecer na lista principal e na barra lateral, mas nada se apaga — veja-as a qualquer momento em «Turmas arquivadas» e desarquive quando quiser.',
   'Evolução: passa a comparar período a período (1.º, 2.º, 3.º período), não teste a teste — mostra a classificação final de cada aluno em cada período já fechado/calculado, e avisa quando desce de um período para o outro.',
   'Evolução: em vez de barrinhas sem números, cada momento mostra agora o nome (T1, Or, T2…) e a percentagem exata, e aparece uma seta com a diferença entre os dois últimos momentos — mais fácil de ler em cada aluno.',
   'Nova funcionalidade: separador «Evolução» em cada turma — mostra, aluno a aluno, a classificação em cada momento de avaliação ao longo do ano (mini-gráfico), e avisa sozinho quando um aluno está a descair (duas notas seguidas abaixo de 50%, ou uma queda grande de um teste para o seguinte).',
@@ -3390,6 +3410,8 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-add-orparam]'))) { const r = (cur().oralRubrics || []).find(x => x.id === el.dataset.addOrparam); r.params.push({ id: uid(), name: 'Novo parâmetro', weight: 0 }); changed(); render(); setTimeout(() => $$('[data-orpname]').at(-1)?.select(), 30); return; }
   if ((el = a('[data-del-orparam]'))) { const [rid, pid] = el.dataset.delOrparam.split('|'); const r = (cur().oralRubrics || []).find(x => x.id === rid); r.params = r.params.filter(p => p.id !== pid); changed(); return render(); }
   if (a('[data-del-class]')) { const c = cur(); if (await confirmBox('Apagar a turma ' + esc(c.name) + '?', 'Apaga a turma, os alunos e todas as notas. Não pode ser desfeito.', 'Apagar turma', true)) { APP.state.classes = APP.state.classes.filter(x => x !== c); changed(); go('home'); } return; }
+  if ((el = a('[data-archive-class]'))) { const c = APP.state.classes.find(x => x.id === el.dataset.archiveClass); c.archived = true; changed(); go('home'); toast(`Turma «${c.name}» arquivada. Pode desarquivá-la em qualquer altura.`, 5000); return; }
+  if ((el = a('[data-unarchive-class]'))) { const c = APP.state.classes.find(x => x.id === el.dataset.unarchiveClass); c.archived = false; changed(); render(); toast(`Turma «${c.name}» desarquivada.`); return; }
   if (a('[data-del-logo]')) { APP.state.teacher.logo = ''; changed(); return render(); }
   if (a('[data-del-tlogo]')) { APP.state.teacher.teacherLogo = ''; changed(); return render(); }
   if (a('[data-start-real]')) return needLicense(createPassword, () => closeGate());
