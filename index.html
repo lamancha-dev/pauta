@@ -2113,17 +2113,17 @@ function openOralRubric(sid, did, max) {
   const students = activeStudents(c).filter(x => !isAbsent(m, x.id)); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
   const save = () => { const sc = oralRubricScore(R, v, ns); m.oralScores ||= {}; m.oralScores[sid] ||= {}; m.oralScores[sid][did2] = { ...v }; m.scores[sid] ||= {}; if (!sc || sc.value === null) delete m.scores[sid][did2]; else m.scores[sid][did2] = oralToPoints(sc.value, ns, max); changed(); };
   modal({
-    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `Como funciona o cronómetro: (1) escolha em baixo se o que vai assinalar é um «Ponto forte» ✓ ou «A melhorar» ✗; (2) toque no parâmetro certo, no momento em que acontece — pode tocar quantas vezes quiser, em qualquer parâmetro, ao longo de toda a apresentação; (3) no fim, cada parâmetro mostra quantos ✓ e ✗ teve, e sugere uma nota (ex.: 2 ✓ e 1 ✗ = sugestão de 67%, porque 2 em cada 3 registos foram pontos fortes). A sugestão é só um ponto de partida — decide sempre a nota final.`, wide: true,
+    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `O cronómetro é para marcar momentos que se destacam, não para avaliar tudo: se um parâmetro correu sempre bem, sem nada digno de nota, não precisa de o tocar nenhuma vez — escreva a nota diretamente, como já fazia. Só toque num parâmetro quando quiser guardar o instante de algo concreto, bom ou a melhorar (mesmo um único toque já conta: 1 «Ponto forte» sozinho sugere a nota máxima nesse parâmetro). A sugestão aparece só nos parâmetros onde tocou, e é sempre um ponto de partida — decide sempre a nota final.`, wide: true,
     body: `<div class="crono">
       <div class="crotop"><b id="croTime">00:00</b><button type="button" class="btn sm" id="croToggle">Iniciar</button><button type="button" class="btn sm" id="croReset">Reiniciar relógio</button></div>
       <p class="crostep">1. O que vai marcar agora:</p>
       <div class="seg crosign" id="croSignSeg"><button type="button" class="on" data-crosign="1">${ic('check')}Ponto forte</button><button type="button" data-crosign="-1">${ic('x')}A melhorar</button></div>
-      <p class="crostep">2. Em qual parâmetro (toque quando acontecer, repita sempre que notar):</p>
+      <p class="crostep">2. Em qual parâmetro (só os que quiser marcar — não é preciso tocar em todos):</p>
       <div class="crobtns" id="croBtns"></div>
       <p class="crostep">3. Linha temporal desta apresentação:</p>
       <div class="crolist" id="croList"></div>
     </div>
-    <p class="crostep">4. Nota final de cada parâmetro (a sugestão aparece depois de ter registos):</p>
+    <p class="crostep">4. Nota final de cada parâmetro — escreva sempre a nota; a sugestão só aparece onde tocou no cronómetro, e um parâmetro sem registos não é um problema:</p>
     <div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
     onOpen: box => {
       draw(box); drawCro(box);
@@ -3192,7 +3192,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.18';
+const PAUTA_VERSAO = '3.9.19';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3364,6 +3364,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Esclarecido: o cronómetro da oralidade é para marcar momentos que se destacam, não para avaliar todos os parâmetros — se um correu sempre bem, sem nada digno de nota, não precisa de o tocar nenhuma vez, e continua a escrever a nota diretamente. Um único toque já é suficiente para gerar uma sugestão (não é preciso repetir o toque para "ter dados").',
   'Cronómetro da oralidade mais claro: passos numerados (1. o que marcar, 2. em qual parâmetro, 3. linha temporal, 4. nota final), contador ✓/✗ diretamente em cada botão de parâmetro, e uma barra com a frase completa («1 de 2 registos foram "Ponto forte" → sugestão 50»), para ser óbvio como cada toque no cronómetro se transforma na nota sugerida.',
   'O cronómetro da grelha de oralidade ficou mais útil: agora escolhe «Ponto forte» ou «A melhorar» antes de tocar no parâmetro, pode escrever uma nota rápida em cada registo (ex.: «leu o 2.º argumento»), e cada parâmetro passa a sugerir um valor com base na proporção de pontos fortes/a melhorar registados — basta um toque para aceitar a sugestão, ou pode sempre ajustar à mão.',
   'Corrigido: ao mudar da grelha completa para «Por questão», a PAUTA ia sempre para a primeira pergunta do teste (normalmente do 1.º domínio), mesmo que tivesse o cursor numa pergunta de outro domínio (ex. Educação Literária). Agora abre mesmo na pergunta onde estava a corrigir.',
