@@ -1334,7 +1334,13 @@ function homeHTML() {
   const name = APP.state.teacher.name ? ', ' + esc(APP.state.teacher.name.split(' ')[0]) : '';
   if (!cls.length) return `<section class="hero"><div><h1>Olá${name}.</h1><p>Comece por criar uma turma. Demora menos de um minuto.</p></div></section>
     <div class="empty">${ic('users', 'big')}<h2>Ainda não tem turmas</h2><p>Crie a turma, cole a lista de alunos e está pronta para lançar a primeira avaliação.</p><button class="btn primary lg" data-new-class>${ic('plus')}Criar a primeira turma</button>${hasFolderAPI() && !LOCAL ? `<p class="hint" style="margin-top:18px">Já tem turmas numa pen ou noutro computador?</p><button class="btn" data-data="open">${ic('usb')}Abrir as minhas turmas da pen</button>` : ''}${archN ? `<p class="hint" style="margin-top:18px">Tem ${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'}.</p><button class="btn" data-go="arquivadas">${ic('open')}Ver turmas arquivadas</button>` : ''}</div>`;
+  const pendentes = [];
+  cls.forEach(c => c.moments.forEach(m => { const p = momentProgress(c, m); if (p.total && p.done < p.total) pendentes.push({ c, m, p }); }));
+  pendentes.sort((a, b) => (a.p.total - a.p.done === b.p.total - b.p.done) ? String(b.m.date || '').localeCompare(String(a.m.date || '')) : (b.p.total - b.p.done) - (a.p.total - a.p.done));
+  const porCorrigir = pendentes.length ? `<section class="panel" style="margin-bottom:22px"><div class="phead"><h2>${ic('test')}Por corrigir</h2><p class="hint" style="margin:0">${pendentes.length} momento${pendentes.length === 1 ? '' : 's'} com alunos por avaliar, em todas as turmas.</p></div>
+    <div class="slist">${pendentes.map(x => `<button class="srow" style="cursor:pointer;width:100%;text-align:left" data-open-moment="${x.c.id}|${x.m.id}"><span style="flex:1"><b>${esc(x.m.name)}</b><span class="mut"> · ${esc(x.c.name)}</span></span><span class="evpill ${x.p.done === 0 ? 'bad' : 'mid'}"><b>${x.p.done}/${x.p.total}</b></span></button>`).join('')}</div></section>` : '';
   return `<section class="hero"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button></section>
+  ${porCorrigir}
   <div class="cards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
     const initials = esc(c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
@@ -2902,7 +2908,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.10';
+const PAUTA_VERSAO = '3.8.11';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3074,6 +3080,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Novo painel «Por corrigir» no ecrã inicial: mostra logo, de todas as turmas, os momentos de avaliação que ainda têm alunos por avaliar (quantos faltam), com acesso direto a cada um — já não precisa de abrir turma a turma para ver o que falta.',
   'Nova funcionalidade: «Arquivar turma» (em Editar turma). No ano letivo seguinte, arquive as turmas do ano anterior: deixam de aparecer na lista principal e na barra lateral, mas nada se apaga — veja-as a qualquer momento em «Turmas arquivadas» e desarquive quando quiser.',
   'Evolução: passa a comparar período a período (1.º, 2.º, 3.º período), não teste a teste — mostra a classificação final de cada aluno em cada período já fechado/calculado, e avisa quando desce de um período para o outro.',
   'Evolução: em vez de barrinhas sem números, cada momento mostra agora o nome (T1, Or, T2…) e a percentagem exata, e aparece uma seta com a diferença entre os dois últimos momentos — mais fácil de ler em cada aluno.',
@@ -3362,6 +3369,7 @@ document.addEventListener('click', async e => {
   if (a('[data-new-class]')) return APP.demo ? demoBlocked() : newClassDialog();
   if ((el = a('[data-new-class-from]'))) return APP.demo ? demoBlocked() : newClassDialog(el.dataset.newClassFrom);
   if ((el = a('[data-open-class]'))) return go('class', { classId: el.dataset.openClass, tab: 'momentos', term: bestTerm(APP.state.classes.find(c => c.id === el.dataset.openClass)) });
+  if ((el = a('[data-open-moment]'))) { const [cid, mid] = el.dataset.openMoment.split('|'); const c = APP.state.classes.find(x => x.id === cid); const m = c.moments.find(x => x.id === mid); view.classId = cid; return go('moment', { momentId: mid, term: m.term, mod: m.moduleId || '_none' }); }
   if ((el = a('[data-tab]'))) return go('class', { tab: el.dataset.tab });
   if ((el = a('[data-tab-go]'))) return go('class', { tab: el.dataset.tabGo });
   if ((el = a('[data-term]'))) { view.term = Number(el.dataset.term); return render(); }
