@@ -114,7 +114,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .momrow.warn .cavatar2{background:#fbe8d4;color:var(--warn)}
 .mrowinfo{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0}
 .mrowinfo b{display:block;font:600 15.5px/1.3 var(--serif);color:var(--ink)}.mrowinfo:hover b{color:var(--ink3)}
-.mrowinfo .csub{color:var(--graph);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mrowinfo .csub{color:var(--graph);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.momfalta{display:flex;align-items:center;gap:5px;color:var(--warn);font:600 12px var(--sans);margin-top:3px;white-space:normal}.momfalta .ic{width:12px;height:12px;flex:none;stroke:var(--warn)}
 .mrowprog{display:flex;align-items:center;gap:8px;flex:none}
 .mrowprog .bar{width:70px;flex:none;height:5px;border-radius:4px;background:#e5ece8;overflow:hidden}.mrowprog .bar i{display:block;height:100%;background:var(--ink2)}
 .momrow.warn .mrowprog .bar i{background:var(--warn)}
@@ -1512,9 +1512,10 @@ function momentsHTML(c) {
     const falta = p.total - p.done; const warn = p.total && falta > 0;
     const meta = [m.date ? new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : '', m.mode === 'perguntas' ? `${m.questions.length} pergunta${m.questions.length === 1 ? '' : 's'}` : 'Nota por domínio', Number(m.weight) === 2 ? 'conta a dobrar' : ''].filter(Boolean).join(' · ');
     const doms = ids.map(id => esc(c.domains.find(d => d.id === id)?.name)).join(', ');
+    const faltam = warn ? activeStudents(c).filter(s => !isAbsent(m, s.id) && momentPercent(c, m, s.id) === null) : [];
     return `<div class="momrow ${warn ? 'warn' : ''}">
       <span class="cavatar2">${esc(shortName(m))}</span>
-      <button type="button" class="mrowinfo" data-open-moment="${m.id}"><b>${esc(m.name)}</b><span class="csub">${meta}${doms ? ' · ' + doms : ''}</span></button>
+      <button type="button" class="mrowinfo" data-open-moment="${m.id}"><b>${esc(m.name)}</b><span class="csub">${meta}${doms ? ' · ' + doms : ''}</span>${faltam.length ? `<span class="momfalta">${ic('users')}Falta corrigir: ${faltam.map(s => esc(s.name)).join(', ')}</span>` : ''}</button>
       <span class="mrowprog"><span class="bar"><i style="width:${pct}%"></i></span><small>${warn ? `falta${falta === 1 ? '' : 'm'} ${falta}` : `${p.done}/${p.total}${avg !== null ? ` · ${fmt(avg, 0)}%` : ''}`}</small></span>
       <button class="btn sm primary" data-open-moment="${m.id}">Corrigir</button>
       <div class="menu"><button class="btn sm icon" data-menu aria-label="Mais opções">${ic('more')}</button><div class="pop right">
@@ -2908,7 +2909,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.11';
+const PAUTA_VERSAO = '3.8.12';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3080,6 +3081,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Em «Momentos de avaliação», cada teste/trabalho por corrigir mostra agora, por baixo do nome, os alunos que ainda faltam avaliar nesse elemento — já não precisa de abrir a grelha para saber quem falta.',
   'Novo painel «Por corrigir» no ecrã inicial: mostra logo, de todas as turmas, os momentos de avaliação que ainda têm alunos por avaliar (quantos faltam), com acesso direto a cada um — já não precisa de abrir turma a turma para ver o que falta.',
   'Nova funcionalidade: «Arquivar turma» (em Editar turma). No ano letivo seguinte, arquive as turmas do ano anterior: deixam de aparecer na lista principal e na barra lateral, mas nada se apaga — veja-as a qualquer momento em «Turmas arquivadas» e desarquive quando quiser.',
   'Evolução: passa a comparar período a período (1.º, 2.º, 3.º período), não teste a teste — mostra a classificação final de cada aluno em cada período já fechado/calculado, e avisa quando desce de um período para o outro.',
