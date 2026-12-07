@@ -98,11 +98,11 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* turmas: cada turma é uma folha de caderno */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--pen);box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
+.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--ink2);box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
 .ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-5px)}
 .chead2{display:flex;align-items:center;gap:14px;padding:18px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}.chead2 .ctitles .csub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal}
 .cbadgewrap{display:inline-flex;align-items:center;gap:6px;flex:none}
-.chdrname{flex:none;color:#fff;font:800 19px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}.chdrsep{flex:none;width:3px;align-self:stretch;min-height:30px;background:var(--pen);border-radius:2px}.chdrsub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal}
+.chdrname{flex:none;font:800 19px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}.chdrsep{flex:none;width:3px;align-self:stretch;min-height:30px;background:var(--pen);border-radius:2px}.chdrsub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal}.chead2 .chdrname,.cmphead2 .chdrname{color:#fff}
 .cgrade{font:700 13px/1 var(--sans);opacity:.68;white-space:nowrap;color:var(--ink3)}
 .ctitle .cgrade{font-size:14px}
 .apgroup summary .cgrade{font-size:11px;font-weight:600}
@@ -154,7 +154,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .dcell{display:flex;align-items:center;gap:6px;justify-content:center}.dcell input[data-s]{width:72px}.dcell small{color:var(--graph);font-size:11.5px;min-width:52px;text-align:left}
 .rubbtn{min-width:70px;height:34px;padding:0 10px;border-radius:7px;border:1.5px dashed #e6a2aa;background:var(--pen3);color:var(--pen2);font-weight:700;font-size:12.5px}
 .rubbtn.has{border:0;border-bottom:1.5px solid #c3d1ca;border-radius:4px 4px 0 0;background:#f7f9f8;color:var(--pen);font-size:13.5px}.rubbtn:hover{border-color:var(--ink)}
-.grade.pauta td.dt{background:#f1f6f3}.grade.pauta td.fin{background:#fff;color:var(--ok);font-weight:700}.grade.pauta th.fin{background:var(--pen3)}
+.grade.pauta td.dt{background:#f1f6f3}.grade.pauta td.fin{background:#fff;color:var(--ink2);font-weight:700}.grade.pauta th.fin{background:var(--pen3)}
 .legend{color:var(--graph);font-size:12.5px;margin:12px 0 0}
 
 /* alunos */
@@ -296,9 +296,10 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .grade.results tr.low td{background:var(--pen3)}
 .grade td.gneg,.res.gneg{background:#fdf3e4!important}.grade td.gneg b,.res.gneg b{color:var(--warn)}.grade td.res.gneg b,.grade td.gneg b{background:var(--pen3)!important;color:var(--pen2)!important;box-shadow:none!important}
 .cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:28px}
-.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--pen);box-shadow:0 2px 10px #17211d12;overflow:hidden}
+.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--ink2);box-shadow:0 2px 10px #17211d12;overflow:hidden}
 .cmphead2{display:flex;align-items:center;gap:14px;padding:18px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}.cmphead2 .cmptitles .csub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip}.cmphead2 .cmppct{color:#fff}
 .cmpcard.wlow .cmphead2{background:linear-gradient(135deg,#ff7e35 0%,var(--pen) 65%,#9a3a0c 100%)}.cmpcard.wlow .chdrsep{background:#fff}
+.cmpcard.wlow{border-left-color:var(--pen)}
 .cmptitles{flex:1;min-width:0}
 .cmptitles b{display:block;font:800 21px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmptitles .csub{display:block;color:var(--ink3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmpcard.wlow .cmptitles .csub{color:#ffe3d1}
@@ -1504,7 +1505,7 @@ function classHTML() {
   else if (view.tab === 'alunos') body = studentsHTML(c);
   else body = configHTML(c);
   const modWarn = prof && n && !(c.modules || []).length ? `<div class="alert">${ic('sliders')}<span><b>Falta indicar os módulos/UFCD da disciplina.</b> Cada momento de avaliação pertence a um módulo ou UFCD.</span><button class="btn primary sm" data-tab="config">Indicar módulos/UFCD</button></div>` : '';
-  return `<section class="chead"><div><div class="ctitle">${classBadgeHTML(c.name)}<h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
+  return `<section class="chead"><div><div class="ctitle"><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
     <div class="cmeta" style="margin-top:10px"><span class="ctag">${esc(LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario)}</span><span>${esc(c.subject)}</span><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${esc(c.year)}</span></div></div>
     ${view.tab === 'sinteses' || view.tab === 'balanco' ? termTabs(c) : prof ? (view.tab === 'momentos' ? modTabs(c) : '') : (view.tab === 'momentos' || view.tab === 'pauta' || view.tab === 'grelha') ? termTabs(c) : ''}</section>
     ${warn || modWarn}
@@ -2449,7 +2450,7 @@ function printPauta(c, t) {
     if (!s) return `<tr><td class="n"></td><td class="nm"></td>${cols.map(({ d, ms }) => d.direct ? '<td class="avg"></td>' : ms.map(() => '<td></td>').join('') + '<td class="avg"></td><td class="pond"></td>').join('')}<td class="fin"></td><td class="fin"></td><td class="dec"></td><td class="dec"></td></tr>`;
     const fg = finalGrade(c, s, t);
     return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => { const g = domainTermGrade(c, s, d.id, t); if (d.direct) return `<td class="avg">${g === null ? '' : fmt(gShow(c, g), basic ? 0 : 1)}</td>`; return ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(gShow(c, domainGrade(m, s.id, d.id)), basic ? 0 : 1) : ''}</td>`).join('') + `<td class="avg">${g === null ? '' : fmt(gShow(c, g), 1)}</td><td class="pond">${g === null ? '' : fmt(gShow(c, g) * d.weight / 100, 2)}</td>`; }).join('')}
-      ${(() => { const negS = fg ? ` style="color:${fg.pct < 50 ? 'var(--pen2)' : 'var(--ok)'}"` : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
+      ${(() => { const negS = fg ? ` style="color:${fg.pct < 50 ? 'var(--pen2)' : 'var(--ink2)'}"` : ''; return basic ? `<td class="fin"><b${negS}>${fg ? fmt(fg.pct, 0) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${negS}>${fg ? basicLevel(c, fg.pct) : ''}</b></td>` : `<td class="fin"><b${negS}>${fg ? fmt(fg.v20, 1) + (fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><span${negS}>${fg ? fmt(fg.pct, 0) : ''}</span></td>`; })()}<td class="dec">${isNum(tn(s.id).self) ? tn(s.id).self : ''}</td><td class="dec"><b>${isNum(tn(s.id).final) ? tn(s.id).final : ''}</b></td></tr>`;
   }).join('');
   const legend = moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ' (' + esc(terms(c)[m.term]) + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ');
   printDoc(`<div class="pdoc pauta" style="--fs:${fs}pt">${docHeader(c, 'Pauta de avaliação — ' + terms(c)[t], basic ? 'Níveis 1 a 5' : 'Classificações de 0 a 20 valores')}
@@ -2934,7 +2935,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.5';
+const PAUTA_VERSAO = '3.9.6';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3106,6 +3107,8 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Correção de bugs introduzidos na v3.9.5: o nome da turma (ex. "12ºB") não ficava a branco nos cartões — ficava escuro e difícil de ler; o contorno lateral dos cartões ficou verde-escuro em vez de laranja (o laranja mantém-se só na barra que separa o nome do resto do texto, e nas turmas mais fracas em Comparar turmas); e, ao abrir uma turma, o nome deixou de aparecer duas vezes no cabeçalho (quadrado + título).',
+  'Pauta do período e Grelha final: o verde das notas positivas foi trocado por um verde mais escuro (o verde da marca), e corrigida uma inconsistência em que, na grelha final imprimível, a nota negativa podia aparecer num tom castanho diferente do laranja usado no resto da aplicação — agora é sempre a mesma cor.',
   'Cartões das turmas (Início, Apoios, Comparar turmas): já não têm o quadrado laranja — o nome da turma (ex. "12ºB") aparece a branco, seguido de uma barra vertical laranja a separar o resto da informação (disciplina e ano). Os cartões ganharam também um contorno laranja do lado esquerdo, como nos de Comparar turmas.',
   'A janela de «Novidades» voltou a mostrar só as últimas 3 (em vez de 8), para não voltar a ficar uma lista gigante.',
   'Corrigido: na grelha de correção de testes, na Pauta do período e na Grelha final, apareciam TODAS as notas a laranja (positivas incluídas) em vez de só as negativas. Agora as caixas de pontuação por pergunta ficam a preto, e as percentagens finais (Proposta, Global) ficam a verde-escuro quando são positivas — só as negativas continuam a laranja.',
@@ -3826,7 +3829,7 @@ function printGridBasic(c, t) {
   const h1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Nome</th>` + cols.map(({ d, ms }) => `<th colspan="${ms.length + 1}" class="dom">${esc(d.name)}<small>${fmtMax(d.weight)}%</small></th>`).join('') + `<th colspan="2" class="fin">Proposta</th><th colspan="2" class="dec" style="width:auto">Decisão do professor</th><th colspan="${T.length}">Evolução</th>`;
   const h2 = cols.map(({ ms }) => ms.map(m => `<th>${esc(shortName(m))}</th>`).join('') + '<th class="avg">%</th>').join('') + `<th class="fin">%</th><th class="fin">Nível</th><th class="dec" style="width:11mm">Nível final</th><th class="dec" style="width:18mm">Estado</th>${T.map((x, i) => `<th>${i + 1}.º</th>`).join('')}`;
   const body = st.map(r => `<tr><td class="n">${r.s.n || ''}</td><td class="nm">${esc(r.s.name)}</td>${cols.map(({ d, ms }, k) => ms.map(m => `<td>${isAbsent(m, r.s.id) ? 'F' : isNum(domainGrade(m, r.s.id, d.id)) ? fmt(gShow(c, domainGrade(m, r.s.id, d.id)), 0) : ''}</td>`).join('') + `<td class="avg">${r.doms[k].g === null ? '' : fmt(gShow(c, r.doms[k].g), 1)}</td>`).join('')}
-    <td class="fin"><b${r.fg ? ` style="color:${r.fg.pct < 50 ? 'var(--warn)' : 'var(--ok)'}"` : ''}>${r.fg ? fmt(r.fg.pct, 1) + (r.fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${r.fg ? ` style="color:${r.fg.pct < 50 ? 'var(--warn)' : 'var(--ok)'}"` : ''}>${r.prop ?? ''}</b></td><td class="dec"><b>${r.fin ?? ''}</b></td><td class="dec" style="width:18mm;white-space:nowrap;font-weight:400;font-size:.72em">${r.stale ? 'Rever' : r.st === 'val' ? 'Validado' : r.st === 'adj' ? 'Ajustado' : r.st === 'prop' ? 'A validar' : ''}</td>${r.evo.map(e => `<td${e && !e.dec ? ' style="color:#8a9a95;font-style:italic"' : ''}>${e ? e.v : ''}</td>`).join('')}</tr>`).join('');
+    <td class="fin"><b${r.fg ? ` style="color:${r.fg.pct < 50 ? 'var(--pen2)' : 'var(--ink2)'}"` : ''}>${r.fg ? fmt(r.fg.pct, 1) + (r.fg.missing.length ? '*' : '') : ''}</b></td><td class="fin"><b${r.fg ? ` style="color:${r.fg.pct < 50 ? 'var(--pen2)' : 'var(--ink2)'}"` : ''}>${r.prop ?? ''}</b></td><td class="dec"><b>${r.fin ?? ''}</b></td><td class="dec" style="width:18mm;white-space:nowrap;font-weight:400;font-size:.72em">${r.stale ? 'Rever' : r.st === 'val' ? 'Validado' : r.st === 'adj' ? 'Ajustado' : r.st === 'prop' ? 'A validar' : ''}</td>${r.evo.map(e => `<td${e && !e.dec ? ' style="color:#8a9a95;font-style:italic"' : ''}>${e ? e.v : ''}</td>`).join('')}</tr>`).join('');
   const legend = moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${m.term !== t ? ' (' + esc(T[m.term]) + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ');
   printDoc(`<div class="pdoc pauta" style="--fs:${fs}pt">${docHeader(c, 'Grelha final de avaliação — ' + cic(c), T[t] + (t === T.length - 1 ? ' (final do ano)' : '') + ' · Níveis 1 a 5')}
     <table class="pt"><thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody></table>
