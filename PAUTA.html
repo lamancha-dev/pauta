@@ -142,6 +142,12 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .grade td.in{padding:3px 4px}
 .grade input[data-s]{width:62px;height:38px;text-align:center;border:0;border-bottom:2px solid #a9c2b6;border-radius:6px 6px 0 0;background:#f3f8f5;font-weight:700;font-size:14.5px;color:var(--ink)}
 .grade input[data-s]:focus{outline:none;border-bottom-color:var(--ink);background:#fff6ef}
+.grade input[data-s].jumpflash,.rubbtn.jumpflash{animation:jumpflash 1.8s ease}
+@keyframes jumpflash{0%,100%{box-shadow:none}15%,45%{box-shadow:0 0 0 4px var(--pen3),0 0 0 7px var(--pen)}}
+.vlist{list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto}
+.vlist li+li{border-top:1px solid var(--line2)}
+.vlist .link{width:100%;text-align:left;padding:9px 4px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.vlist .link small{color:var(--pen2);font-weight:600;white-space:nowrap}
 .grade input.bad{border-bottom-color:var(--bad);background:#fdeceb;color:var(--bad)}
 .grade td.dt,.grade th.dt{background:#f8faf9}.grade td.dt b,.grade td.res b{display:block;font-size:14px}.grade td.dt small,.grade td.res small{display:block;font-size:11px;color:var(--graph)}
 .grade td.dt.partial b{color:var(--warn)}
@@ -1433,7 +1439,7 @@ function compareHTML() {
   const cards = data.map(x => {
     const low = x.media !== null && x.media < 50;
     return `<div class="cmpcard${low ? ' wlow' : ''}">
-      <div class="cmphead2">${classHeaderHTML(x.c.name, `${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}`)}</div>
+      <div class="cmphead2">${classHeaderHTML(x.c.name, `${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}`)}
         <div class="cmppct${low ? ' low' : ''}">${x.media !== null ? fmt(x.media, 0) + '%' : '—'}</div></div>
       <div class="cmpbody"><div class="cmprow"><span>Positivas</span><span>${x.positivas !== null ? fmt(x.positivas, 0) + '%' : '—'}</span></div>
         <div class="cmpbarwrap"><div class="cmpbar${x.positivas !== null && x.positivas < 50 ? ' low' : ''}" style="width:${x.positivas !== null ? Math.max(3, x.positivas) : 0}%"></div></div>
@@ -1730,12 +1736,52 @@ function momentHTML() {
   return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
   <section class="chead"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p></div>
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
-  <div class="toolbar"><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button></div>
+  <div class="toolbar"><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button></div>
   ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:12px"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
     : `<div class="empty sm">${ic('users', 'big')}<h3>A turma ainda não tem alunos</h3><button class="btn primary" data-tab-go="alunos">Adicionar alunos</button></div>`}`}`;
+}
+// Verifica se há perguntas/domínios ainda por corrigir neste momento, aluno a aluno,
+// e deixa ir direto à célula com um clique — para rever tudo antes de fechar as notas.
+function verifyMoment(c, m) {
+  const ids = momentDomainIds(c, m);
+  const D = id => c.domains.find(d => d.id === id);
+  const students = activeStudents(c).filter(s => !isAbsent(m, s.id));
+  const pending = [];
+  if (m.mode === 'perguntas') {
+    for (const id of ids) for (const q of domainQuestions(m, id)) for (const s of students) {
+      if (isNA(m, s.id, q.id)) continue;
+      if (scoreOf(m, s.id, q.id) === null) pending.push({ sid: s.id, key: q.id, txt: `${esc(s.name)} · ${esc(D(id).name)} ${esc(q.label)}` });
+    }
+  } else {
+    for (const id of ids) for (const s of students) {
+      if (scoreOf(m, s.id, id) === null) pending.push({ sid: s.id, key: id, txt: `${esc(s.name)} · ${esc(D(id).name)}` });
+    }
+  }
+  const absentes = activeStudents(c).filter(s => isAbsent(m, s.id));
+  const body = (pending.length ? `<ul class="vlist">${pending.map(p => `<li><button type="button" class="link" data-jump-cell="${p.sid}|${p.key}">${p.txt}<small> · por corrigir</small></button></li>`).join('')}</ul>` : `<p>${ic('check')} Não há perguntas por corrigir neste momento (sem contar os alunos marcados como falta).</p>`)
+    + (absentes.length ? `<p class="hint" style="margin-top:10px">${absentes.length} aluno${absentes.length === 1 ? '' : 's'} marcado${absentes.length === 1 ? '' : 's'} como falta, não entra${absentes.length === 1 ? '' : 'm'} nesta verificação: ${absentes.map(s => esc(s.name)).join(', ')}.</p>` : '');
+  modal({
+    title: `Verificar correção · ${esc(m.name)}`,
+    intro: pending.length ? `${esc(c.name)} — ${pending.length} pergunta${pending.length === 1 ? '' : 's'} ainda por corrigir. Clique para ir direto à célula.` : `${esc(c.name)} — tudo corrigido.`,
+    body, actions: [{ label: 'Fechar', kind: 'primary' }],
+    onOpen: box => box.addEventListener('click', e => {
+      const b = e.target.closest('[data-jump-cell]'); if (!b) return;
+      const [sid, key] = b.dataset.jumpCell.split('|'); closeModal(); setTimeout(() => jumpToCell(sid, key), 60);
+    })
+  });
+}
+function jumpToCell(sid, key) {
+  const el = document.querySelector(`input[data-s="${sid}"][data-k="${key}"]`)
+    || document.querySelector(`[data-rubric^="${sid}|${key}|"]`)
+    || document.querySelector(`[data-oral^="${sid}|${key}|"]`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('jumpflash');
+  setTimeout(() => el.classList.remove('jumpflash'), 1800);
+  el.focus?.();
 }
 function questionModeHTML(c, m, students) {
   const D = id => c.domains.find(d => d.id === id);
@@ -2944,7 +2990,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.7';
+const PAUTA_VERSAO = '3.9.8';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3116,6 +3162,8 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido um bug grave em «Comparar turmas»: a percentagem grande de cada turma (ex. "68%") aparecia "cortada" ao meio, por cima do cartão, em vez de dentro do cabeçalho verde — era uma div mal fechada desde a v3.9.6. Já está corrigido.',
+  'Novo botão «Verificar correção» dentro de cada teste/trabalho: mostra, aluno a aluno e questão a questão, tudo o que ainda está por corrigir (exclui quem foi marcado como falta). Um clique numa das linhas leva diretamente à caixa de pontuação correspondente, já destacada, para rever antes de fechar as notas.',
   'Pauta do período, Grelha final e Balanço da turma: os números do topo (positivas, média/nível, alunos) passam a aparecer em cartões, com mais destaque — e foi acrescentado um novo: «Domínio mais frágil» (o domínio com a média mais baixa da turma nesse período).',
   'Cartões das turmas no ecrã Início: removido o contorno à volta do cartão — fica só a faixa verde-escuro no topo com a barra laranja a separar o nome do resto da informação, como já era o pedido inicial.',
   'Correção de bugs introduzidos na v3.9.5: o nome da turma (ex. "12ºB") não ficava a branco nos cartões — ficava escuro e difícil de ler; o contorno lateral dos cartões ficou verde-escuro em vez de laranja (o laranja mantém-se só na barra que separa o nome do resto do texto, e nas turmas mais fracas em Comparar turmas); e, ao abrir uma turma, o nome deixou de aparecer duas vezes no cabeçalho (quadrado + título).',
@@ -3441,6 +3489,7 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-reopen-moment]'))) { const m = cur().moments.find(x => x.id === el.dataset.reopenMoment); m.concluido = false; changed(); return render(); }
   if ((el = a('[data-del-moment]'))) { const c = cur(); const m = c.moments.find(x => x.id === el.dataset.delMoment); if (await confirmBox('Apagar «' + esc(m.name) + '»?', 'Apaga o momento e todas as notas lançadas nele.', 'Apagar', true)) { c.moments = c.moments.filter(x => x !== m); changed(); render(); } return; }
   if ((el = a('[data-dup-moment]'))) return duplicateMoment(cur(), cur().moments.find(m => m.id === el.dataset.dupMoment));
+  if ((el = a('[data-verify-moment]'))) return verifyMoment(cur(), cur().moments.find(m => m.id === el.dataset.verifyMoment));
   if ((el = a('[data-print-blank]'))) return printBlank(cur(), cur().moments.find(m => m.id === el.dataset.printBlank));
   if ((el = a('[data-results]'))) return momentResults(cur(), cur().moments.find(m => m.id === el.dataset.results));
   if ((el = a('[data-corr-mode]'))) { view.corrMode = el.dataset.corrMode; if (view.corrMode === 'questao') { const m = curMoment(); if (!view.qid && m?.questions?.length) view.qid = m.questions[0].id; } return render(); }
