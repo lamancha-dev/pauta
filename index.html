@@ -98,18 +98,18 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* turmas: cada turma é uma folha de caderno */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid #e9eeec;box-shadow:var(--shadow-sm);transition:transform .16s,box-shadow .16s;overflow:hidden}
-.ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
-.chead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}
+.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:20px;background:#fff;border:1px solid var(--line2);box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s;overflow:hidden}
+.ccard::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--ink) 0%,var(--ink2) 45%,var(--pen) 100%);z-index:1}
+.ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-5px)}
+.chead2{display:flex;align-items:center;gap:14px;padding:22px 18px 10px}
 .cbadgewrap{display:inline-flex;align-items:center;gap:6px;flex:none}
-.cgrade{font:700 13px/1 var(--sans);opacity:.72;white-space:nowrap}
-.chead2 .cgrade,.cmphead2 .cgrade{color:#bcd8cb}
-.ctitle .cgrade{color:var(--ink3);font-size:14px}
-.apgroup summary .cgrade{color:var(--ink3);font-size:11px;font-weight:600}
+.cgrade{font:700 13px/1 var(--sans);opacity:.68;white-space:nowrap;color:var(--ink3)}
+.ctitle .cgrade{font-size:14px}
+.apgroup summary .cgrade{font-size:11px;font-weight:600}
 .cavatar{flex:none;width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff7e35,var(--pen));color:#fff;font:700 16px/1 var(--serif);letter-spacing:-.02em;box-shadow:0 2px 6px #e8590c40}
 .ctitles{flex:1;min-width:0}
-.ccard b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff}.csub{color:#bcd8cb;font-size:12px}
-.cbody{padding:14px 18px 16px;display:flex;flex-direction:column}
+.ccard b{display:block;font:650 21px/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink)}.csub{color:var(--ink3);font-size:12.5px}
+.cbody{padding:14px 18px 18px;margin-top:4px;border-top:1px solid var(--line2);display:flex;flex-direction:column}
 .ctag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--ink2);background:#eaf3ee;padding:3px 10px;border-radius:99px;letter-spacing:.02em}
 .cmeta{display:flex;gap:8px;margin-top:12px;font-size:12px}.cmeta span{display:flex;gap:5px;align-items:center;padding:4px 10px;border-radius:99px;background:var(--mark2);color:var(--ink3);font-weight:600}.cmeta .ic{width:14px;height:14px}
 
@@ -295,15 +295,17 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .grade.results td,.grade.results th{text-align:left;padding:8px 10px}
 .grade.results tr.low td{background:var(--pen3)}
 .grade td.gneg,.res.gneg{background:#fdf3e4!important}.grade td.gneg b,.res.gneg b{color:var(--warn)}.grade td.res.gneg b,.grade td.gneg b{background:var(--pen3)!important;color:var(--pen2)!important;box-shadow:none!important}
-.cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:28px}
-.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px #17211d10;overflow:hidden}
-.cmphead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--ink)}
-.cmpcard.wlow .cmphead2{background:var(--bad)}
+.cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:28px}
+.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:20px;background:#fff;border:1px solid var(--line2);box-shadow:var(--shadow-sm);overflow:hidden}
+.cmpcard::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--ink),var(--ink2) 60%,var(--pen));z-index:1}
+.cmpcard.wlow::before{background:linear-gradient(90deg,var(--bad),#d9705f)}
+.cmphead2{display:flex;align-items:center;gap:14px;padding:22px 18px 10px}
 .cmptitles{flex:1;min-width:0}
-.cmptitles b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmptitles .csub{display:block;color:#bcd8cb;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmpcard.wlow .cmptitles .csub{color:#ffd6cf}
-.cmppct{font:700 26px/1 var(--serif);color:#fff;flex:none}
-.cmpbody{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.cmptitles b{display:block;font:650 20px/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmptitles .csub{display:block;color:var(--ink3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmpcard.wlow .cmptitles .csub{color:var(--bad)}
+.cmppct{font:700 28px/1 var(--serif);color:var(--ink);flex:none}
+.cmpcard.wlow .cmppct{color:var(--bad)}
+.cmpbody{padding:14px 18px 16px;margin-top:4px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:10px}
 .cmpbarwrap{height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .cmpbar{height:100%;border-radius:5px;background:var(--ok)}
 .cmpbar.low{background:var(--bad)}
@@ -2926,7 +2928,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.22';
+const PAUTA_VERSAO = '3.9.0';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3098,6 +3100,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Redesenho dos cartões de turma (Início, Arquivadas, Apoios e Comparar turmas): sai o bloco escuro sólido em cima e branco em baixo que a PAUTA sempre teve, entra um cartão todo claro, com uma faixa fina verde→laranja no topo como assinatura de cor, tipografia maior e mais respiração. O verde e o laranja mantêm-se, mas como acento, não como bloco.',
   'Comparar turmas: corrigido o desalinhamento entre cartões — a linha "disciplina · ano · alunos" já não quebra para 2 linhas em turmas com nomes/números mais compridos, o que empurrava o resto do cartão e desalinhava tudo por baixo (ex. "Positivas").',
   'Emblema da turma, tentativa 3: tirada a etiqueta pequena do canto — o "12º" passa a aparecer em texto simples logo a seguir ao quadrado laranja (que mantém só a letra/grupo, grande).',
   'Emblema da turma, tentativa 2: a letra/grupo (ex. o "B" de "12.º B") passa a ser mostrada grande dentro do quadrado — é o que realmente distingue as turmas; o ano ("12º") passou para uma etiqueta pequena fora do quadrado. Corrigido também: nomes sem espaço antes da letra ("12ºB", "12ºC") já são reconhecidos, o que antes falhava.',
