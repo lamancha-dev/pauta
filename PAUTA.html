@@ -98,7 +98,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* turmas: cada turma é uma folha de caderno */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--ink2);box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
+.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
 .ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-5px)}
 .chead2{display:flex;align-items:center;gap:14px;padding:18px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}.chead2 .ctitles .csub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal}
 .cbadgewrap{display:inline-flex;align-items:center;gap:6px;flex:none}
@@ -331,6 +331,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .rbar{display:inline-block;vertical-align:middle;width:100px;height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .rbar i{display:block;height:100%;background:var(--ok);border-radius:5px}.rbar.low i{background:var(--pen)}
 .dist{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;margin:0 0 16px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;width:100%;margin-bottom:4px}.kpi{flex:1;min-width:160px;background:#fbf9f6;border:1px solid var(--line2);border-radius:14px;padding:14px 18px}.kpi .kpilabel{display:block;font:700 11px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--pen2);margin-bottom:7px}.kpi b{display:block;font:800 26px/1.15 var(--sans);color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi small{display:block;font-size:12px;color:var(--graph);margin-top:4px}.disthint{width:100%;color:var(--graph);font-size:12.5px}
 .distbars{display:flex;gap:10px;align-items:flex-end;height:120px}
 .dbin{display:flex;flex-direction:column;align-items:center;gap:4px;width:52px;height:100%}
 .dcount{font-weight:700;font-size:14px}.dlab{font-size:12px;color:var(--graph);white-space:nowrap}
@@ -1991,9 +1992,17 @@ function negativeNamesHTML(c, t) {
 function distributionHTML(c, t) {
   const d = termDistribution(c, t); if (!d.n) return '';
   const max = Math.max(1, ...d.bins.map(b => b.count));
-  return `<div class="dist"><div class="distbars">${d.bins.map(b => `<div class="dbin ${b.pos ? 'pos' : 'neg'}"><span class="dcount">${b.count}</span><span class="dcol"><i style="height:${b.count / max * 100}%"></i></span><span class="dlab">${esc(b.short)}</span></div>`).join('')}</div>
-    <div class="dstats"><div><b>${fmt(d.positive, 0)}%</b><span>de positivas</span></div><div><b>${fmt(d.mean, 1)}</b><span>${d.basic ? 'nível médio' : 'média da turma'}</span></div><div><b>${d.n}</b><span>aluno${d.n === 1 ? '' : 's'} com classificação</span></div>
-    <small>${d.decided === d.n ? 'Com as classificações finais que decidiu.' : d.decided ? `Com as classificações finais que já decidiu (${d.decided}) e, nos restantes, a proposta.` : 'Com base na proposta da PAUTA (ainda não decidiu classificações finais).'}</small></div></div>`;
+  const posN = Math.round(d.positive / 100 * d.n);
+  const S = balStats(c, t);
+  const weakest = S.doms.length ? [...S.doms].sort((a, b) => a.avg - b.avg)[0] : null;
+  const kpis = `<div class="kpis">
+    <div class="kpi"><span class="kpilabel">${d.basic ? 'Nível médio' : 'Média da turma'}</span><b>${fmt(d.mean, 1)}</b><small>${d.basic ? 'numa escala de 1 a 5' : 'em 20 valores'}</small></div>
+    <div class="kpi"><span class="kpilabel">Taxa de sucesso</span><b>${fmt(d.positive, 0)}%</b><small>${posN} de ${d.n} aluno${d.n === 1 ? '' : 's'}</small></div>
+    <div class="kpi"><span class="kpilabel">N.º de alunos</span><b>${d.n}</b><small>com classificação neste período</small></div>
+    <div class="kpi"><span class="kpilabel">Domínio mais frágil</span><b>${weakest ? esc(weakest.d.name) : '—'}</b><small>${weakest ? 'média mais baixa da turma' : 'sem domínios suficientes'}</small></div>
+  </div>`;
+  return `<div class="dist">${kpis}<div class="distbars">${d.bins.map(b => `<div class="dbin ${b.pos ? 'pos' : 'neg'}"><span class="dcount">${b.count}</span><span class="dcol"><i style="height:${b.count / max * 100}%"></i></span><span class="dlab">${esc(b.short)}</span></div>`).join('')}</div>
+    <small class="disthint">${d.decided === d.n ? 'Com as classificações finais que decidiu.' : d.decided ? `Com as classificações finais que já decidiu (${d.decided}) e, nos restantes, a proposta.` : 'Com base na proposta da PAUTA (ainda não decidiu classificações finais).'}</small></div>`;
 }
 function distributionLine(c, t) {
   const d = termDistribution(c, t); if (!d.n) return '';
@@ -2935,7 +2944,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.6';
+const PAUTA_VERSAO = '3.9.7';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3107,6 +3116,8 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Pauta do período, Grelha final e Balanço da turma: os números do topo (positivas, média/nível, alunos) passam a aparecer em cartões, com mais destaque — e foi acrescentado um novo: «Domínio mais frágil» (o domínio com a média mais baixa da turma nesse período).',
+  'Cartões das turmas no ecrã Início: removido o contorno à volta do cartão — fica só a faixa verde-escuro no topo com a barra laranja a separar o nome do resto da informação, como já era o pedido inicial.',
   'Correção de bugs introduzidos na v3.9.5: o nome da turma (ex. "12ºB") não ficava a branco nos cartões — ficava escuro e difícil de ler; o contorno lateral dos cartões ficou verde-escuro em vez de laranja (o laranja mantém-se só na barra que separa o nome do resto do texto, e nas turmas mais fracas em Comparar turmas); e, ao abrir uma turma, o nome deixou de aparecer duas vezes no cabeçalho (quadrado + título).',
   'Pauta do período e Grelha final: o verde das notas positivas foi trocado por um verde mais escuro (o verde da marca), e corrigida uma inconsistência em que, na grelha final imprimível, a nota negativa podia aparecer num tom castanho diferente do laranja usado no resto da aplicação — agora é sempre a mesma cor.',
   'Cartões das turmas (Início, Apoios, Comparar turmas): já não têm o quadrado laranja — o nome da turma (ex. "12ºB") aparece a branco, seguido de uma barra vertical laranja a separar o resto da informação (disciplina e ano). Os cartões ganharam também um contorno laranja do lado esquerdo, como nos de Comparar turmas.',
