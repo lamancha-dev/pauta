@@ -2987,10 +2987,26 @@ async function atualizar() {
 // ---------------------------------------------------------------- versão online (instalável, funciona sem Internet, atualiza-se sozinha)
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
   for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-192.png'], ['icon', 'icon-192.png']]) { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+    // Depois de pedir uma atualização, o novo service worker instala-se em 2.º plano e só manda nos
+    // ficheiros a partir do recarregamento seguinte. Se o recarregamento pedido pelo utilizador for o
+    // que faz essa troca, a página fica a meio caminho (controlada pela versão antiga). Por isso, se
+    // detetarmos a troca logo a seguir a um pedido de atualização nosso, recarregamos mais uma vez,
+    // automaticamente, para garantir que fica mesmo na versão nova.
+    let jaRecarregou = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (jaRecarregou) return;
+      let pedida = false; try { pedida = sessionStorage.getItem('pautaAtualizando') === '1'; } catch (e) { }
+      if (!pedida) return;
+      jaRecarregou = true;
+      try { sessionStorage.removeItem('pautaAtualizando'); } catch (e) { }
+      location.reload();
+    });
+  }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.11';
+const PAUTA_VERSAO = '3.9.12';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3003,7 +3019,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
     d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:12px;background:#163a32;color:#fff;box-shadow:0 10px 30px #17211d66;max-width:calc(100vw - 32px)';
     d.innerHTML = `<span><b>Há uma versão nova da PAUTA.</b> Os seus dados não mudam.</span><button class="btn sm" id="nvGo" style="background:#ff6a1a;border-color:#ff6a1a;color:#fff">Atualizar agora</button>`;
     document.body.appendChild(d);
-    $('#nvGo').onclick = async () => { $('#nvGo').disabled = true; $('#nvGo').textContent = 'A atualizar…'; clearTimeout(saveTimer); try { await persist(); } catch (e) { } if (APP.key && !APP.demo) { try { await idbPut('pendingUnlock', { key: APP.key, exp: Date.now() + 20000 }); } catch (e) { } } location.reload(); };
+    $('#nvGo').onclick = async () => { $('#nvGo').disabled = true; $('#nvGo').textContent = 'A atualizar…'; clearTimeout(saveTimer); try { await persist(); } catch (e) { } if (APP.key && !APP.demo) { try { await idbPut('pendingUnlock', { key: APP.key, exp: Date.now() + 20000 }); } catch (e) { } } try { sessionStorage.setItem('pautaAtualizando', '1'); } catch (e) { } location.reload(); };
   };
   setTimeout(verNova, 5000); setInterval(verNova, 20 * 60 * 1000); window.addEventListener('focus', verNova);
 }
@@ -3162,6 +3178,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido: depois de carregar em «Atualizar agora», por vezes a página ficava a meio caminho entre a versão antiga e a nova (dados sempre a salvo, mas com funcionalidades novas em falta, como «Apoios» ou «Sala de estudo»), por causa de como o processo de atualização em 2.º plano funciona. Agora, nesse caso, a PAUTA recarrega sozinha mais uma vez para garantir que fica mesmo na versão nova.',
   'Os 4 cartões de resumo (média, sucesso, alunos, domínio mais frágil) ficam agora todos numa única linha, ao lado do gráfico, que volta a ficar alinhado à esquerda.',
   'Os cartões de estatística (Pauta do período, Grelha final e Balanço) ficam mais estreitos, em grelha 2×2, para caberem ao lado do gráfico de distribuição em vez de ocuparem a largura toda por cima dele.',
   'Cartões de «Comparar turmas» voltam ao formato anterior (quadrado laranja com o nome da turma dentro), revertendo a experiência com nome a branco e barra separadora feita nesta turma de alterações.',
