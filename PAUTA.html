@@ -101,9 +101,11 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid #e9eeec;box-shadow:var(--shadow-sm);transition:transform .16s,box-shadow .16s;overflow:hidden}
 .ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
 .chead2{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}
-.cbadgewrap{position:relative;display:inline-flex;flex:none}
-.cgradetag{position:absolute;top:-7px;left:-7px;background:#fff;color:var(--ink2);border:1px solid var(--line);border-radius:6px;font:800 9.5px/1 var(--sans);padding:2px 4px;box-shadow:var(--shadow-sm);z-index:2;letter-spacing:.01em}
-.cgradetag.sm{font-size:8px;padding:1.5px 3px;top:-6px;left:-6px;border-radius:5px}
+.cbadgewrap{display:inline-flex;align-items:center;gap:6px;flex:none}
+.cgrade{font:700 13px/1 var(--sans);opacity:.72;white-space:nowrap}
+.chead2 .cgrade,.cmphead2 .cgrade{color:#bcd8cb}
+.ctitle .cgrade{color:var(--ink3);font-size:14px}
+.apgroup summary .cgrade{color:var(--ink3);font-size:11px;font-weight:600}
 .cavatar{flex:none;width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff7e35,var(--pen));color:#fff;font:700 16px/1 var(--serif);letter-spacing:-.02em;box-shadow:0 2px 6px #e8590c40}
 .ctitles{flex:1;min-width:0}
 .ccard b{display:block;font:600 19px/1.25 var(--serif);letter-spacing:-.01em;color:#fff}.csub{color:#bcd8cb;font-size:12px}
@@ -478,14 +480,14 @@ function classBadge(name) {
   const clean = raw.replace(/[^A-Za-zÀ-ÿ0-9ºª]/g, '');
   return { grade: null, letter: clean.slice(0, 3) || '?' };
 }
-// Monta o emblema completo (etiqueta do ano + quadrado com a letra).
+// Monta o emblema completo: quadrado com a letra, seguido do ano em texto simples.
 function classBadgeHTML(name, opts) {
   opts = opts || {};
   const b = classBadge(name);
   const cls = opts.cls || 'cavatar';
   const style = opts.style ? ` style="${opts.style}"` : '';
-  const tag = b.grade ? `<i class="cgradetag${cls === 'apavatar' ? ' sm' : ''}">${b.grade}</i>` : '';
-  return `<span class="cbadgewrap">${tag}<span class="${cls}"${style}>${esc(b.letter)}</span></span>`;
+  const grade = b.grade ? `<span class="cgrade">${b.grade}</span>` : '';
+  return `<span class="cbadgewrap"><span class="${cls}"${style}>${esc(b.letter)}</span>${grade}</span>`;
 }
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -2924,7 +2926,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.20';
+const PAUTA_VERSAO = '3.8.21';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3096,6 +3098,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Emblema da turma, tentativa 3: tirada a etiqueta pequena do canto — o "12º" passa a aparecer em texto simples logo a seguir ao quadrado laranja (que mantém só a letra/grupo, grande).',
   'Emblema da turma, tentativa 2: a letra/grupo (ex. o "B" de "12.º B") passa a ser mostrada grande dentro do quadrado — é o que realmente distingue as turmas; o ano ("12º") passou para uma etiqueta pequena fora do quadrado. Corrigido também: nomes sem espaço antes da letra ("12ºB", "12ºC") já são reconhecidos, o que antes falhava.',
   'Emblema da turma repensado: em vez de repetir o ano/grau (ex. mostrar "12º" quando o nome "12.º E" já o diz ao lado), o quadradinho agora destaca a letra ou grupo da turma, que é o que realmente a distingue de outras do mesmo ano — em todas as suas ocorrências (ecrã inicial, turmas arquivadas, comparar turmas, cabeçalho da turma, Sala de estudo e Apoios).',
   'Lavagem estética mais a fundo em toda a app: botões, separadores e cartões ganharam sombra e um leve relevo ao tocar-lhes; os cabeçalhos das turmas e os avatares laranja passaram a ter um gradiente em vez de cor lisa; os campos de preenchimento, a barra de estado e as caixas vazias ganharam profundidade subtil; e foi adicionada uma barra de deslocamento personalizada em toda a aplicação. As cores base (verde e laranja) mantêm-se.',
