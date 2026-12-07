@@ -1807,6 +1807,8 @@ function pt2num(s) {
 }
 function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.'); }
 const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false };
+let LAST_K = null;   // última pergunta/domínio onde o professor teve o cursor, na grelha completa (para o botão «Por questão» saber onde continuar)
+document.addEventListener('focusin', e => { if (e.target?.dataset?.k) LAST_K = e.target.dataset.k; });
 function ditarPanel(txt) {
   let d = $('#ditarPanel');
   if (!d) {
@@ -3136,7 +3138,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.15';
+const PAUTA_VERSAO = '3.9.16';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3308,6 +3310,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido: ao mudar da grelha completa para «Por questão», a PAUTA ia sempre para a primeira pergunta do teste (normalmente do 1.º domínio), mesmo que tivesse o cursor numa pergunta de outro domínio (ex. Educação Literária). Agora abre mesmo na pergunta onde estava a corrigir.',
   'Nova funcionalidade: cronómetro na grelha de oralidade. Ao classificar uma apresentação oral com uma grelha de oralidade associada, há agora um cronómetro com um botão por cada parâmetro da grelha — toque no parâmetro no instante em que o notar (ex.: aos 3:10, «Dependência da leitura»), e fica com uma linha temporal de observações desse aluno, para consultar ao atribuir a nota de cada parâmetro e ao dar feedback preciso. Funciona com qualquer grelha de oralidade, em qualquer disciplina.',
   'O «Ditar notas» passa a funcionar também na grelha completa (sem ter de corrigir questão a questão) e em testes com nota direta por domínio. Agora também pode dizer, por um aluno de cada vez, «aluno número 1, questão 1, 8 pontos, questão 2, 4 pontos» (ou «domínio número 1, 15 pontos», em notas por domínio) — mantém-se no mesmo aluno até dizer um novo número.',
   'Nova funcionalidade: «Ditar notas», nos testes corrigidos pergunta a pergunta. Carregue no botão, e vá dizendo, por exemplo, «aluno número 1, 8 pontos», «número 2, 4 pontos» — a PAUTA lança a nota e avança sozinha para o aluno seguinte. Diga «questão número 2» para mudar de pergunta a meio. Precisa do Google Chrome e de Internet; funciona apenas em testes corrigidos por pergunta (não em notas diretas por domínio).',
@@ -3646,7 +3649,15 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-dictate]'))) return toggleDitado();
   if ((el = a('[data-print-blank]'))) return printBlank(cur(), cur().moments.find(m => m.id === el.dataset.printBlank));
   if ((el = a('[data-results]'))) return momentResults(cur(), cur().moments.find(m => m.id === el.dataset.results));
-  if ((el = a('[data-corr-mode]'))) { view.corrMode = el.dataset.corrMode; if (view.corrMode === 'questao') { const m = curMoment(); if (!view.qid && m?.questions?.length) view.qid = m.questions[0].id; } return render(); }
+  if ((el = a('[data-corr-mode]'))) {
+    const novo = el.dataset.corrMode;
+    if (novo === 'questao') {
+      const m = curMoment();
+      if (LAST_K && m?.questions?.some(q => q.id === LAST_K)) view.qid = LAST_K;   // vai para a pergunta onde estava o cursor na grelha completa
+      else if (!view.qid || !m?.questions?.some(q => q.id === view.qid)) view.qid = m?.questions?.[0]?.id;
+    }
+    view.corrMode = novo; return render();
+  }
   if ((el = a('[data-qnav]'))) { const m = curMoment(); const idx = m.questions.findIndex(q => q.id === view.qid); const ni = el.dataset.qnav === 'prev' ? idx - 1 : idx + 1; if (m.questions[ni]) view.qid = m.questions[ni].id; return render(); }
   if ((el = a('[data-qjump]'))) { view.qid = el.dataset.qjump; return render(); }
   if ((el = a('[data-print-cards]'))) return printCards(cur(), cur().moments.find(m => m.id === el.dataset.printCards));
