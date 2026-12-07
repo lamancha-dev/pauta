@@ -157,7 +157,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .srow input.sn{width:38px;flex:none;text-align:center;font-weight:700;color:var(--ink3);background:var(--mark2)}
 .sn{width:56px;text-align:center;color:var(--graph)}.sname{flex:1;font-weight:600}
 .leftlist{margin-top:18px;color:var(--graph)}.leftlist .srow{justify-content:space-between;max-width:640px;padding:5px 0}
-.apgroup{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:#fff;box-shadow:var(--shadow-sm);transition:box-shadow .15s}.apgroup[open]{box-shadow:var(--shadow-md)}.apgroup+.apgroup{margin-top:12px}.apgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;font:600 16px var(--serif);color:var(--ink);padding:2px 0}.apgroup summary::-webkit-details-marker{display:none}.apgroup summary::before{content:'▸';display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--ink);width:18px;height:18px;border-radius:50%;font-size:10px;transition:transform .18s}.apgroup[open] summary::before{transform:rotate(90deg)}.apgroup .slist{border:none;max-width:none;padding:0;margin-top:10px}.apgroup .slist .srow:nth-child(odd){background:#17211d08}
+.apgroup{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:#fff;box-shadow:var(--shadow-sm);transition:box-shadow .15s}.apgroup[open]{box-shadow:var(--shadow-md)}.apgroup+.apgroup{margin-top:12px}.apgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;font:600 16px var(--serif);color:var(--ink);padding:2px 0}.apgroup summary::-webkit-details-marker{display:none}.apgroup summary::before{content:'▸';display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--ink);width:18px;height:18px;border-radius:50%;font-size:10px;transition:transform .18s}.apgroup[open] summary::before{transform:rotate(90deg)}.apgroup .slist{border:none;max-width:none;padding:0;margin-top:10px}.apgroup .slist .srow:nth-child(odd){background:#17211d08}.apavatar{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--pen);color:#fff;font:700 12px/1 var(--serif);letter-spacing:-.02em}.apavatar .ic{width:15px;height:15px;stroke:#fff}.appill{margin-left:auto;font:600 11px var(--sans);color:var(--ok);background:#1f8a5c17;padding:3px 9px;border-radius:99px}
 .importbox{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;resize:vertical;font-size:14px;line-height:1.6}
 
@@ -1115,7 +1115,7 @@ function apoioHTML() {
     ${a.students.length ? `<div class="slist">${a.students.map(s => `<div class="srow"><span style="flex:1">${esc(s.name)}</span><button class="btn xs icon" data-apoio-del-student="${a.id}|${s.id}" aria-label="Remover ${esc(s.name)}">${ic('trash')}</button></div>`).join('')}</div>` : `<p class="hint">Ainda não tem alunos neste apoio.</p>`}
   </div>
   <div class="panel" style="margin-top:18px">
-    <div class="phead"><h2>Sessão</h2><input type="date" value="${date}" data-apoio-date="${a.id}"></div>
+    <div class="phead"><h2>Sessão</h2><div class="btnrow" style="gap:8px"><input type="date" value="${date}" data-apoio-date="${a.id}">${presentSet.size ? `<button class="btn sm danger" data-apoio-clear="${a.id}|${date}">${ic('trash')}Limpar esta sessão</button>` : ''}</div></div>
     ${a.students.length ? `<div class="slist">${a.students.map(s => `<label class="srow" style="cursor:pointer"><input type="checkbox" data-apoio-pres="${a.id}|${date}|${s.id}" ${presentSet.has(s.id) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`).join('')}</div>` : `<p class="hint">Junte alunos acima para começar a marcar presenças.</p>`}
   </div>
   ${a.students.length ? `<div class="panel" style="margin-top:18px">
@@ -1219,18 +1219,19 @@ function estudoHTML() {
   const open = view.estudoOpen || {};
   return `<section class="chead"><div><h1>Sala de estudo.</h1><p>Frequência facultativa: marque quem esteve presente em cada sessão.</p></div></section>
   <div class="panel">
-    <div class="phead"><h2>Sessão</h2><input type="date" value="${date}" data-estudo-date></div>
+    <div class="phead"><h2>Sessão</h2><div class="btnrow" style="gap:8px"><input type="date" value="${date}" data-estudo-date>${presentSet.size ? `<button class="btn sm danger" data-estudo-clear="${date}">${ic('trash')}Limpar esta sessão</button>` : ''}</div></div>
     ${classes.map(c => {
       const st = activeStudents(c); if (!st.length) return '';
       const nMarked = st.filter(s => presentSet.has(`c|${c.id}|${s.id}`)).length;
-      return `<details class="apgroup" data-estudo-group="${c.id}" ${open[c.id] ? 'open' : ''} style="margin-top:12px"><summary><b>${esc(c.name)}</b><span class="mut"> · ${st.length} aluno${st.length === 1 ? '' : 's'}${nMarked ? ` · ${nMarked} marcado${nMarked === 1 ? '' : 's'}` : ''}</span></summary>
+      const initials = esc(c.name).replace(/[^A-Za-z0-9ºª]/g, '').slice(0, 3) || '?';
+      return `<details class="apgroup" data-estudo-group="${c.id}" ${open[c.id] ? 'open' : ''} style="margin-top:12px"><summary><span class="apavatar">${initials}</span><b>${esc(c.name)}</b><span class="mut"> · ${st.length} aluno${st.length === 1 ? '' : 's'}</span>${nMarked ? `<span class="appill">${nMarked} marcado${nMarked === 1 ? '' : 's'}</span>` : ''}</summary>
       <div class="slist" style="margin-top:8px">${st.map(s => {
         const key = `c|${c.id}|${s.id}`;
         return `<label class="srow" style="cursor:pointer"><input type="checkbox" data-estudo-pres="${key}" ${presentSet.has(key) ? 'checked' : ''}><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`;
       }).join('')}</div></details>`;
     }).join('')}
     <details class="apgroup" data-estudo-group="ext" ${open.ext ? 'open' : ''} style="margin-top:12px">
-      <summary><b>Alunos externos</b><span class="mut"> · ${est.externos.length} aluno${est.externos.length === 1 ? '' : 's'}</span></summary>
+      <summary><span class="apavatar" style="background:var(--pen2)">${ic('users')}</span><b>Alunos externos</b><span class="mut"> · ${est.externos.length} aluno${est.externos.length === 1 ? '' : 's'}</span></summary>
       <div style="margin-top:8px"><button class="btn sm" data-estudo-externos>${ic('upload')}Importar/editar lista</button></div>
       ${est.externos.length ? `<div class="slist" style="margin-top:8px">${est.externos.map(e => {
         const key = `x|${e.id}`;
@@ -2830,7 +2831,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.3';
+const PAUTA_VERSAO = '3.8.5';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3002,6 +3003,8 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Apoios e Sala de estudo: novo botão «Limpar esta sessão» junto à data, para apagar de uma vez todas as presenças marcadas numa data errada (em vez de ter de desmarcar aluno a aluno). Pede confirmação antes.',
+  'Sala de estudo: cada turma passa a ter um ícone/avatar com as iniciais (como nos cartões da turma), e quantos alunos já foram marcados aparece num selo verde.',
   'Visual: a letra volta a ser a de antes (deixa de usar a Inter), e os cartões de turma em Apoios e Sala de estudo ficam mais trabalhados — sombra, ícone de abrir/fechar redondo e linhas alternadas.',
   'Apoios e Sala de estudo: ao desmarcar o último aluno presente numa sessão, essa sessão apaga-se sozinha (deixa de contar nas datas e no resumo) — sem precisar de nenhum botão «apagar». Útil para corrigir datas de exemplo ou enganos.',
   'A janela de «Novidades» deixa de mostrar o histórico todo (já ia em dezenas de linhas) — passa a mostrar só as últimas 8.',
@@ -3308,9 +3311,11 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-open-apoio]'))) return go('apoio', { apoioId: el.dataset.openApoio });
   if ((el = a('[data-rename-apoio]'))) return renameApoioDialog(apoiosOf().find(x => x.id === el.dataset.renameApoio));
   if ((el = a('[data-del-apoio]'))) { const ap = apoiosOf().find(x => x.id === el.dataset.delApoio); if (await confirmBox('Apagar «' + esc(ap.name) + '»?', 'Apaga este apoio e todas as presenças registadas. Não pode ser desfeito.', 'Apagar', true)) { APP.state.apoios = apoiosOf().filter(x => x !== ap); changed(); go('apoios'); } return; }
+  if ((el = a('[data-apoio-clear]'))) { const [aid, date] = el.dataset.apoioClear.split('|'); const ap = apoiosOf().find(x => x.id === aid); if (ap && await confirmBox('Limpar a sessão de ' + fmtDateShort(date) + '?', 'Remove todas as presenças marcadas nesta data. Não pode ser desfeito.', 'Limpar', true)) { delete ap.sessoes[date]; changed(); render(); } return; }
   if (a('[data-apoio-add-turma]')) return apoioAddFromTurmaDialog(curApoio());
   if (a('[data-apoio-add-custom]')) return apoioAddCustomDialog(curApoio());
   if ((el = a('[data-apoio-del-student]'))) { const [aid, sid] = el.dataset.apoioDelStudent.split('|'); const ap = apoiosOf().find(x => x.id === aid); ap.students = ap.students.filter(s => s.id !== sid); Object.values(ap.sessoes).forEach(arr => { const i = arr.indexOf(sid); if (i >= 0) arr.splice(i, 1); }); changed(); render(); return; }
+  if ((el = a('[data-estudo-clear]'))) { const date = el.dataset.estudoClear; const est = estudoOf(); if (await confirmBox('Limpar a sessão de ' + fmtDateShort(date) + '?', 'Remove todas as presenças marcadas nesta data (em todas as turmas e externos). Não pode ser desfeito.', 'Limpar', true)) { delete est.sessoes[date]; changed(); render(); } return; }
   if (a('[data-estudo-externos]')) return estudoExternosDialog();
   if ((el = a('[data-print-apoio]'))) return printApoioRelatorio(apoiosOf().find(x => x.id === el.dataset.printApoio));
   if ((el = a('[data-print-estudo]'))) return printEstudoRelatorio(el.dataset.printEstudo);
