@@ -2830,7 +2830,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.1';
+const PAUTA_VERSAO = '3.8.2';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3002,6 +3002,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Apoios e Sala de estudo: ao desmarcar o último aluno presente numa sessão, essa sessão apaga-se sozinha (deixa de contar nas datas e no resumo) — sem precisar de nenhum botão «apagar». Útil para corrigir datas de exemplo ou enganos.',
   'A janela de «Novidades» deixa de mostrar o histórico todo (já ia em dezenas de linhas) — passa a mostrar só as últimas 8.',
   'Atualizar a PAUTA deixa de pedir a palavra-passe outra vez logo a seguir: ao carregar em «Atualizar agora», a PAUTA abre direto depois de recarregar, sem ter de voltar a entrar.',
   'Sala de estudo: os alunos de cada turma passam a ficar escondidos num menu pendente (toque no nome da turma para abrir/fechar), em vez de ocuparem sempre todo o espaço. E o relatório para imprimir passa a ser sempre de uma turma de cada vez — já não sai com todas as turmas juntas.',
@@ -3436,9 +3437,9 @@ document.addEventListener('change', async e => {
     }
     refreshDistBoxes(c, tt); return; }
   if (t.dataset.absent) { const m = curMoment(); m.absent ||= {}; if (t.checked) m.absent[t.dataset.absent] = true; else delete m.absent[t.dataset.absent]; changed(); render(); return; }
-  if (t.dataset.apoioPres) { const [aid, date, sid] = t.dataset.apoioPres.split('|'); const ap = apoiosOf().find(x => x.id === aid); if (!ap) return; ap.sessoes[date] ||= []; const arr = ap.sessoes[date]; const i = arr.indexOf(sid); if (t.checked) { if (i < 0) arr.push(sid); } else if (i >= 0) arr.splice(i, 1); changed(); render(); return; }
+  if (t.dataset.apoioPres) { const [aid, date, sid] = t.dataset.apoioPres.split('|'); const ap = apoiosOf().find(x => x.id === aid); if (!ap) return; ap.sessoes[date] ||= []; const arr = ap.sessoes[date]; const i = arr.indexOf(sid); if (t.checked) { if (i < 0) arr.push(sid); } else if (i >= 0) arr.splice(i, 1); if (!arr.length) delete ap.sessoes[date]; changed(); render(); return; }
   if (t.dataset.apoioDate) { view.apoioDate = t.value; return render(); }
-  if (t.dataset.estudoPres) { const key = t.dataset.estudoPres; const est = estudoOf(); const date = view.estudoDate || todayISO(); est.sessoes[date] ||= { presentes: [] }; const arr = est.sessoes[date].presentes; const i = arr.indexOf(key); if (t.checked) { if (i < 0) arr.push(key); } else if (i >= 0) arr.splice(i, 1); changed(); render(); return; }
+  if (t.dataset.estudoPres) { const key = t.dataset.estudoPres; const est = estudoOf(); const date = view.estudoDate || todayISO(); est.sessoes[date] ||= { presentes: [] }; const arr = est.sessoes[date].presentes; const i = arr.indexOf(key); if (t.checked) { if (i < 0) arr.push(key); } else if (i >= 0) arr.splice(i, 1); if (!arr.length) delete est.sessoes[date]; changed(); render(); return; }
   if (t.dataset.estudoDate !== undefined) { view.estudoDate = t.value; return render(); }
   if (t.dataset.sn) { const s = c.students.find(x => x.id === t.dataset.sn); const v = parseInt(t.value, 10); s.n = Number.isFinite(v) ? v : null; changed(); render(); return; }
   if (t.dataset.medidas) { const s = c.students.find(x => x.id === t.dataset.medidas); if (t.checked) s.medidas = true; else { delete s.medidas; delete s.medidasNota; } changed(); render(); return; }
