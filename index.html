@@ -225,6 +225,20 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .croitem .crot{font:700 12px var(--sans);color:var(--pen2);min-width:42px}
 .croitem button{margin-left:auto;opacity:.5}
 .croitem button:hover{opacity:1}
+.croitem.pos .crosign{color:var(--ok)}
+.croitem.neg .crosign{color:var(--bad)}
+.croitem .crosign{font:800 14px var(--sans);width:14px;text-align:center}
+.croitem .crowho{white-space:nowrap}
+.croitem .cronote{flex:1;min-width:60px;border:1px solid transparent;background:transparent;font:inherit;padding:2px 6px;border-radius:6px;color:var(--ink2)}
+.croitem .cronote:hover,.croitem .cronote:focus{border-color:var(--line);background:#fff}
+.crosign{margin-bottom:10px}
+.crosign button{display:flex;align-items:center;gap:6px}
+.crosign .ic{width:14px;height:14px}
+.crosign button[data-crosign="1"].on{background:var(--ok)}
+.crosign button[data-crosign="-1"].on{background:var(--bad)}
+.orinput{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip.sug{background:var(--pen3);color:var(--pen2);border:1px solid #f3c7a3}
+.chip.sug:hover{background:var(--pen);color:#fff;border-color:var(--pen)}
 .rtotal>b{font:700 24px var(--sans);color:var(--pen2);padding:4px 14px;border-radius:8px;background:var(--pen3)}.rtotal small{width:100%;color:var(--graph)}
 
 /* janela modal, aviso, entrada */
@@ -2048,27 +2062,39 @@ function openOralRubric(sid, did, max) {
   if (!R) return toast('Esta grelha de oralidade já não existe. Escolha outra em «Editar momento».', 4500);
   const v = { ...(m.oralScores?.[sid]?.[did2] || {}) };
   const ev = [...((m.oralEvents?.[sid]?.[did2]) || [])];
-  let running = false, startedAt = 0, baseElapsed = 0, tickIv = null;
+  let running = false, startedAt = 0, baseElapsed = 0, tickIv = null, sign = 1;
   const elapsedNow = () => baseElapsed + (running ? (Date.now() - startedAt) / 1000 : 0);
   const saveEvents = () => { m.oralEvents ||= {}; m.oralEvents[sid] ||= {}; m.oralEvents[sid][did2] = ev; changed(); };
+  const sugestao = pid => {
+    const es = ev.filter(e => e.pid === pid); if (!es.length) return null;
+    const pos = es.filter(e => (e.sign ?? 1) > 0).length, neg = es.length - pos;
+    return Math.max(0, Math.min(ns, round(pos / (pos + neg) * ns, isBasic(c) ? 0 : 1)));
+  };
   const draw = box => {
     const sc = oralRubricScore(R, v, ns);
-    box.querySelector('#orBody').innerHTML = R.params.map(p => { const n = ev.filter(e => e.pid === p.id).length; return `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}%${n ? ` · ${n} registo${n === 1 ? '' : 's'} no cronómetro` : ''}</small></span><input type="number" min="0" max="${ns}" step="0.5" data-orv="${p.id}" value="${isNum(v[p.id]) ? v[p.id] : ''}" placeholder="0 a ${ns}"></label>`; }).join('');
+    box.querySelector('#orBody').innerHTML = R.params.map(p => {
+      const es = ev.filter(e => e.pid === p.id); const pos = es.filter(e => (e.sign ?? 1) > 0).length, neg = es.length - pos;
+      const sug = sugestao(p.id);
+      return `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}%${es.length ? ` · ${pos} ponto${pos === 1 ? '' : 's'} forte${pos === 1 ? '' : 's'}, ${neg} a melhorar` : ''}</small></span>
+        <span class="orinput"><input type="number" min="0" max="${ns}" step="0.5" data-orv="${p.id}" value="${isNum(v[p.id]) ? v[p.id] : ''}" placeholder="0 a ${ns}">${sug !== null && !isNum(v[p.id]) ? `<button type="button" class="chip sug" data-orsug="${p.id}" title="Preencher com base nos registos do cronómetro">Sugestão: ${fmt(sug, isBasic(c) ? 0 : 1)}</button>` : ''}</span></label>`;
+    }).join('');
     box.querySelector('#orTotal').innerHTML = !sc || sc.value === null
       ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>`
       : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns} · = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos em ${esc(D.name)}</span>`;
   };
   const drawCro = box => {
     const list = box.querySelector('#croList'); if (!list) return;
-    list.innerHTML = ev.length ? ev.map((e, i) => { const p = R.params.find(x => x.id === e.pid); return `<div class="croitem"><span class="crot">${fmtCrono(e.t)}</span><span>${esc(p?.name || '—')}</span><button class="btn xs icon" data-crodel="${i}" aria-label="Remover registo" title="Remover">${ic('x')}</button></div>`; }).reverse().join('')
+    list.innerHTML = ev.length ? ev.map((e, i) => { const p = R.params.find(x => x.id === e.pid); const bom = (e.sign ?? 1) > 0;
+      return `<div class="croitem ${bom ? 'pos' : 'neg'}"><span class="crot">${fmtCrono(e.t)}</span><span class="crosign">${bom ? '+' : '−'}</span><span class="crowho">${esc(p?.name || '—')}</span><input class="cronote" data-cronote="${i}" value="${esc(e.note || '')}" placeholder="nota rápida (opcional)"><button class="btn xs icon" data-crodel="${i}" aria-label="Remover registo" title="Remover">${ic('x')}</button></div>`; }).reverse().join('')
       : '<p class="mut" style="padding:6px 0">Sem registos ainda. Toque num parâmetro enquanto o aluno fala, no instante em que o notar.</p>';
   };
   const students = activeStudents(c).filter(x => !isAbsent(m, x.id)); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
   const save = () => { const sc = oralRubricScore(R, v, ns); m.oralScores ||= {}; m.oralScores[sid] ||= {}; m.oralScores[sid][did2] = { ...v }; m.scores[sid] ||= {}; if (!sc || sc.value === null) delete m.scores[sid][did2]; else m.scores[sid][did2] = oralToPoints(sc.value, ns, max); changed(); };
   modal({
-    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `Use o cronómetro enquanto o aluno apresenta: toque num parâmetro no instante em que o notar, e fica com uma linha temporal das suas observações. Depois, escreva o valor de cada parâmetro, de 0 a ${ns}${ns === 20 ? ' valores' : ' pontos'} — a PAUTA pondera pelos pesos e converte para a cotação deste domínio (${fmtMax(max)} pontos).`, wide: true,
+    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `Use o cronómetro enquanto o aluno apresenta: escolha «Ponto forte» ou «A melhorar», depois toque no parâmetro no instante em que o notar — pode ainda escrever uma nota rápida (ex.: «leu o 2.º argumento»). No fim, cada parâmetro já sugere um valor com base nos registos, que pode aceitar ou ajustar.`, wide: true,
     body: `<div class="crono">
       <div class="crotop"><b id="croTime">00:00</b><button type="button" class="btn sm" id="croToggle">Iniciar</button><button type="button" class="btn sm" id="croReset">Reiniciar relógio</button></div>
+      <div class="seg crosign" id="croSignSeg"><button type="button" class="on" data-crosign="1">${ic('check')}Ponto forte</button><button type="button" data-crosign="-1">${ic('x')}A melhorar</button></div>
       <div class="crobtns">${R.params.map(p => `<button type="button" class="btn sm crotag" data-crotag="${p.id}">${esc(p.name)}</button>`).join('')}</div>
       <div class="crolist" id="croList"></div>
     </div>
@@ -2082,12 +2108,18 @@ function openOralRubric(sid, did, max) {
         else { startedAt = Date.now(); running = true; toggleBtn.textContent = 'Pausar'; }
       };
       box.querySelector('#croReset').onclick = () => { running = false; baseElapsed = 0; startedAt = 0; toggleBtn.textContent = 'Iniciar'; timeEl.textContent = '00:00'; };
+      box.querySelectorAll('[data-crosign]').forEach(btn => btn.onclick = () => { sign = Number(btn.dataset.crosign); box.querySelectorAll('[data-crosign]').forEach(b => b.classList.toggle('on', b === btn)); });
       box.querySelectorAll('[data-crotag]').forEach(btn => btn.onclick = () => {
         if (!running) { startedAt = Date.now(); running = true; toggleBtn.textContent = 'Pausar'; }
-        ev.push({ t: elapsedNow(), pid: btn.dataset.crotag }); saveEvents(); drawCro(box); draw(box);
+        ev.push({ t: elapsedNow(), pid: btn.dataset.crotag, sign, note: '' }); saveEvents(); drawCro(box); draw(box);
+        setTimeout(() => box.querySelector('.croitem .cronote')?.focus(), 30);   // deixa logo escrever a nota rápida, sem ter de clicar
       });
-      box.addEventListener('click', e => { const d = e.target.closest('[data-crodel]'); if (!d) return; ev.splice(Number(d.dataset.crodel), 1); saveEvents(); drawCro(box); draw(box); });
-      box.addEventListener('input', e => { const k = e.target.dataset.orv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n;
+      box.addEventListener('click', e => { const d = e.target.closest('[data-crodel]'); if (d) { ev.splice(Number(d.dataset.crodel), 1); saveEvents(); drawCro(box); draw(box); return; }
+        const sg = e.target.closest('[data-orsug]'); if (sg) { const pid = sg.dataset.orsug; const n = sugestao(pid); if (n !== null) { v[pid] = n; draw(box); save(); } return; } });
+      box.addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.cronote !== undefined) { ev[Number(t.dataset.cronote)].note = t.value; saveEvents(); return; }
+        const k = t.dataset.orv; if (!k) return; const n = parseNum(t.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n;
         const sc = oralRubricScore(R, v, ns);
         box.querySelector('#orTotal').innerHTML = !sc || sc.value === null ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>` : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns} · = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos em ${esc(D.name)}</span>`;
         save(); });
@@ -3138,7 +3170,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.16';
+const PAUTA_VERSAO = '3.9.17';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3310,6 +3342,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'O cronómetro da grelha de oralidade ficou mais útil: agora escolhe «Ponto forte» ou «A melhorar» antes de tocar no parâmetro, pode escrever uma nota rápida em cada registo (ex.: «leu o 2.º argumento»), e cada parâmetro passa a sugerir um valor com base na proporção de pontos fortes/a melhorar registados — basta um toque para aceitar a sugestão, ou pode sempre ajustar à mão.',
   'Corrigido: ao mudar da grelha completa para «Por questão», a PAUTA ia sempre para a primeira pergunta do teste (normalmente do 1.º domínio), mesmo que tivesse o cursor numa pergunta de outro domínio (ex. Educação Literária). Agora abre mesmo na pergunta onde estava a corrigir.',
   'Nova funcionalidade: cronómetro na grelha de oralidade. Ao classificar uma apresentação oral com uma grelha de oralidade associada, há agora um cronómetro com um botão por cada parâmetro da grelha — toque no parâmetro no instante em que o notar (ex.: aos 3:10, «Dependência da leitura»), e fica com uma linha temporal de observações desse aluno, para consultar ao atribuir a nota de cada parâmetro e ao dar feedback preciso. Funciona com qualquer grelha de oralidade, em qualquer disciplina.',
   'O «Ditar notas» passa a funcionar também na grelha completa (sem ter de corrigir questão a questão) e em testes com nota direta por domínio. Agora também pode dizer, por um aluno de cada vez, «aluno número 1, questão 1, 8 pontos, questão 2, 4 pontos» (ou «domínio número 1, 15 pontos», em notas por domínio) — mantém-se no mesmo aluno até dizer um novo número.',
