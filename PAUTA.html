@@ -98,10 +98,11 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* turmas: cada turma é uma folha de caderno */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
+.ccard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--pen);box-shadow:0 2px 10px #17211d12;transition:transform .18s,box-shadow .18s;overflow:hidden}
 .ccard:hover{box-shadow:var(--shadow-lg);transform:translateY(-5px)}
 .chead2{display:flex;align-items:center;gap:14px;padding:18px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}.chead2 .ctitles .csub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal}
 .cbadgewrap{display:inline-flex;align-items:center;gap:6px;flex:none}
+.chdrname{flex:none;color:#fff;font:800 19px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}.chdrsep{flex:none;width:3px;align-self:stretch;min-height:30px;background:var(--pen);border-radius:2px}.chdrsub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal}
 .cgrade{font:700 13px/1 var(--sans);opacity:.68;white-space:nowrap;color:var(--ink3)}
 .ctitle .cgrade{font-size:14px}
 .apgroup summary .cgrade{font-size:11px;font-weight:600}
@@ -139,7 +140,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .grade thead .nm{z-index:3;background:#f2f6f4}
 .grade .dg{background:linear-gradient(180deg,#e7f2ec,#d9ebe1)!important;font-family:var(--serif);font-size:14.5px;font-weight:600;border-right:1px solid #bcd6c7!important;box-shadow:inset 0 -2px 0 #8fb9a0}.grade .dg.fin{background:linear-gradient(180deg,#fff4ea,var(--pen3))!important;color:var(--pen2);border-right-color:#f0c097!important;box-shadow:inset 0 -2px 0 #e8a96e}
 .grade td.in{padding:3px 4px}
-.grade input[data-s]{width:62px;height:38px;text-align:center;border:0;border-bottom:2px solid #a9c2b6;border-radius:6px 6px 0 0;background:#f3f8f5;font-weight:700;font-size:14.5px;color:var(--pen)}
+.grade input[data-s]{width:62px;height:38px;text-align:center;border:0;border-bottom:2px solid #a9c2b6;border-radius:6px 6px 0 0;background:#f3f8f5;font-weight:700;font-size:14.5px;color:var(--ink)}
 .grade input[data-s]:focus{outline:none;border-bottom-color:var(--ink);background:#fff6ef}
 .grade input.bad{border-bottom-color:var(--bad);background:#fdeceb;color:var(--bad)}
 .grade td.dt,.grade th.dt{background:#f8faf9}.grade td.dt b,.grade td.res b{display:block;font-size:14px}.grade td.dt small,.grade td.res small{display:block;font-size:11px;color:var(--graph)}
@@ -153,7 +154,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .dcell{display:flex;align-items:center;gap:6px;justify-content:center}.dcell input[data-s]{width:72px}.dcell small{color:var(--graph);font-size:11.5px;min-width:52px;text-align:left}
 .rubbtn{min-width:70px;height:34px;padding:0 10px;border-radius:7px;border:1.5px dashed #e6a2aa;background:var(--pen3);color:var(--pen2);font-weight:700;font-size:12.5px}
 .rubbtn.has{border:0;border-bottom:1.5px solid #c3d1ca;border-radius:4px 4px 0 0;background:#f7f9f8;color:var(--pen);font-size:13.5px}.rubbtn:hover{border-color:var(--ink)}
-.grade.pauta td.dt{background:#f1f6f3}.grade.pauta td.fin{background:#fff;color:var(--pen);font-weight:700}.grade.pauta th.fin{background:var(--pen3)}
+.grade.pauta td.dt{background:#f1f6f3}.grade.pauta td.fin{background:#fff;color:var(--ok);font-weight:700}.grade.pauta th.fin{background:var(--pen3)}
 .legend{color:var(--graph);font-size:12.5px;margin:12px 0 0}
 
 /* alunos */
@@ -295,9 +296,9 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .grade.results tr.low td{background:var(--pen3)}
 .grade td.gneg,.res.gneg{background:#fdf3e4!important}.grade td.gneg b,.res.gneg b{color:var(--warn)}.grade td.res.gneg b,.grade td.gneg b{background:var(--pen3)!important;color:var(--pen2)!important;box-shadow:none!important}
 .cmpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:28px}
-.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;box-shadow:0 2px 10px #17211d12;overflow:hidden}
+.cmpcard{position:relative;display:flex;flex-direction:column;border-radius:26px;background:#fff;border:none;border-left:6px solid var(--pen);box-shadow:0 2px 10px #17211d12;overflow:hidden}
 .cmphead2{display:flex;align-items:center;gap:14px;padding:18px 18px;background:linear-gradient(135deg,var(--ink2) 0%,var(--ink) 65%,#0f2a23 100%)}.cmphead2 .cmptitles .csub{color:#d7ead9;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip}.cmphead2 .cmppct{color:#fff}
-.cmpcard.wlow .cmphead2{background:linear-gradient(135deg,#ff7e35 0%,var(--pen) 65%,#9a3a0c 100%)}
+.cmpcard.wlow .cmphead2{background:linear-gradient(135deg,#ff7e35 0%,var(--pen) 65%,#9a3a0c 100%)}.cmpcard.wlow .chdrsep{background:#fff}
 .cmptitles{flex:1;min-width:0}
 .cmptitles b{display:block;font:800 21px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmptitles .csub{display:block;color:var(--ink3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmpcard.wlow .cmptitles .csub{color:#ffe3d1}
@@ -450,7 +451,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .gimerge{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px;padding:10px 14px;border-radius:10px;background:var(--pen3);color:var(--ink);font-size:13.5px;max-width:720px}.gimerge .ic{flex:none;color:var(--pen2);margin-top:2px}
 .qmv{height:32px;max-width:220px;border:1px solid #cfdad5;border-radius:8px;padding:0 6px;font-size:12.5px;color:var(--ink2);background:#fff}
 .grade thead tr:nth-child(3) th{top:62px}.grade thead tr.subrow th{font-style:italic;font-weight:600;font-size:12px;background:#f7faf8;color:var(--ink2)}.grade thead tr.subrow th.dt{font-style:normal}.pt th.sub{font-style:italic;font-weight:600}
-.grade th.st,.grade td.st{background:#fbf6ef}.grade td.st b{display:block;color:var(--pen2)}.grade td.st small{display:block;font-size:11px;color:var(--graph)}.grade td.st.partial{background:#fdf1e6}
+.grade th.st,.grade td.st{background:#fbf6ef}.grade td.st b{display:block;color:var(--ink)}.grade td.st small{display:block;font-size:11px;color:var(--graph)}.grade td.st.partial{background:#fdf1e6}
 .pwrow{display:flex;gap:8px}.pwrow input{flex:1;min-width:0}.capsw{margin:-4px 0 10px;padding:8px 12px;border-radius:8px;background:var(--pen3);color:var(--pen2);font-weight:600;font-size:13.5px}
 .subw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 10px;padding:8px 12px;border-radius:8px;background:#fbf6ef;font-size:13px}.subw>span{width:100%;color:var(--ink2);font-weight:600}.subw label{display:inline-flex;align-items:center;gap:6px;font-style:italic}.subw input{width:56px;height:30px;border:1px solid #cfdad5;border-radius:6px;text-align:center;font-style:normal}.subw small{font-style:normal;color:var(--graph)}.subw small.bad{color:var(--bad);font-weight:700}.subw small.ok{color:var(--ok)}
 </style><script>window.pautaLib=(function(){const cache={};return function(key){if(!cache[key])cache[key]=(async()=>{const el=document.getElementById('lib-'+key);
@@ -487,6 +488,13 @@ function classBadgeHTML(name, opts) {
   const cls = opts.cls || 'cavatar';
   const style = opts.style ? ` style="${opts.style}"` : '';
   return `<span class="cbadgewrap"><span class="${cls}"${style}>${esc(b.curto)}</span></span>`;
+}
+// Cabeçalho de cartão de turma: nome a branco + barra vertical laranja + resto do texto —
+// substitui o antigo quadrado laranja com o nome lá dentro.
+function classHeaderHTML(name, subtitleHTML, opts) {
+  opts = opts || {};
+  const nameStyle = opts.nameColor ? ` style="color:${opts.nameColor}"` : '';
+  return `<b class="chdrname"${nameStyle}>${esc(name)}</b><span class="chdrsep"></span><span class="chdrsub">${subtitleHTML}</span>`;
 }
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -1121,7 +1129,7 @@ function apoiosHTML() {
   <div class="cards">${list.map(a => {
     const n = a.students.length; const nSess = Object.keys(a.sessoes).length;
     return `<button class="ccard" data-open-apoio="${a.id}">
-      <span class="chead2">${classBadgeHTML(a.name)}<span class="ctitles"><span class="csub">${n} aluno${n === 1 ? '' : 's'}</span></span></span>
+      <span class="chead2">${classHeaderHTML(a.name, `${n} aluno${n === 1 ? '' : 's'}`)}</span>
       <span class="cbody"><span class="cmeta"><span>${ic('check')}${nSess} ${nSess === 1 ? 'sessão registada' : 'sessões registadas'}</span></span></span></button>`;
   }).join('')}</div>`;
 }
@@ -1362,7 +1370,7 @@ function homeHTML() {
   <div class="cards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
     return `<button class="ccard" data-open-class="${c.id}">
-      <span class="chead2">${classBadgeHTML(c.name)}<span class="ctitles"><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
+      <span class="chead2">${classHeaderHTML(c.name, `${esc(c.subject)} · ${esc(c.year)}`)}</span>
       <span class="cbody"><span class="ctag">${esc(levelTag(c))}</span>
       <span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${ic('test')}${moms} momento${moms === 1 ? '' : 's'}</span></span></span></button>`;
   }).join('')}</div>
@@ -1375,7 +1383,7 @@ function arquivadasHTML() {
   ${cls.length ? `<div class="cards">${cls.map(c => {
     const n = activeStudents(c).length;
     return `<div class="ccard" style="cursor:default">
-      <span class="chead2">${classBadgeHTML(c.name, { style: 'background:var(--graph)' })}<span class="ctitles"><span class="csub">${esc(c.subject)} · ${esc(c.year)}</span></span></span>
+      <span class="chead2">${classHeaderHTML(c.name, `${esc(c.subject)} · ${esc(c.year)}`, { nameColor: '#cfd8d4' })}</span>
       <span class="cbody"><span class="cmeta"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span></span>
       <div class="btnrow" style="margin-top:10px"><button class="btn sm" data-open-class="${c.id}">${ic('open')}Ver</button><button class="btn sm primary" data-unarchive-class="${c.id}">${ic('back')}Desarquivar</button></div></span></div>`;
   }).join('')}</div>` : `<div class="empty sm">${ic('open', 'big')}<h3>Sem turmas arquivadas</h3></div>`}`;
@@ -1423,7 +1431,7 @@ function compareHTML() {
   const cards = data.map(x => {
     const low = x.media !== null && x.media < 50;
     return `<div class="cmpcard${low ? ' wlow' : ''}">
-      <div class="cmphead2">${classBadgeHTML(x.c.name)}<div class="cmptitles"><span class="csub">${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}</span></div>
+      <div class="cmphead2">${classHeaderHTML(x.c.name, `${esc(x.c.subject)} · ${esc(x.c.year)} · ${x.n} aluno${x.n === 1 ? '' : 's'}`)}</div>
         <div class="cmppct${low ? ' low' : ''}">${x.media !== null ? fmt(x.media, 0) + '%' : '—'}</div></div>
       <div class="cmpbody"><div class="cmprow"><span>Positivas</span><span>${x.positivas !== null ? fmt(x.positivas, 0) + '%' : '—'}</span></div>
         <div class="cmpbarwrap"><div class="cmpbar${x.positivas !== null && x.positivas < 50 ? ' low' : ''}" style="width:${x.positivas !== null ? Math.max(3, x.positivas) : 0}%"></div></div>
@@ -2926,7 +2934,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.4';
+const PAUTA_VERSAO = '3.9.5';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3096,8 +3104,11 @@ function recuperar() {
 }
 
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
-const NOVIDADES_VISIVEIS = 8;
+const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Cartões das turmas (Início, Apoios, Comparar turmas): já não têm o quadrado laranja — o nome da turma (ex. "12ºB") aparece a branco, seguido de uma barra vertical laranja a separar o resto da informação (disciplina e ano). Os cartões ganharam também um contorno laranja do lado esquerdo, como nos de Comparar turmas.',
+  'A janela de «Novidades» voltou a mostrar só as últimas 3 (em vez de 8), para não voltar a ficar uma lista gigante.',
+  'Corrigido: na grelha de correção de testes, na Pauta do período e na Grelha final, apareciam TODAS as notas a laranja (positivas incluídas) em vez de só as negativas. Agora as caixas de pontuação por pergunta ficam a preto, e as percentagens finais (Proposta, Global) ficam a verde-escuro quando são positivas — só as negativas continuam a laranja.',
   'O nome da turma deixou de aparecer duas vezes nos cartões (Início, Apoios, Comparar turmas): agora só aparece dentro do quadrado laranja (ex. "12ºB"), já não se repete ao lado a verde. O quadrado ficou também um pouco maior e com os cantos menos arredondados.',
   'Correções a pedido depois da v3.9.1/3.9.2: o item ativo do menu lateral voltou a ser branco (deixou de ficar laranja); os botões voltaram ao arredondamento normal (deixaram de ser em pílula); o emblema das turmas passou de um círculo para um quadrado de cantos arredondados e já não repete a informação — mostra só "12ºB" (em vez de letra + ano + nome, três vezes a mesma coisa); e o cabeçalho das turmas (Início, Apoios, Comparar turmas) voltou ao verde-escuro original em vez do tom bege/claro das versões anteriores. Nas turmas mais fracas em Comparar turmas, o cabeçalho fica laranja em vez de vermelho. Os cartões de comparação por domínio também foram afinados (mais espaçamento, barras com gradiente suave).',
   'Cores de avaliação mais consistentes: na grelha de correção e na Pauta do período, as notas negativas aparecem sempre a laranja e as positivas a verde-escuro (sem vermelho). O mesmo em Comparar turmas — cartões, gráficos de domínio e indicadores de turma mais fraca. Nas Sínteses (e no Balanço), as categorias — Aproveitamento, Evolução, Domínios, etc. — passam a alternar o fundo (zebra) para ser mais fácil distingui-las. O cabeçalho das turmas em Comparar turmas voltou ao verde. E a lista de «Momentos de avaliação» perdeu o contorno à volta dos testes por corrigir, ficando só com o fundo.',
