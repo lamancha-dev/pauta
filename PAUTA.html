@@ -80,7 +80,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:16px}
 .chead h1{margin:0;font-size:34px;line-height:1.1}.chead p{margin:6px 0 0;color:var(--graph)}
 .crumbs{margin-bottom:6px}
-.seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .tabs{display:flex;gap:2px;margin-bottom:0;padding-left:4px}
 .tabs button{display:flex;align-items:center;gap:8px;border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--graph);border-radius:10px 10px 0 0;margin-bottom:-1px}
 .tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--ink);background:#fff;border-color:var(--line)}
@@ -1675,12 +1675,38 @@ function momentHTML() {
     return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
   }).join('');
   const prog = momentProgress(c, m);
+  const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
   return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
   <section class="chead"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span></p></div>
     <div class="btnrow"><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button><button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
+  ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:12px"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : ''}
+  ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
-    : `<div class="empty sm">${ic('users', 'big')}<h3>A turma ainda não tem alunos</h3><button class="btn primary" data-tab-go="alunos">Adicionar alunos</button></div>`}`;
+    : `<div class="empty sm">${ic('users', 'big')}<h3>A turma ainda não tem alunos</h3><button class="btn primary" data-tab-go="alunos">Adicionar alunos</button></div>`}`}`;
+}
+function questionModeHTML(c, m, students) {
+  const D = id => c.domains.find(d => d.id === id);
+  const qs = m.questions;
+  let qid = view.qid; if (!qid || !qs.some(q => q.id === qid)) qid = qs[0].id;
+  const idx = qs.findIndex(q => q.id === qid); const q = qs[idx];
+  const done = students.filter(s => !isAbsent(m, s.id) && (isNA(m, s.id, q.id) || scoreOf(m, s.id, q.id) !== null)).length;
+  const activeN = students.filter(s => !isAbsent(m, s.id)).length;
+  const chips = qs.map((qq, i) => `<button class="qchip ${qq.id === qid ? 'on' : ''}" data-qjump="${qq.id}" title="${esc(D(qq.domainId).name)}${qq.sub ? ' · ' + esc(qq.sub) : ''}">${esc(qq.label)}</button>`).join('');
+  const rows = students.map(s => {
+    const ab = isAbsent(m, s.id);
+    const cell = q.rubric ? `<button class="rubbtn ${scoreOf(m, s.id, q.id) !== null ? 'has' : ''}" data-rubric="${s.id}|${q.id}|${q.max}" title="Corrigir com a rubrica de exame">${scoreOf(m, s.id, q.id) !== null ? fmt(scoreOf(m, s.id, q.id), 1) : 'Rubrica'}</button>`
+      : `<input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}">`;
+    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td><td class="in wide">${cell}</td><td class="dt" data-dt="${s.id}|${q.domainId}"></td><td class="res" data-res="${s.id}"></td></tr>`;
+  }).join('');
+  return `<div class="panel" style="margin-bottom:14px">
+    <div class="phead"><h2>${esc(D(q.domainId).name)}${q.sub ? ' · ' + esc(q.sub) : ''} · pergunta ${esc(q.label)}<small style="font-weight:500;color:var(--graph)"> (${fmtMax(q.max)} pontos)</small></h2>
+    <div class="btnrow"><button class="btn sm" data-qnav="prev" ${idx === 0 ? 'disabled' : ''}>${ic('back')}Anterior</button><button class="btn sm" data-fill="${q.id}|${q.max}|${esc(D(q.domainId).name + ' · ' + q.label)}">${ic('pen')}Preencher todos</button><button class="btn sm" data-qnav="next" ${idx === qs.length - 1 ? 'disabled' : ''}>Seguinte${ic('chev')}</button></div></div>
+    <p class="hint">Pergunta ${idx + 1} de ${qs.length} · ${done} de ${activeN} alunos corrigidos nesta questão.</p>
+    <div class="qchips">${chips}</div>
+  </div>
+  <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> ou as setas <kbd>↑</kbd><kbd>↓</kbd> para corrigir este aluno a seguir, sem sair desta questão. Escreva <kbd>+</kbd> para dar a cotação total.</p>
+  <div class="tablewrap"><table class="grade qmode" id="gradeTable"><thead><tr><th class="n">N.º</th><th class="nm">Aluno</th><th class="in">Pergunta ${esc(q.label)}<small>${fmtMax(q.max)}</small></th><th class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th><th class="res">Resultado<small>% do teste</small></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function afterMomentRender() { const c = cur(), m = curMoment(); if (!m) return; activeStudents(c).forEach(s => updateRow(c, m, s.id)); updateFoot(c, m); }
 function updateRow(c, m, sid) {
@@ -2831,7 +2857,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.8.5';
+const PAUTA_VERSAO = '3.8.6';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3003,6 +3029,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 8;
 const NOVIDADES = [
+  'Nova funcionalidade: em testes por pergunta, pode agora corrigir «Por questão» — escolhe uma pergunta e corrige-a para todos os alunos seguidos, antes de passar à seguinte. O modo de sempre (grelha completa, com todas as perguntas lado a lado) continua disponível, ao lado.',
   'Apoios e Sala de estudo: novo botão «Limpar esta sessão» junto à data, para apagar de uma vez todas as presenças marcadas numa data errada (em vez de ter de desmarcar aluno a aluno). Pede confirmação antes.',
   'Sala de estudo: cada turma passa a ter um ícone/avatar com as iniciais (como nos cartões da turma), e quantos alunos já foram marcados aparece num selo verde.',
   'Visual: a letra volta a ser a de antes (deixa de usar a Inter), e os cartões de turma em Apoios e Sala de estudo ficam mais trabalhados — sombra, ícone de abrir/fechar redondo e linhas alternadas.',
@@ -3297,6 +3324,9 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-dup-moment]'))) return duplicateMoment(cur(), cur().moments.find(m => m.id === el.dataset.dupMoment));
   if ((el = a('[data-print-blank]'))) return printBlank(cur(), cur().moments.find(m => m.id === el.dataset.printBlank));
   if ((el = a('[data-results]'))) return momentResults(cur(), cur().moments.find(m => m.id === el.dataset.results));
+  if ((el = a('[data-corr-mode]'))) { view.corrMode = el.dataset.corrMode; if (view.corrMode === 'questao') { const m = curMoment(); if (!view.qid && m?.questions?.length) view.qid = m.questions[0].id; } return render(); }
+  if ((el = a('[data-qnav]'))) { const m = curMoment(); const idx = m.questions.findIndex(q => q.id === view.qid); const ni = el.dataset.qnav === 'prev' ? idx - 1 : idx + 1; if (m.questions[ni]) view.qid = m.questions[ni].id; return render(); }
+  if ((el = a('[data-qjump]'))) { view.qid = el.dataset.qjump; return render(); }
   if ((el = a('[data-print-cards]'))) return printCards(cur(), cur().moments.find(m => m.id === el.dataset.printCards));
   if ((el = a('[data-excel-moment]'))) return excelMoment(cur(), cur().moments.find(m => m.id === el.dataset.excelMoment)).catch(err => toast('Não foi possível criar o Excel: ' + err.message));
   if (a('[data-print-pauta]')) return printPauta(cur(), view.term);
