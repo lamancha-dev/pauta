@@ -98,12 +98,23 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .herohome .btn.primary:hover{background:#eef1ef;transform:none}
 .heroart{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:280px;height:220px;pointer-events:none}
 @media (max-width:980px){.herohome>div{max-width:100%}.heroart{display:none}}
-.herohome .btn{background:#ffffff1a;border-color:#ffffff40;color:#fff}
-.herohome .btn:hover{background:#ffffff2c}
-.herohome .btn.primary{background:#fff;color:var(--ink);border-color:#fff}
-.herohome .btn.primary:hover{background:#eef1ef}
-.herohome .link{color:#fff}
-.herohome .link.danger{color:#ffd9c4}
+.cheadhero{position:relative;overflow:hidden;flex:1 1 100%;border-radius:0;padding:24px 32px 24px 66px;margin:-28px 0 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:contain;background-position:right center;background-repeat:no-repeat}
+.cheadhero>div:first-child{position:relative;z-index:1;max-width:62%}
+.cheadhero .ctitle h1{color:#fff}
+.cheadhero .ctitle .btn{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.cheadhero .ctitle .btn:hover{background:#ffffff2c;transform:none}
+.cheadhero .ctag{background:#ffffff26;color:#fff}
+.cheadhero .cmeta span{background:#ffffff1a;border-color:#ffffff30;color:#eaf1ee}
+.herohome .btn,.cheadhero .btn{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.herohome .btn:hover,.cheadhero .btn:hover{background:#ffffff2c}
+.herohome .btn.primary,.cheadhero .btn.primary{background:#fff;color:var(--ink);border-color:#fff}
+.herohome .btn.primary:hover,.cheadhero .btn.primary:hover{background:#eef1ef}
+.herohome .link,.cheadhero .link{color:#fff}
+.herohome .link.danger,.cheadhero .link.danger{color:#ffd9c4}
+.cheadhero .herobar{width:46px;height:4px;background:var(--pen);border-radius:2px;margin-top:14px}
+.chead .cheadhero h1{color:#fff;margin:0;font:700 27px/1.15 var(--serif)}
+.chead .cheadhero>div:first-child>p{color:#d7e5df;margin:4px 0 0;font-size:13px}
+@media (max-width:980px){.cheadhero>div:first-child{max-width:100%}.cheadhero .heroart{display:none}}
 .hero h1{margin:0;font-size:42px;line-height:1.08}.hero p{margin:8px 0 0;color:var(--graph);max-width:60ch}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:10px}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
@@ -1617,8 +1628,9 @@ function classHTML() {
   else if (view.tab === 'alunos') body = studentsHTML(c);
   else body = configHTML(c);
   const modWarn = prof && n && !(c.modules || []).length ? `<div class="alert">${ic('sliders')}<span><b>Falta indicar os módulos/UFCD da disciplina.</b> Cada momento de avaliação pertence a um módulo ou UFCD.</span><button class="btn primary sm" data-tab="config">Indicar módulos/UFCD</button></div>` : '';
-  return `<section class="chead"><div><div class="ctitle"><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
-    <div class="cmeta" style="margin-top:10px"><span class="ctag">${esc(LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario)}</span><span>${esc(c.subject)}</span><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${esc(c.year)}</span></div></div>
+  return `<section class="chead"><div class="cheadhero"><div><div class="ctitle"><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
+    <div class="cmeta" style="margin-top:10px"><span class="ctag">${esc(LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario)}</span><span>${esc(c.subject)}</span><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${esc(c.year)}</span></div>
+    <div class="herobar"></div></div>${HEROART}</div>
     ${view.tab === 'sinteses' || view.tab === 'balanco' ? termTabs(c) : prof ? (view.tab === 'momentos' ? modTabs(c) : '') : (view.tab === 'momentos' || view.tab === 'pauta' || view.tab === 'grelha') ? termTabs(c) : ''}</section>
     ${warn || modWarn}
     <nav class="tabs">${tabs.map(([k, l, i]) => `<button class="${view.tab === k ? 'on' : ''}" data-tab="${k}">${ic(i)}${l}</button>`).join('')}</nav>
@@ -1847,8 +1859,9 @@ function momentHTML() {
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
   return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
-  <section class="chead"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p></div>
-    <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
+  <section class="chead"><div class="cheadhero"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
+    <div class="btnrow left" style="margin-top:14px">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div>
+    <div class="herobar"></div></div>${HEROART}</div></section>
   <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
     <div class="menu"><button class="btn" data-menu>${ic('more')}Mais${ic('chev', 'sm')}</button>
       <div class="pop">
@@ -3258,7 +3271,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.41';
+const PAUTA_VERSAO = '3.9.42';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3430,6 +3443,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Repôs-se a fotografia no cabeçalho das turmas e trouxe-se também para o ecrã de correção de cada momento (teste, ficha, etc.) — as duas fotografias (livro aberto e livro creme) são agora a imagem de marca da PAUTA, usadas de forma consistente em todos os cabeçalhos.',
   'Cabeçalho das turmas (Momentos de avaliação, Pauta, Grelha, Sínteses, Balanço, Evolução, Alunos, Editar turma): deixa de ter a fotografia de fundo, passando a ser simples e uniforme com as restantes páginas de trabalho da PAUTA.',
   'Ecrã de entrada: os dois cartões (palavra-passe e fotografia) ficam unidos, sem intervalo entre eles, e a fotografia dos livros aparece com uma saturação mais natural.',
   'Cabeçalhos com fotografia (turmas e momentos de avaliação, Início, Apoios, Sala de estudo, Comparar turmas, Definições, Ajuda): novas fotografias com fundo transparente, para o verde do cabeçalho se fundir na perfeição com o verde da barra lateral, sem qualquer costura.',
