@@ -2146,7 +2146,12 @@ function openOralRubric(sid, did, max) {
         box.querySelector('#orTotal').innerHTML = !sc || sc.value === null ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>` : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns} · = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos em ${esc(D.name)}</span>`;
         save(); });
     },
-    actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
+    actions: [{ label: 'Limpar', run: async () => {
+        if (!(await confirmBox('Limpar esta apresentação?', `Apaga as notas de ${esc(s.name)} em todos os parâmetros e toda a linha temporal do cronómetro (${ev.length} registo${ev.length === 1 ? '' : 's'}). Não pode ser desfeito.`, 'Limpar', true))) return false;
+        for (const k of Object.keys(v)) delete v[k];
+        ev.length = 0; saveEvents(); save(); render();
+        setTimeout(() => openOralRubric(sid, did2, max), 10);
+      } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openOralRubric(next.id, did2, max), 10); } }] : []),
       { label: 'Guardar', kind: 'primary', run: () => { save(); render(); } }],
   });
@@ -3192,7 +3197,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.19';
+const PAUTA_VERSAO = '3.9.20';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3364,6 +3369,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido: no cronómetro da oralidade, o botão «Limpar» fechava a janela sem apagar nada (a linha temporal mantinha-se). Agora limpa mesmo as notas e a linha temporal desse aluno, pede confirmação antes (porque não pode ser desfeito) e mantém a janela aberta.',
   'Esclarecido: o cronómetro da oralidade é para marcar momentos que se destacam, não para avaliar todos os parâmetros — se um correu sempre bem, sem nada digno de nota, não precisa de o tocar nenhuma vez, e continua a escrever a nota diretamente. Um único toque já é suficiente para gerar uma sugestão (não é preciso repetir o toque para "ter dados").',
   'Cronómetro da oralidade mais claro: passos numerados (1. o que marcar, 2. em qual parâmetro, 3. linha temporal, 4. nota final), contador ✓/✗ diretamente em cada botão de parâmetro, e uma barra com a frase completa («1 de 2 registos foram "Ponto forte" → sugestão 50»), para ser óbvio como cada toque no cronómetro se transforma na nota sugerida.',
   'O cronómetro da grelha de oralidade ficou mais útil: agora escolhe «Ponto forte» ou «A melhorar» antes de tocar no parâmetro, pode escrever uma nota rápida em cada registo (ex.: «leu o 2.º argumento»), e cada parâmetro passa a sugerir um valor com base na proporção de pontos fortes/a melhorar registados — basta um toque para aceitar a sugestão, ou pode sempre ajustar à mão.',
