@@ -90,7 +90,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* cabeçalhos e secções */
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 2px 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
-.herohome{position:relative;overflow:visible;border:0;border-radius:0;padding:46px 38px 46px 68px;margin:-28px -34px 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.herohome::after{content:'';position:absolute;left:0;right:0;top:100%;height:100px;background-image:var(--hero-img);background-size:900px auto;background-position:right -200px;background-repeat:no-repeat;pointer-events:none}
+.herohome{position:relative;z-index:2;overflow:visible;border:0;border-radius:0;padding:46px 38px 46px 68px;margin:-28px -34px 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.herohome::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background-image:var(--hero-img);background-size:900px auto;background-position:right calc(-1 * var(--h,200px));background-repeat:no-repeat;pointer-events:none}
 .herohome>div{position:relative;z-index:1;max-width:46%}
 .hero.herohome h1,.chead.herohome h1{color:#fff;margin:0;font:700 36px/1.15 var(--serif)}
 .hero.herohome p,.chead.herohome p{color:#d7e5df;margin:9px 0 0;max-width:34ch}
@@ -99,7 +99,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .herohome .btn.primary:hover{background:#eef1ef;transform:none}
 .heroart{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:280px;height:220px;pointer-events:none}
 @media (max-width:980px){.herohome>div{max-width:100%}.heroart{display:none}}
-.cheadhero{position:relative;overflow:visible;flex:1 1 100%;border-radius:0;padding:34px 32px 34px 66px;margin:-28px 0 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.cheadhero::after{content:'';position:absolute;left:0;right:0;top:100%;height:74px;background-image:var(--hero-img);background-size:900px auto;background-position:right -226px;background-repeat:no-repeat;pointer-events:none}
+.cheadhero{position:relative;z-index:2;overflow:visible;flex:1 1 100%;border-radius:0;padding:34px 32px 34px 66px;margin:-28px 0 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.cheadhero::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background-image:var(--hero-img);background-size:900px auto;background-position:right calc(-1 * var(--h,226px));background-repeat:no-repeat;pointer-events:none}
 .cheadhero>div:first-child{position:relative;z-index:1;max-width:62%}
 .cheadhero .ctitle h1{color:#fff}
 .cheadhero .ctitle .btn{background:#ffffff1a;border-color:#ffffff40;color:#fff}
@@ -1254,6 +1254,10 @@ function render() {
   else if (view.name === 'estudo') main.innerHTML = estudoHTML();
   else if (view.name === 'arquivadas') main.innerHTML = arquivadasHTML();
   else if (view.name === 'help') main.innerHTML = helpHTML();
+  syncHeroHeights();
+}
+function syncHeroHeights() {
+  document.querySelectorAll('.cheadhero,.herohome').forEach(el => { el.style.setProperty('--h', el.offsetHeight + 'px'); });
 }
 
 
@@ -3296,7 +3300,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.49';
+const PAUTA_VERSAO = '3.9.50';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3468,6 +3472,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigida a fitinha que saía do cabeçalho do livro: estava desencontrada em páginas com cabeçalhos de alturas diferentes (ex.: turmas, alunos) e, na página inicial, passa agora a sobrepor-se visivelmente aos cartões das turmas, como pedido.',
   'No ecrã de correção de cada momento de avaliação, eliminado um pequeno espaço que ainda ficava entre a parte de baixo do cabeçalho com o livro e a barra branca das ações (Ditar notas, Verificar correção...) — o livro cola agora diretamente com a parte clara.',
   'A página inicial passa a usar a mesma fotografia do livro aberto com a fitinha que já aparecia nas turmas, em vez do livro creme — e em todos estes cabeçalhos a fitinha sai agora do livro e cai por cima da parte clara da página, sem deixar ali um espaço ou linha verde.',
   'Os cabeçalhos com fotografia (livro aberto e livro creme) já não ficam apenas com mais fundo verde — a imagem do livro em si fica maior, acompanhando a nova altura do cabeçalho.',
