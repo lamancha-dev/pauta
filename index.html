@@ -134,7 +134,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .tabs button.on .ic{color:var(--pen)}
 .panel{background:#fff;border:1px solid #e9eeec;border-radius:0 var(--r) var(--r) var(--r);padding:24px 26px;box-shadow:var(--shadow-md)}
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}.phead h2{margin:0;font-size:23px}.phead p{margin:5px 0 0;color:var(--graph);max-width:70ch}
-.alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn);background:#fdecc8;border-radius:50%;padding:5px;width:26px;height:26px;flex:none}
+.alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn);background:#fdecc8;border-radius:50%;padding:5px;width:26px;height:26px;flex:none}.alert>span:first-child{flex:none}
 .alert.soft{background:var(--paper);border-color:var(--line)}.alert.soft .ic{color:var(--ink3);background:#e3e9e6}
 .negbox{margin:-6px 0 14px;font-size:13px;color:var(--ink3)}.negbox b{color:var(--ink);font-weight:600}.negbox .chips{margin-top:6px}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
@@ -276,14 +276,14 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .levels-cfg{display:flex;gap:14px;flex-wrap:wrap}.danger-zone h2{color:var(--bad)}
 .logo-row{display:flex;align-items:center;gap:12px;margin-top:14px}.logo-row img{height:54px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}.nologo{color:var(--graph);font-size:13px}
 .help .steps{padding-left:22px}.help li{margin:0 0 12px}.help h2{font-size:21px;margin:28px 0 8px}.help .accbody p,.help .alert p{max-width:78ch}
-.helpgrid{display:flex;justify-content:flex-end;margin-bottom:22px}
+.helpgrid{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start;margin-bottom:22px}
 .onb{list-style:none;margin:18px 0 22px;padding:0}
 .onb li{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line2)}
 .onb li:first-child{border-top:0}
 .onb b{font:800 26px var(--serif);color:var(--pen);min-width:34px}
 .onb h3{margin:0 0 4px;font-size:16px}
 .onb p{margin:0;color:var(--ink3);font-size:14px}
-.helpside{display:flex;flex-direction:column;gap:16px;width:320px}
+.helpside{display:flex;flex-direction:column;gap:16px}
 .searchbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:14px 0 10px;color:var(--ink3)}
 .searchbox .ic{width:16px;height:16px;flex:none}
 .searchbox input{border:0;outline:0;flex:1;font:inherit;background:none}
@@ -299,7 +299,7 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .tip h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;color:#1b4a3f}
 .tip h3 .ic{width:16px;height:16px;color:var(--ok)}
 .tip p{margin:0;font-size:13px;color:#2f4a40}
-@media (max-width:860px){.helpside{width:100%}}
+@media (max-width:860px){.helpgrid{grid-template-columns:1fr}}
 .accgroup{margin:26px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--pen)}
 .accgroup:first-of-type{margin-top:4px}
 .helpacc{border:0;border-top:1px solid var(--line2);border-radius:0;margin:0}
@@ -2666,24 +2666,6 @@ function helpHTML() {
   ];
   return `<section class="hero herohome"><div><h1>Como funciona</h1><p>Guia de utilização da PAUTA</p><p class="hint" style="margin-top:4px;color:#d7e5df">Versão ${PAUTA_VERSAO} · <button type="button" class="link" data-versao>Ver novidades</button></p><div class="herobar"></div></div></section>
   <div class="helpgrid">
-    <div class="helpside">
-      <div class="panel">
-        <h2 style="margin-top:0">Consultar por tema</h2>
-        <div class="searchbox">${ic('search')}<input type="search" id="helpSearch" placeholder="Pesquisar na ajuda" oninput="filterSituacoes(this.value)"></div>
-        <nav class="topicnav" id="topicnav">
-          <a href="javascript:void(0)" onclick="openHelp('passo-turma')">Turmas e alunos${ic('chev')}</a>
-          <a href="javascript:void(0)" onclick="openHelp('passo-momento')">Testes e correção${ic('chev')}</a>
-          <a href="javascript:void(0)" onclick="openHelp('passo-pauta')">Pautas e períodos${ic('chev')}</a>
-          <a href="javascript:void(0)" onclick="openHelp('passo-pen')">Gravação e dados${ic('chev')}</a>
-        </nav>
-        <ul class="situacoes" id="situacoesList" hidden>${situacoes.map(([t, href]) => `<li><a href="javascript:void(0)" onclick="openHelp('${href.slice(1)}')">${esc(t)}</a></li>`).join('')}</ul>
-      </div>
-      <div class="tip">
-        <h3>${ic('check')}Gravação automática</h3>
-        <p>A PAUTA guarda as alterações à medida que escreve. Use Ctrl+Z para anular a última alteração.</p>
-      </div>
-    </div>
-  </div>
   <section class="panel help">
   <div class="alert soft" style="align-items:flex-start"><span>${ic('help')}</span><span>
   <h2 style="margin-top:0">Nunca usou a PAUTA? Não é preciso saber nada de Excel</h2>
@@ -2802,7 +2784,21 @@ function helpHTML() {
   <details class="helpacc" id="passo-estudo"><summary><b class="accnum">23</b><span class="acctitle">Sala de estudo (frequência facultativa)</span></summary><div class="accbody">
   <p>Em «Sala de estudo», escolha a data da sessão e marque quem esteve presente — abra cada turma (ou «Alunos externos», para alunos que não são seus) e assinale-os. O resumo de presenças, por turma, mostra quantas vezes cada aluno foi e em que datas; pode imprimir um relatório por turma.</p>
   </div></details>
-  </section>`;
+  </section>
+    <div class="helpside">
+      <div class="panel">
+        <h2 style="margin-top:0">Consultar por tema</h2>
+        <div class="searchbox">${ic('search')}<input type="search" id="helpSearch" placeholder="Pesquisar na ajuda" oninput="filterSituacoes(this.value)"></div>
+        <nav class="topicnav" id="topicnav">
+          <a href="javascript:void(0)" onclick="openHelp('passo-turma')">Turmas e alunos${ic('chev')}</a>
+          <a href="javascript:void(0)" onclick="openHelp('passo-momento')">Testes e correção${ic('chev')}</a>
+          <a href="javascript:void(0)" onclick="openHelp('passo-pauta')">Pautas e períodos${ic('chev')}</a>
+          <a href="javascript:void(0)" onclick="openHelp('passo-pen')">Gravação e dados${ic('chev')}</a>
+        </nav>
+        <ul class="situacoes" id="situacoesList" hidden>${situacoes.map(([t, href]) => `<li><a href="javascript:void(0)" onclick="openHelp('${href.slice(1)}')">${esc(t)}</a></li>`).join('')}</ul>
+      </div>
+    </div>
+  </div>`;
 }
 
 // =====================================================================================
@@ -3381,7 +3377,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.59';
+const PAUTA_VERSAO = '3.9.60';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3553,6 +3549,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página de ajuda: a caixa «Consultar por tema» volta a ficar ao lado da lista «Todas as situações, em detalhe» (em vez de sozinha no topo); removida a caixa «Gravação automática», repetida noutro sítio; corrigido um espaço em branco enorme dentro da caixa «Nunca usou a PAUTA?», entre o ícone e o texto.',
   'Novo cabeçalho na Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas: fotografia diferente (a pilha de livros com o logótipo da PAUTA), mantendo exatamente o mesmo tamanho e posição dos outros cabeçalhos. As turmas e a correção de cada momento mantêm a fotografia anterior, do livro aberto com a fitinha.',
   'Página de ajuda: removido o bloco «Da primeira turma ao primeiro teste», que repetia informação já na lista «Todas as situações, em detalhe» logo abaixo. A caixa «Consultar por tema» mantém-se, agora isolada no topo.',
   'Página de ajuda: o bloco «Nunca usou a PAUTA?» e a lista «Todas as situações, em detalhe» deixam de ficar numa caixa estreita, alinhada à esquerda — passam a ocupar a largura toda, tal como o bloco «Da primeira turma ao primeiro teste» acima.',
