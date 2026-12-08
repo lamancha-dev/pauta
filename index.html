@@ -55,7 +55,7 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 .top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px 0 18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--shadow-md)}
 .brand{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px}.brand svg{width:32px;height:32px}
 .brand .bt{display:flex;align-items:baseline;gap:9px}
-.brand b{display:block;font:600 30px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}.brand small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);opacity:.65}.brand i,.glogo i{font-style:normal;color:var(--pen)}
+.brand b{display:block;font:600 30px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}.brand small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}.brand i,.glogo i{font-style:normal;color:var(--pen)}
 .topright{display:flex;align-items:center;gap:6px}
 .topright .btn{border-color:transparent;background:transparent;box-shadow:none}
 .topright .btn:hover{background:var(--mark2);border-color:transparent;box-shadow:none;transform:none}
@@ -3196,7 +3196,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.34';
+const PAUTA_VERSAO = '3.9.35';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3368,6 +3368,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  '«Avaliação sem complicações», no cabeçalho de topo, fica no mesmo tom verde-escuro do «pauta.», em vez de cinzento.',
   'Cabeçalho de topo: «pauta.» fica maior e «avaliação sem complicações» passa para o lado, em letra mais pequena, em vez de por baixo.',
   'A Ajuda ganhou passo a passo para o que ainda faltava: Apoios, Sala de estudo, Comparar turmas, Ditar notas por voz e Verificar correção.',
   'Cabeçalho de topo: retirada a linha verde-escura de separação (voltou ao traço discreto de antes) e o texto «avaliação sem complicações» fica um pouco maior e mais legível.',
