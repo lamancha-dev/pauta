@@ -141,7 +141,14 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .grade .dg{background:linear-gradient(180deg,#e7f2ec,#d9ebe1)!important;font-family:var(--serif);font-size:14.5px;font-weight:600;border-right:1px solid #bcd6c7!important;box-shadow:inset 0 -2px 0 #8fb9a0}.grade .dg.fin{background:linear-gradient(180deg,#fff4ea,var(--pen3))!important;color:var(--pen2);border-right-color:#f0c097!important;box-shadow:inset 0 -2px 0 #e8a96e}
 .grade td.in{padding:3px 4px}
 .grade input[data-s]{width:62px;height:38px;text-align:center;border:0;border-bottom:2px solid #a9c2b6;border-radius:6px 6px 0 0;background:#f3f8f5;font-weight:700;font-size:14.5px;color:var(--ink)}
-.grade input[data-s]:focus{outline:none;border-bottom-color:var(--ink);background:#fff6ef}
+.grade input[data-s]:focus{outline:none;border-bottom-color:var(--pen);background:#fff6ef;box-shadow:0 0 0 2px var(--pen3),inset 0 -2px 0 var(--pen);position:relative;z-index:1}
+.grade input[data-s].empty{background:#fafbfa;border-bottom-style:dashed;border-bottom-color:#c3d2c9}
+.grade tbody tr:has(input[data-s]:focus) td{background:#fbf4ea}
+.grade tbody tr:has(input[data-s]:focus) td.nm{background:#fbf4ea}
+.grade tbody tr:has(input[data-s]:focus) td.dt,.grade tbody tr:has(input[data-s]:focus) td.n{background:#f6ebdd}
+.grade .colhi{background:#fbf4ea!important}
+.grade th.colhi{background:linear-gradient(180deg,#fdeee0,#fbe3cd)!important;color:var(--pen2)}
+.grade td.in.colhi{background:#fdf3e8}
 .grade input[data-s].jumpflash,.rubbtn.jumpflash{animation:jumpflash 1.8s ease}
 @keyframes jumpflash{0%,100%{box-shadow:none}15%,45%{box-shadow:0 0 0 4px var(--pen3),0 0 0 7px var(--pen)}}
 .vlist{list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto}
@@ -1742,9 +1749,9 @@ function momentHTML() {
   if (m.mode === 'perguntas') {
     for (const id of ids) { const qs = domainQuestions(m, id); const sc = subCols(m, id); head1 += `<th colspan="${qs.length + 1 + (sc ? sc.length : 0)}" class="dg">${esc(D(id).name)}</th>`;
       if (hasSub) headS += subGroups(qs).map(g => `<th colspan="${g.n + (sc ? 1 : 0)}" class="sub">${esc(g.sub || '—')}</th>`).join('') + `<th rowspan="2" class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th>`;
-      head2 += subJoin(m, id, qs.map(q => `<th class="q">${esc(q.label)}<small>${fmtMax(q.max)}</small>${q.rubric ? '' : `<button class="fillbtn" data-fill="${q.id}|${q.max}|${esc(D(id).name + ' · ' + q.label)}" title="Dar a mesma pontuação a todos">Preencher</button>`}</th>`), g => `<th class="st">Nota<small>${esc(g.sub || '—')}</small></th>`) + (hasSub ? '' : `<th class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th>`); }
+      head2 += subJoin(m, id, qs.map(q => `<th class="q" data-col="${q.id}">${esc(q.label)}<small>${fmtMax(q.max)}</small>${q.rubric ? '' : `<button class="fillbtn" data-fill="${q.id}|${q.max}|${esc(D(id).name + ' · ' + q.label)}" title="Dar a mesma pontuação a todos">Preencher</button>`}</th>`), g => `<th class="st">Nota<small>${esc(g.sub || '—')}</small></th>`) + (hasSub ? '' : `<th class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th>`); }
   } else {
-    for (const id of ids) head1 += `<th rowspan="2" class="dg one">${esc(D(id).name)}<small>0 a ${m.scale || 200}${Number(m.scale) === 20 ? ' valores' : ' pontos'}</small><button class="fillbtn" data-fill="${id}|${m.scale || 200}|${esc(D(id).name)}" title="Dar a mesma nota a todos">Preencher</button></th>`;
+    for (const id of ids) head1 += `<th rowspan="2" class="dg one" data-col="${id}">${esc(D(id).name)}<small>0 a ${m.scale || 200}${Number(m.scale) === 20 ? ' valores' : ' pontos'}</small><button class="fillbtn" data-fill="${id}|${m.scale || 200}|${esc(D(id).name)}" title="Dar a mesma nota a todos">Preencher</button></th>`;
   }
   head1 += `<th rowspan="${RS}" class="res">Resultado<small>% do teste</small></th><th rowspan="${RS}" class="abs">Faltou</th>`;
   const modTxt = isProf(c) ? ' · ' + esc(modLabel(c, momentModule(c, m))) : '';
@@ -1752,14 +1759,14 @@ function momentHTML() {
     const ab = isAbsent(m, s.id); let cells = '';
     if (m.mode === 'perguntas') {
       for (const id of ids) {
-        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
+        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' empty' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
         cells += `<td class="dt" data-dt="${s.id}|${id}"></td>`;
       }
     } else {
       for (const id of ids) {
         const max = m.scale || 200;
         const orId = m.oralRubric?.[id]; const rub = orId && oralRubrics(c).find(r => r.id === orId);
-        cells += `<td class="in wide"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
+        cells += `<td class="in wide" data-col="${id}"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" class="${scoreOf(m, s.id, id) === null ? 'empty' : ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
       }
     }
     return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
@@ -1830,7 +1837,15 @@ function pt2num(s) {
 function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.'); }
 const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false };
 let LAST_K = null;   // última pergunta/domínio onde o professor teve o cursor, na grelha completa (para o botão «Por questão» saber onde continuar)
-document.addEventListener('focusin', e => { if (e.target?.dataset?.k) LAST_K = e.target.dataset.k; });
+document.addEventListener('focusin', e => { if (e.target?.dataset?.k) LAST_K = e.target.dataset.k;
+  const cell = e.target.closest?.('#gradeTable td[data-col]'); const tbl = document.getElementById('gradeTable');
+  if (tbl && tbl !== tbl._colHiTbl) { tbl.querySelectorAll('.colhi').forEach(n => n.classList.remove('colhi')); tbl._colHiTbl = tbl; }
+  if (cell && tbl) { tbl.querySelectorAll('.colhi').forEach(n => n.classList.remove('colhi')); tbl.querySelectorAll(`[data-col="${cell.dataset.col}"]`).forEach(n => n.classList.add('colhi')); }
+});
+document.addEventListener('focusout', e => {
+  const tbl = document.getElementById('gradeTable'); if (!tbl) return;
+  setTimeout(() => { if (!tbl.contains(document.activeElement)) tbl.querySelectorAll('.colhi').forEach(n => n.classList.remove('colhi')); }, 0);
+});
 function ditarPanel(txt) {
   let d = $('#ditarPanel');
   if (!d) {
@@ -1983,6 +1998,7 @@ function onGradeInput(t) {
     if (others.length >= 3) { const avgOthers = sum(others) / others.length; if (Math.abs(v - avgOthers) / max > 0.5) suspect = true; }
   }
   t.classList.toggle('suspect', suspect);
+  t.classList.toggle('empty', v === null);
   t.title = suspect ? 'Esta nota está muito diferente das dos outros alunos neste item — confirme se não trocou os números.' : '';
   updateRow(c, m, sid); updateFoot(c, m); changed();
 }
@@ -3197,7 +3213,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.22';
+const PAUTA_VERSAO = '3.9.23';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3369,6 +3385,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Grelha de correção mais clara: ao clicar numa célula, agora vê logo a linha do aluno e a coluna da pergunta destacadas, além de um contorno mais nítido na própria célula — para nunca perder o sítio em grelhas grandes. Uma célula por corrigir (vazia) também passa a parecer visualmente diferente de uma pontuação de 0.',
   'A sugestão de nota do cronómetro da oralidade volta a aparecer, mas agora mostra a conta toda, parâmetro a parâmetro: «2 de 3 registos = 67% "Ponto forte" · 67% de 20 = sugestão 13,3», em vez de só o número final. Continua a ser um ponto de partida (pode usar, ajustar ou ignorar) e só aparece nos parâmetros onde tocou no cronómetro.',
   'Simplificado o cronómetro da oralidade: deixou de calcular uma "nota sugerida" a partir do número de toques em cada parâmetro (confundia mais do que ajudava). Agora é só o que devia ser desde o início — um bloco de notas cronometrado, para guardar os momentos que quer lembrar durante a apresentação. A nota de cada parâmetro escreve-se sempre à mão, com o seu critério, como em qualquer outra grelha; as notas do cronómetro servem só de apoio à memória e para dar feedback preciso no fim.',
   'Corrigido: no cronómetro da oralidade, o botão «Limpar» fechava a janela sem apagar nada (a linha temporal mantinha-se). Agora limpa mesmo as notas e a linha temporal desse aluno, pede confirmação antes (porque não pode ser desfeito) e mantém a janela aberta.',
