@@ -1935,10 +1935,11 @@ function momentHTML() {
   }).join('');
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
+  const canDictate = m.mode !== 'perguntas' || qMode;
   return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="btnrow left" style="margin-top:14px">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div>
     <div class="herobar"></div></div>${HEROART}</div></section>
-  <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
+  <div class="toolbar">${canDictate ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
     <div class="menu"><button class="btn" data-menu>${ic('more')}Mais${ic('chev', 'sm')}</button>
       <div class="pop">
         <button data-dup-moment="${m.id}">${ic('copy')}<span>Copiar para outras turmas</span></button>
@@ -1948,7 +1949,7 @@ function momentHTML() {
         <button data-results="${m.id}">${ic('grid')}<span>Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</span></button>
       </div>
     </div></div>
-  ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:12px"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : ''}
+  ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>${qMode ? '' : `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}O ditado por voz («Ditar notas») só está disponível na vista «Por questão».</p>`}` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
@@ -2728,7 +2729,7 @@ function helpHTML() {
   <p>Ao lançar notas, se escrever um valor muito diferente dos outros alunos nesse mesmo teste ou pergunta, a caixa fica destacada a amarelo com o aviso «Esta nota está muito diferente das dos outros alunos neste item». Não impede de gravar — é só um alerta para confirmar que não trocou os números (ex.: escreveu 18 em vez de 8). Se a nota estiver mesmo certa, não precisa de fazer nada; o destaque desaparece se a corrigir.</p>
   </div></details>
   <details class="helpacc" id="passo-ditado"><summary><b class="accnum">09</b><span class="acctitle">Lançar notas a ditar, por voz</span></summary><div class="accbody">
-  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (numa grelha por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir.</p>
+  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (num teste com nota direta por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir. Num teste corrigido pergunta a pergunta, só está disponível na vista «Por questão» — na «Grelha completa», com várias perguntas e domínios lado a lado, o ditado não é fiável, por isso o botão não aparece.</p>
   </div></details>
   <details class="helpacc" id="passo-verificar"><summary><b class="accnum">10</b><span class="acctitle">Ver depressa o que falta corrigir</span></summary><div class="accbody">
   <p>Dentro de um momento de avaliação, o botão «Verificar correção» mostra a lista de tudo o que ainda não tem nota, aluno a aluno e pergunta a pergunta (sem contar os alunos marcados como falta) — clique num item da lista para ir direto a essa célula.</p>
@@ -3380,7 +3381,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.62';
+const PAUTA_VERSAO = '3.9.63';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3552,6 +3553,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Ditar notas: em testes corrigidos pergunta a pergunta, deixa de aparecer na «Grelha completa» (com várias perguntas e domínios lado a lado, o ditado não era fiável) — só está disponível na vista «Por questão», onde funciona bem; um aviso explica porquê.',
   'Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas: a fotografia do cabeçalho foi deslocada para mostrar sempre o logótipo da PAUTA no livro, e o espaço entre o cabeçalho e as caixas seguintes foi reduzido (não há fitinha pendente nestas páginas).',
   'Início: o cabeçalho volta a ter a fotografia do livro aberto com a fitinha, igual à das turmas (deixa de usar a nova fotografia, que se mantém na Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas).',
   'Página de ajuda: a caixa «Consultar por tema» volta a ficar ao lado da lista «Todas as situações, em detalhe» (em vez de sozinha no topo); removida a caixa «Gravação automática», repetida noutro sítio; corrigido um espaço em branco enorme dentro da caixa «Nunca usou a PAUTA?», entre o ícone e o texto.',
