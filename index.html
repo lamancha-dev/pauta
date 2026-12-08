@@ -508,9 +508,9 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .pwrow{display:flex;gap:8px}.pwrow input{flex:1;min-width:0}.capsw{margin:-4px 0 10px;padding:8px 12px;border-radius:8px;background:var(--pen3);color:var(--pen2);font-weight:600;font-size:13.5px}
 .subw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 10px;padding:8px 12px;border-radius:8px;background:#fbf6ef;font-size:13px}.subw>span{width:100%;color:var(--ink2);font-weight:600}.subw label{display:inline-flex;align-items:center;gap:6px;font-style:italic}.subw input{width:56px;height:30px;border:1px solid #cfdad5;border-radius:6px;text-align:center;font-style:normal}.subw small{font-style:normal;color:var(--graph)}.subw small.bad{color:var(--bad);font-weight:700}.subw small.ok{color:var(--ok)}
 
-.sidever{display:flex;align-items:center;justify-content:center;gap:7px}
-.sidever svg{width:16px;height:16px;flex:none}
-.sidever i{font-style:normal;color:var(--pen)}
+.sidever{display:flex;align-items:center;justify-content:center;gap:6px}
+.sidever svg{width:21px;height:21px;flex:none}
+.sidever i{font-style:normal;color:var(--pen);font-size:19px;font-family:var(--serif);line-height:0}
 </style><script>window.pautaLib=(function(){const cache={};return function(key){if(!cache[key])cache[key]=(async()=>{const el=document.getElementById('lib-'+key);
 const bytes=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0));if(!('DecompressionStream' in window))throw new Error('Navegador desatualizado: use o Chrome ou o Edge.');
 const blob=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();return URL.createObjectURL(new Blob([blob],{type:'text/javascript'}));})().catch(e=>{delete cache[key];throw e;});return cache[key];};})();</script></head>
@@ -1110,7 +1110,7 @@ function shell() {
     </div>
   </header>
   <div class="demobar" id="demobar" hidden>${ic('spark')}<span><b>Está a experimentar com uma turma fictícia.</b> Nada do que fizer aqui é guardado.</span><button class="btn primary sm" data-start-real>Começar a sério</button></div>
-  <aside class="side"><nav id="sideNav"></nav><button type="button" class="sidever" data-versao title="Ver as novidades desta versão"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 8H52C77 8 89 26 89 46C89 68 73 82 51 82H34Z" fill="#fff"></path><path d="M9 35H30C43 35 52 46 52 58V90H9Z" fill="#ff6a1a"></path><path d="M34 35C45 35 52 42 52 54V82H34Z" fill="#1b4a3f"></path></svg><span>pauta<i>.</i> · versão ${PAUTA_VERSAO}</span></button></aside>
+  <aside class="side"><nav id="sideNav"></nav><button type="button" class="sidever" data-versao title="Ver as novidades desta versão"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 8H52C77 8 89 26 89 46C89 68 73 82 51 82H34Z" fill="#fff"></path><path d="M9 35H30C43 35 52 46 52 58V90H9Z" fill="#ff6a1a"></path></svg><span><i>.</i> versão ${PAUTA_VERSAO}</span></button></aside>
   <main id="main"></main>`;
 }
 function refreshSaveStatus() {
@@ -3170,7 +3170,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.26';
+const PAUTA_VERSAO = '3.9.27';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3342,6 +3342,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Afinado o logótipo junto à versão, no fundo do menu lateral: fica só o símbolo (sem a palavra «pauta»), maior, seguido do pontinho laranja da marca e de «versão X.Y.Z», sem separadores a mais.',
   'O menu lateral passa a mostrar o logótipo da PAUTA junto à versão, no fundo do menu (a seguir a «Ajuda»), em vez de só texto.',
   'Retirado o cronómetro da grelha de oralidade: voltou a ser só os campos de nota de cada parâmetro, como era antes de toda a experiência do cronómetro/linha temporal.',
   'Barra de topo (onde está o logótipo «pauta.») com um aspeto mais cuidado: os botões deixam de ter todos a mesma caixa contornada e passam a ganhar destaque só ao passar o rato; o estado de gravação só aparece com fundo e contorno quando precisa mesmo da sua atenção (aviso ou erro) — no dia a dia fica discreto.',
