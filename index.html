@@ -96,7 +96,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .panel{background:#fff;border:1px solid #e9eeec;border-radius:0 var(--r) var(--r) var(--r);padding:24px 26px;box-shadow:var(--shadow-md)}
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}.phead h2{margin:0;font-size:23px}.phead p{margin:5px 0 0;color:var(--graph);max-width:70ch}
 .alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn);background:#fdecc8;border-radius:50%;padding:5px;width:26px;height:26px;flex:none}
-.alert.soft{background:#f1f5f3;border-color:var(--line)}.alert.soft .ic{color:var(--ink3);background:#e3e9e6}
+.alert.soft{background:var(--paper);border-color:var(--line)}.alert.soft .ic{color:var(--ink3);background:#e3e9e6}
 .negbox{margin:-6px 0 14px;font-size:13px;color:var(--ink3)}.negbox b{color:var(--ink);font-weight:600}.negbox .chips{margin-top:6px}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px;box-shadow:var(--shadow-sm)}.empty.sm{padding:34px 20px;border-radius:12px}
@@ -121,9 +121,9 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* momentos */
 .mtable{display:flex;flex-direction:column;gap:10px}
-.momrow{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px #17211d0c}
-.momrow.warn{background:#fdf3e4;border-color:transparent}
-.cavatar2{flex:none;width:40px;height:40px;border-radius:9px;background:var(--mark);color:var(--ink2);font:700 12px/1 var(--serif);display:flex;align-items:center;justify-content:center}
+.momrow{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#f1f5f3;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px #17211d0c}
+.momrow.warn{background:var(--paper);border-color:var(--line)}
+.cavatar2{flex:none;width:40px;height:40px;border-radius:9px;background:#bdd0c6;color:#15352c;font:700 12px/1 var(--serif);display:flex;align-items:center;justify-content:center}
 .momrow.warn .cavatar2{background:#fbe8d4;color:var(--warn)}
 .mrowinfo{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0}
 .mrowinfo b{display:block;font:600 15.5px/1.3 var(--serif);color:var(--ink)}.mrowinfo:hover b{color:var(--ink3)}
@@ -3170,7 +3170,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.28';
+const PAUTA_VERSAO = '3.9.29';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3342,6 +3342,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Em «Momentos de avaliação», os testes/trabalhos já corrigidos passam a ter um fundo esverdeado (com o quadrado das iniciais numa cor mais escura, para se destacar), o aviso do que falta corrigir fica discreto, no tom da página, e os testes ainda por corrigir ficam simples, sem o tom alaranjado de antes.',
   'Trocado o branco do símbolo junto à versão (menu lateral) por um verde mais próximo do fundo do menu, menos contrastante.',
   'Afinado o logótipo junto à versão, no fundo do menu lateral: fica só o símbolo (sem a palavra «pauta»), maior, seguido do pontinho laranja da marca e de «versão X.Y.Z», sem separadores a mais.',
   'O menu lateral passa a mostrar o logótipo da PAUTA junto à versão, no fundo do menu (a seguir a «Ajuda»), em vez de só texto.',
