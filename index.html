@@ -335,6 +335,14 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .oraltimer .ot-lim{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--graph);margin-left:auto}
 .oraltimer .ot-lim input{width:52px;text-align:center}
 @keyframes otpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.errbar{margin-bottom:16px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.errhint{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--graph);margin-bottom:10px}.errhint .ic{color:var(--warn);flex:none}
+.errbtns{display:flex;flex-wrap:wrap;gap:10px}
+.errbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;text-align:left}
+.errbtn small{color:var(--graph);font-weight:400}
+.errlog{margin-top:12px}
+.errlist{list-style:none;margin:0 0 8px;padding:0;max-height:120px;overflow-y:auto;font-size:13px;color:var(--ink2)}
+.errlist li{padding:3px 0;border-bottom:1px dashed var(--line)}
 .crono{margin-bottom:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--mark2)}
 .crotop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .crotop b{font:800 22px/1 var(--sans);letter-spacing:.02em;color:var(--ink)}
@@ -2019,6 +2027,7 @@ function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.');
 const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false, timer: null, lastInterim: '' };
 let CRON = null;
 function cronFmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function logTime(s) { s = Math.max(0, Math.round(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 function cronBeep() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55); o.start(); o.stop(ctx.currentTime + 0.6); setTimeout(() => ctx.close(), 700); } catch (e) { } }
 function cronStop() { if (CRON?.timer) { clearInterval(CRON.timer); CRON.timer = null; } }
 function cronDraw(box) {
@@ -2292,6 +2301,8 @@ function openOralRubric(sid, did, max) {
   const D = c.domains.find(x => x.id === did2); const ns = oralScale(c);
   if (!R) return toast('Esta grelha de oralidade já não existe. Escolha outra em «Editar momento».', 4500);
   const v = { ...(m.oralScores?.[sid]?.[did2] || {}) };
+  const log = [...(m.oralLogs?.[sid]?.[did2] || [])];
+  const errParams = R.params.filter(p => Number(p.discount) > 0);
   const draw = box => {
     const sc = oralRubricScore(R, v, ns);
     box.querySelector('#orBody').innerHTML = R.params.map(p => `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}%</small></span>
@@ -2299,14 +2310,26 @@ function openOralRubric(sid, did, max) {
     box.querySelector('#orTotal').innerHTML = !sc || sc.value === null
       ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>`
       : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns} · = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos em ${esc(D.name)}</span>`;
+    if (errParams.length) drawErr(box);
+  };
+  const drawErr = box => {
+    box.querySelector('#errBtns').innerHTML = errParams.map(p => `<button type="button" class="btn sm errbtn" data-err="${p.id}"><b>${esc(p.name)}</b><small>${isNum(v[p.id]) ? fmt(v[p.id], 2) : fmt(ns, 2)}/${fmt(ns, 0)} · −${fmtMax(p.discount)} por clique</small></button>`).join('');
+    const logEl = box.querySelector('#errLog');
+    logEl.innerHTML = !log.length ? '<p class="mut" style="margin:8px 0 0">Sem erros registados ainda. Clique num critério acima quando ouvir um.</p>'
+      : `<ul class="errlist">${log.slice().reverse().map(e => { const p = R.params.find(x => x.id === e.pid); return `<li>${logTime(e.sec)} · ${esc(p ? p.name : '?')} · −${fmtMax(-e.delta)}</li>`; }).join('')}</ul>
+         <button type="button" class="btn xs" id="errUndo">${ic('reset')}Anular último registo</button>`;
   };
   const students = activeStudents(c).filter(x => !isAbsent(m, x.id)); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
-  const save = () => { const sc = oralRubricScore(R, v, ns); m.oralScores ||= {}; m.oralScores[sid] ||= {}; m.oralScores[sid][did2] = { ...v }; m.scores[sid] ||= {}; if (!sc || sc.value === null) delete m.scores[sid][did2]; else m.scores[sid][did2] = oralToPoints(sc.value, ns, max); changed(); };
+  const save = () => {
+    const sc = oralRubricScore(R, v, ns); m.oralScores ||= {}; m.oralScores[sid] ||= {}; m.oralScores[sid][did2] = { ...v }; m.scores[sid] ||= {}; if (!sc || sc.value === null) delete m.scores[sid][did2]; else m.scores[sid][did2] = oralToPoints(sc.value, ns, max);
+    m.oralLogs ||= {}; m.oralLogs[sid] ||= {}; if (log.length) m.oralLogs[sid][did2] = log; else delete m.oralLogs[sid][did2];
+    changed();
+  };
   let limMin = 9; try { limMin = Number(localStorage.getItem('pautaCronLimite')) || 9; } catch (e) { }
   CRON = { sec: 0, timer: null, limit: Math.round(limMin * 60) };
   modal({
     title: `${esc(R.name)} · ${esc(s.name)}`, intro: `Escreva o valor de cada parâmetro, de 0 a ${ns}. A PAUTA pondera pelos pesos definidos em «Editar turma».`, wide: true,
-    body: `<div class="oraltimer"><span class="ot-time" id="otTime">0:00</span><div class="ot-btns"><button type="button" class="btn sm" id="otPlay">${ic('play')}Começar</button><button type="button" class="btn sm icon" id="otReset" title="Repor a zero">${ic('reset')}</button></div><label class="ot-lim">Avisar aos <input type="number" min="1" max="60" step="1" id="otLim" value="${limMin}"> min</label></div><div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
+    body: `<div class="oraltimer"><span class="ot-time" id="otTime">0:00</span><div class="ot-btns"><button type="button" class="btn sm" id="otPlay">${ic('play')}Começar</button><button type="button" class="btn sm icon" id="otReset" title="Repor a zero">${ic('reset')}</button></div><label class="ot-lim">Avisar aos <input type="number" min="1" max="60" step="1" id="otLim" value="${limMin}"> min</label></div>${errParams.length ? `<div class="errbar"><div class="errhint">${ic('mic')}Clique no critério no instante em que ouvir o erro — a cotação desce sozinha.</div><div class="errbtns" id="errBtns"></div><div class="errlog" id="errLog"></div></div>` : ''}<div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
     onOpen: box => {
       draw(box); cronDraw(box);
       box.querySelector('#otPlay').onclick = () => {
@@ -2319,13 +2342,23 @@ function openOralRubric(sid, did, max) {
         CRON.limit = Math.round(n * 60); try { localStorage.setItem('pautaCronLimite', String(n)); } catch (err) { }
         cronDraw(box);
       });
+      box.addEventListener('click', e => {
+        const eb = e.target.closest('[data-err]');
+        if (eb) { const p = R.params.find(x => x.id === eb.dataset.err); if (!p) return;
+          if (!isNum(v[p.id])) v[p.id] = ns;
+          v[p.id] = Math.max(0, round(v[p.id] - p.discount, 2));
+          log.push({ sec: CRON ? CRON.sec : 0, pid: p.id, delta: -p.discount });
+          draw(box); save(); return; }
+        if (e.target.closest('#errUndo')) { const last = log.pop(); if (last && isNum(v[last.pid])) v[last.pid] = Math.min(ns, round(v[last.pid] - last.delta, 2)); draw(box); save(); return; }
+      });
       box.addEventListener('input', e => {
         const k = e.target.dataset.orv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n;
         const sc = oralRubricScore(R, v, ns);
         box.querySelector('#orTotal').innerHTML = !sc || sc.value === null ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>` : `<b>${fmt(sc.value, 1)}</b><span>de 0 a ${ns} · = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos em ${esc(D.name)}</span>`;
+        if (errParams.length) drawErr(box);
         save(); });
     },
-    actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
+    actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; log.length = 0; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openOralRubric(next.id, did2, max), 10); } }] : []),
       { label: 'Guardar', kind: 'primary', run: () => { save(); render(); } }],
   });
@@ -2633,7 +2666,7 @@ function configHTML(c) {
   <section><h2>Grelhas de oralidade</h2><p class="hint">Crie uma grelha com os parâmetros que usa para avaliar uma apresentação oral (cada um com o seu peso; têm de somar 100%). Ao criar um momento de avaliação pode escolher uma destas grelhas para um domínio — a PAUTA calcula a nota a partir dos parâmetros e também a pode imprimir em papel para preencher à mão.</p>
     ${oralRubrics(c).map(r => { const ws2 = oralRubricWeightSum(r); return `<div class="oralrub" data-oralrub="${r.id}">
       <div class="oralrubh"><input class="orname" data-orname="${r.id}" value="${esc(r.name)}" aria-label="Nome da grelha"><span class="wsum ${Math.abs(ws2 - 100) < 0.01 ? 'ok' : 'bad'}">${fmtMax(ws2)}%</span><button class="btn xs icon danger" data-del-oralrub="${r.id}" aria-label="Apagar grelha">${ic('trash')}</button></div>
-      <div class="dlist">${(r.params || []).map(p => `<div class="drow"><input data-orpname="${r.id}|${p.id}" value="${esc(p.name)}" aria-label="Parâmetro"><span class="wbox"><input data-orpweight="${r.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><button class="btn xs icon" data-del-orparam="${r.id}|${p.id}" aria-label="Apagar parâmetro">${ic('trash')}</button></div>`).join('')}</div>
+      <div class="dlist">${(r.params || []).map(p => `<div class="drow"><input data-orpname="${r.id}|${p.id}" value="${esc(p.name)}" aria-label="Parâmetro"><span class="wbox"><input data-orpweight="${r.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><span class="wbox" title="Ao corrigir ao vivo com o cronómetro, cada clique neste critério desconta este valor (opcional)"><input data-orpdisc="${r.id}|${p.id}" value="${p.discount ? fmtMax(p.discount) : ''}" inputmode="decimal" placeholder="—" aria-label="Desconto por clique"><span>desc./clique</span></span><button class="btn xs icon" data-del-orparam="${r.id}|${p.id}" aria-label="Apagar parâmetro">${ic('trash')}</button></div>`).join('')}</div>
       <div class="btnrow left"><button class="btn sm" data-add-orparam="${r.id}">${ic('plus')}Acrescentar parâmetro</button></div></div>`; }).join('')}
     <div class="btnrow left"><button class="btn sm primary" data-add-oralrub>${ic('plus')}Nova grelha de oralidade</button></div></section>
   ${isPortuguese(c) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
@@ -2738,11 +2771,12 @@ function helpHTML() {
   </div></details>
   <details class="helpacc" id="passo-oralidade"><summary><b class="accnum">04</b><span class="acctitle">Avaliar uma apresentação oral (grelha de oralidade)</span></summary><div class="accbody">
   <ol class="steps">
-    <li>Em «Editar turma» → «Grelhas de oralidade», crie uma grelha com os seus critérios (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso (têm de somar 100%).</li>
+    <li>Em «Editar turma» → «Grelhas de oralidade», crie uma grelha com os seus critérios (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso (têm de somar 100%). Se quiser descontar pontos em tempo real por cada erro que ouvir (ver abaixo), preencha também «desc./clique» no critério — por exemplo, 0,25.</li>
     <li>Crie o momento de avaliação para a oralidade escolhendo <b>«Só a nota de cada domínio»</b> (não «Pergunta a pergunta» — só nesse modo aparece a opção da grelha).</li>
     <li>No domínio da Oralidade, em «Grelha de oralidade (opcional)», escolha a grelha que criou.</li>
     <li>Ao lançar as notas, em vez de uma caixa de número vê um botão «Grelha»: aí escreve o valor de cada critério (0 a 20 no secundário; 0 a 100 no 2.º/3.º ciclo e CEF) e a PAUTA calcula a nota, já ponderada pelos critérios e depois pelo peso do domínio Oralidade na turma.</li>
     <li>Essa janela tem um cronómetro: carregue em «Começar» quando o aluno iniciar a apresentação. Em «Avisar aos», defina os minutos (9 por predefinição); ao chegar lá, o número fica vermelho e a PAUTA toca um som — sem interromper nada, continua a contar. «Pausar» para e «Repor» volta a 0:00; ao passar para o aluno seguinte, o cronómetro recomeça sozinho do zero.</li>
+    <li>Para os critérios com «desc./clique» preenchido, aparece um botão próprio por baixo do cronómetro (ex.: «Correção linguística · 20/20 · −0,25 por clique»). Clique nele no instante em que ouvir um erro desse tipo: a PAUTA regista a hora do cronómetro, desconta logo o valor à cotação do critério (nunca abaixo de 0) e recalcula a nota — pode ouvir o resto da apresentação sem abrir menus. Fica uma lista com todos os registos («01:42 · Correção linguística · −0,25»); se clicou por engano, «Anular último registo» desfaz o mais recente.</li>
     <li>A «Grelha em branco» desse momento já sai com uma coluna por critério, pronta a imprimir com os logótipos da escola, do professor e da PAUTA.</li>
   </ol>
   </div></details>
@@ -3416,7 +3450,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.64';
+const PAUTA_VERSAO = '3.9.65';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3588,6 +3622,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Novo registo de erros ao vivo na grelha de oralidade: em «Editar turma» → «Grelhas de oralidade», defina um desconto por clique em cada critério (ex.: 0,25 em Correção linguística); ao corrigir com o cronómetro, clique no critério no instante em que ouvir o erro — a PAUTA desconta logo a cotação desse critério (nunca abaixo de 0), recalcula a nota e guarda a hora do registo («01:42 · Correção linguística · −0,25»). «Anular último registo» desfaz o mais recente.',
   'Novo cronómetro nas apresentações orais: ao classificar com uma grelha de oralidade, carregue em «Começar» quando o aluno iniciar e defina em «Avisar aos» os minutos a partir dos quais quer um aviso (9 por predefinição) — ao chegar lá, o número fica vermelho e toca um som. Recomeça do zero, sozinho, a cada aluno.',
   'Ditar notas: em testes corrigidos pergunta a pergunta, deixa de aparecer na «Grelha completa» (com várias perguntas e domínios lado a lado, o ditado não era fiável) — só está disponível na vista «Por questão», onde funciona bem; um aviso explica porquê.',
   'Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas: a fotografia do cabeçalho foi deslocada para mostrar sempre o logótipo da PAUTA no livro, e o espaço entre o cabeçalho e as caixas seguintes foi reduzido (não há fitinha pendente nestas páginas).',
@@ -4132,6 +4167,7 @@ document.addEventListener('input', e => {
   if (t.dataset.orname) { const r = (c.oralRubrics || []).find(x => x.id === t.dataset.orname); if (r) { r.name = t.value; changed(); } return; }
   if (t.dataset.orpname) { const [rid, pid] = t.dataset.orpname.split('|'); const r = (c.oralRubrics || []).find(x => x.id === rid); const p = r?.params.find(x => x.id === pid); if (p) { p.name = t.value; changed(); } return; }
   if (t.dataset.orpweight) { const [rid, pid] = t.dataset.orpweight.split('|'); const v = parseNum(t.value); if (Number.isFinite(v) && v >= 0) { const r = (c.oralRubrics || []).find(x => x.id === rid); const p = r?.params.find(x => x.id === pid); if (p) { p.weight = v; changed(); const ws2 = oralRubricWeightSum(r); const box = t.closest('[data-oralrub]'); const el = box?.querySelector('.wsum'); if (el) { el.textContent = fmtMax(ws2) + '%'; el.className = 'wsum ' + (Math.abs(ws2 - 100) < 0.01 ? 'ok' : 'bad'); } } } return; }
+  if (t.dataset.orpdisc) { const [rid, pid] = t.dataset.orpdisc.split('|'); const r = (c.oralRubrics || []).find(x => x.id === rid); const p = r?.params.find(x => x.id === pid); if (p) { const v = parseNum(t.value); if (v === null) delete p.discount; else if (Number.isFinite(v) && v > 0) p.discount = v; changed(); } return; }
   if (t.dataset.teacher) { APP.state.teacher[t.dataset.teacher] = t.value; changed(); return; }
   if (t.dataset.cfg && t.tagName === 'INPUT' && t.type !== 'checkbox') { c[t.dataset.cfg] = t.value; changed(); renderSide(); return; }
 });
