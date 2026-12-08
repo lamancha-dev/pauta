@@ -92,7 +92,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 2px 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
 .herohome,.cheadhero{position:relative;z-index:2;overflow:visible;box-sizing:border-box;min-height:207px;border:0;border-radius:0;display:flex;align-items:flex-end;background-color:#1b4a3f;background-image:var(--hero-img);background-size:1000px auto;background-position:right top;background-repeat:no-repeat;margin-bottom:132px}
 .herohome::after,.cheadhero::after{content:'';position:absolute;left:0;right:0;top:100%;height:116px;background-image:var(--hero-img);background-size:1000px auto;background-position:right -207px;background-repeat:no-repeat;pointer-events:none}
-.herohome{background-image:var(--hero-img2);background-size:cover;background-position:right bottom}
+.herohome{background-image:var(--hero-img2);background-size:cover;background-position:right top}
 .herohome::after{display:none}
 .herohome.hero-home{background-image:var(--hero-img);background-size:1000px auto;background-position:right top}
 .herohome.hero-home::after{display:block}
@@ -125,6 +125,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hero h1{margin:0;font-size:42px;line-height:1.08}.hero p{margin:8px 0 0;color:var(--graph);max-width:60ch}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:0}
 .chead.herohome{margin-bottom:132px}
+.herohome:not(.hero-home){margin-bottom:40px}
 .cheadhero+.seg{margin-top:-18px}
 .panel:first-child,.hero+.panel,.chead+.panel{border-radius:var(--r)}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
@@ -3379,7 +3380,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.61';
+const PAUTA_VERSAO = '3.9.62';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3551,6 +3552,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas: a fotografia do cabeçalho foi deslocada para mostrar sempre o logótipo da PAUTA no livro, e o espaço entre o cabeçalho e as caixas seguintes foi reduzido (não há fitinha pendente nestas páginas).',
   'Início: o cabeçalho volta a ter a fotografia do livro aberto com a fitinha, igual à das turmas (deixa de usar a nova fotografia, que se mantém na Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas).',
   'Página de ajuda: a caixa «Consultar por tema» volta a ficar ao lado da lista «Todas as situações, em detalhe» (em vez de sozinha no topo); removida a caixa «Gravação automática», repetida noutro sítio; corrigido um espaço em branco enorme dentro da caixa «Nunca usou a PAUTA?», entre o ícone e o texto.',
   'Novo cabeçalho na Ajuda, Definições, Sala de estudo, Apoios e Comparar turmas: fotografia diferente (a pilha de livros com o logótipo da PAUTA), mantendo exatamente o mesmo tamanho e posição dos outros cabeçalhos. As turmas e a correção de cada momento mantêm a fotografia anterior, do livro aberto com a fitinha.',
