@@ -120,6 +120,8 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 @media (max-width:980px){.cheadhero>div:first-child{max-width:100%}}
 .hero h1{margin:0;font-size:42px;line-height:1.08}.hero p{margin:8px 0 0;color:var(--graph);max-width:60ch}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:0}
+.chead.herohome{margin-bottom:132px}
+.cheadhero+.seg{margin-top:-18px}
 .panel:first-child,.hero+.panel,.chead+.panel{border-radius:var(--r)}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
 .crumbs{margin-bottom:6px}.crumbshero{margin:0 0 10px}
@@ -3385,7 +3387,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.55';
+const PAUTA_VERSAO = '3.9.56';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3557,6 +3559,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido o espaço entre o cabeçalho e a informação: na Sala de estudo, Apoios, Comparar turmas e Definições estava colado (sem espaço nenhum); nas turmas, com o seletor de período (1.º/2.º/3.º período), estava maior do que nas outras páginas. Agora é sempre a mesma medida em qualquer página.',
   'Página de ajuda: a lista «Todas as situações, em detalhe» passa a usar o mesmo estilo numerado (01, 02, 03...) do bloco «Da primeira turma ao primeiro teste», num único retângulo, continuando em acordeão (clique no título para abrir).',
   'Cabeçalhos com fotografia do livro (Início, turmas, correção de cada momento, Apoios, Sala de estudo, Ajuda): o livro fica sempre encostado ao fundo e à direita do cabeçalho, com a fitinha a sair sempre por cima do conteúdo — e passa a haver sempre um espaço entre o cabeçalho e o início da informação. Corrigido também o cartão de Apoios e de Sala de estudo, que tinha um canto reto e os outros três arredondados.',
   'Página de ajuda: a lista detalhada com todas as situações passa a aparecer organizada por temas, em acordeão (fechada por predefinição) — clique num título para abrir, ou use a pesquisa ou os temas à direita para ir diretamente ao que precisa.',
