@@ -303,9 +303,9 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .merr{color:var(--bad);font-weight:600;min-height:20px;margin-top:10px}.mactions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;z-index:2147483001;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;font-size:13.5px;max-width:min(560px,90vw);transition:.2s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
 #gate{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;gap:28px;padding:40px;overflow:auto;background:linear-gradient(175deg,#1b4a3f 0%,#163a32 55%,#0d2821 100%)}
-.gleft{position:relative;flex:none;width:min(440px,42vw);max-height:calc(100vh - 80px);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:46px 44px;overflow:auto;background:var(--paper);border-radius:22px;box-shadow:0 20px 60px #0a1a15a0}
+.gleft{position:relative;flex:none;width:min(460px,42vw);height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;justify-content:center;gap:12px;padding:46px 44px;overflow:auto;background:var(--paper);border-radius:0;box-shadow:0 20px 60px #0a1a15a0}
 .gright{display:contents}
-.grightimg{flex:none;width:min(440px,42vw);max-height:calc(100vh - 80px);aspect-ratio:4/5;border-radius:22px;background-image:var(--login-img);background-size:cover;background-position:center;box-shadow:0 20px 60px #0a1a15a0}
+.grightimg{flex:none;width:min(460px,42vw);height:min(560px,calc(100vh - 80px));border-radius:0;background-image:var(--login-img);background-size:cover;background-position:center;box-shadow:0 20px 60px #0a1a15a0}
 @media (max-width:860px){#gate{flex-direction:column;padding:24px}.gleft,.grightimg{width:min(440px,90vw)}.grightimg{display:none}}
 
 .glogo{display:flex;align-items:center;gap:12px}.glogo svg{width:42px;height:42px}.glogo b{font:600 36px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}
@@ -3267,7 +3267,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.38';
+const PAUTA_VERSAO = '3.9.39';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3439,6 +3439,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Ecrã de entrada: os dois cartões (palavra-passe e fotografia) ficam com cantos retos (sem arredondar) e exatamente do mesmo tamanho um do outro.',
   'Ecrã de entrada: a página fica toda verde-escura e a palavra-passe e a fotografia dos livros aparecem lado a lado, cada uma no seu próprio cartão — em vez da fotografia a ocupar todo o lado direito.',
   'Corrigido: nos cabeçalhos com fotografia (Início, turmas, Apoios, Sala de estudo, Comparar turmas, Definições, Ajuda), o texto por baixo do título aparecia escuro, quase impercetível sobre o fundo verde — passa a aparecer bem legível, a claro.',
   'Corrigida a barra lateral: já não mostra a barra de deslocamento (scrollbar) nem o traço que aparecia a separar o cabeçalho da barra lateral — agora o verde é contínuo, sem interrupções.',
