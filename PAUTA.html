@@ -2073,20 +2073,14 @@ function openOralRubric(sid, did, max) {
   let running = false, startedAt = 0, baseElapsed = 0, tickIv = null, sign = 1, toggleBtn = null;
   const elapsedNow = () => baseElapsed + (running ? (Date.now() - startedAt) / 1000 : 0);
   const saveEvents = () => { m.oralEvents ||= {}; m.oralEvents[sid] ||= {}; m.oralEvents[sid][did2] = ev; changed(); };
-  const sugestao = pid => {
-    const es = ev.filter(e => e.pid === pid); if (!es.length) return null;
-    const pos = es.filter(e => (e.sign ?? 1) > 0).length, neg = es.length - pos;
-    return Math.max(0, Math.min(ns, round(pos / (pos + neg) * ns, isBasic(c) ? 0 : 1)));
-  };
   const draw = box => {
     const sc = oralRubricScore(R, v, ns);
     box.querySelector('#orBody').innerHTML = R.params.map(p => {
       const es = ev.filter(e => e.pid === p.id); const pos = es.filter(e => (e.sign ?? 1) > 0).length, neg = es.length - pos;
-      const sug = sugestao(p.id);
-      const barra = es.length ? `<div class="crobar"><i style="width:${pos / es.length * 100}%"></i></div><small class="crobarlbl">${pos} de ${es.length} registo${es.length === 1 ? '' : 's'} no cronómetro ${es.length === 1 ? 'foi' : 'foram'} «Ponto forte» → sugestão ${fmt(sug, isBasic(c) ? 0 : 1)}</small>` : '';
+      const nota = es.length ? `<small class="crobarlbl">${pos} ponto${pos === 1 ? '' : 's'} forte${pos === 1 ? '' : 's'} e ${neg} a melhorar, registados no cronómetro — use-os para decidir a nota, não há cálculo automático.</small>` : '';
       return `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}%</small></span>
-        ${barra}
-        <span class="orinput"><input type="number" min="0" max="${ns}" step="0.5" data-orv="${p.id}" value="${isNum(v[p.id]) ? v[p.id] : ''}" placeholder="0 a ${ns}">${sug !== null && !isNum(v[p.id]) ? `<button type="button" class="chip sug" data-orsug="${p.id}" title="Preencher com o valor sugerido">Usar ${fmt(sug, isBasic(c) ? 0 : 1)}</button>` : ''}</span></label>`;
+        ${nota}
+        <span class="orinput"><input type="number" min="0" max="${ns}" step="0.5" data-orv="${p.id}" value="${isNum(v[p.id]) ? v[p.id] : ''}" placeholder="0 a ${ns}"></span></label>`;
     }).join('');
     box.querySelector('#orTotal').innerHTML = !sc || sc.value === null
       ? `<span class="mut">Introduza o valor de cada parâmetro (0 a ${ns}).</span>`
@@ -2113,7 +2107,7 @@ function openOralRubric(sid, did, max) {
   const students = activeStudents(c).filter(x => !isAbsent(m, x.id)); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
   const save = () => { const sc = oralRubricScore(R, v, ns); m.oralScores ||= {}; m.oralScores[sid] ||= {}; m.oralScores[sid][did2] = { ...v }; m.scores[sid] ||= {}; if (!sc || sc.value === null) delete m.scores[sid][did2]; else m.scores[sid][did2] = oralToPoints(sc.value, ns, max); changed(); };
   modal({
-    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `O cronómetro é para marcar momentos que se destacam, não para avaliar tudo: se um parâmetro correu sempre bem, sem nada digno de nota, não precisa de o tocar nenhuma vez — escreva a nota diretamente, como já fazia. Só toque num parâmetro quando quiser guardar o instante de algo concreto, bom ou a melhorar (mesmo um único toque já conta: 1 «Ponto forte» sozinho sugere a nota máxima nesse parâmetro). A sugestão aparece só nos parâmetros onde tocou, e é sempre um ponto de partida — decide sempre a nota final.`, wide: true,
+    title: `${esc(R.name)} · ${esc(s.name)}`, intro: `O cronómetro serve só para guardar, com a hora exata, os momentos que quer lembrar durante a apresentação (bons ou a melhorar) — é um bloco de notas cronometrado, não calcula nota nenhuma. A nota de cada parâmetro continua a escrever-se sempre à mão, como antes; as notas do cronómetro são só para ajudar a lembrar e a justificar essa nota, e para dar feedback preciso ao aluno no fim. Pode nem usar o cronómetro nalguns parâmetros — sem problema.`, wide: true,
     body: `<div class="crono">
       <div class="crotop"><b id="croTime">00:00</b><button type="button" class="btn sm" id="croToggle">Iniciar</button><button type="button" class="btn sm" id="croReset">Reiniciar relógio</button></div>
       <p class="crostep">1. O que vai marcar agora:</p>
@@ -2123,7 +2117,7 @@ function openOralRubric(sid, did, max) {
       <p class="crostep">3. Linha temporal desta apresentação:</p>
       <div class="crolist" id="croList"></div>
     </div>
-    <p class="crostep">4. Nota final de cada parâmetro — escreva sempre a nota; a sugestão só aparece onde tocou no cronómetro, e um parâmetro sem registos não é um problema:</p>
+    <p class="crostep">4. Nota final de cada parâmetro — escreva sempre o valor, com base no seu critério (as notas acima são só um apoio à memória):</p>
     <div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
     onOpen: box => {
       draw(box); drawCro(box);
@@ -2136,8 +2130,7 @@ function openOralRubric(sid, did, max) {
       box.querySelector('#croReset').onclick = () => { running = false; baseElapsed = 0; startedAt = 0; toggleBtn.textContent = 'Iniciar'; timeEl.textContent = '00:00'; };
       box.querySelectorAll('[data-crosign]').forEach(btn => btn.onclick = () => { sign = Number(btn.dataset.crosign); box.querySelectorAll('[data-crosign]').forEach(b => b.classList.toggle('on', b === btn)); });
       drawTags(box);
-      box.addEventListener('click', e => { const d = e.target.closest('[data-crodel]'); if (d) { ev.splice(Number(d.dataset.crodel), 1); saveEvents(); drawTags(box); drawCro(box); draw(box); return; }
-        const sg = e.target.closest('[data-orsug]'); if (sg) { const pid = sg.dataset.orsug; const n = sugestao(pid); if (n !== null) { v[pid] = n; draw(box); save(); } return; } });
+      box.addEventListener('click', e => { const d = e.target.closest('[data-crodel]'); if (d) { ev.splice(Number(d.dataset.crodel), 1); saveEvents(); drawTags(box); drawCro(box); draw(box); return; } });
       box.addEventListener('input', e => {
         const t = e.target;
         if (t.dataset.cronote !== undefined) { ev[Number(t.dataset.cronote)].note = t.value; saveEvents(); return; }
@@ -3197,7 +3190,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.20';
+const PAUTA_VERSAO = '3.9.21';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3369,6 +3362,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Simplificado o cronómetro da oralidade: deixou de calcular uma "nota sugerida" a partir do número de toques em cada parâmetro (confundia mais do que ajudava). Agora é só o que devia ser desde o início — um bloco de notas cronometrado, para guardar os momentos que quer lembrar durante a apresentação. A nota de cada parâmetro escreve-se sempre à mão, com o seu critério, como em qualquer outra grelha; as notas do cronómetro servem só de apoio à memória e para dar feedback preciso no fim.',
   'Corrigido: no cronómetro da oralidade, o botão «Limpar» fechava a janela sem apagar nada (a linha temporal mantinha-se). Agora limpa mesmo as notas e a linha temporal desse aluno, pede confirmação antes (porque não pode ser desfeito) e mantém a janela aberta.',
   'Esclarecido: o cronómetro da oralidade é para marcar momentos que se destacam, não para avaliar todos os parâmetros — se um correu sempre bem, sem nada digno de nota, não precisa de o tocar nenhuma vez, e continua a escrever a nota diretamente. Um único toque já é suficiente para gerar uma sugestão (não é preciso repetir o toque para "ter dados").',
   'Cronómetro da oralidade mais claro: passos numerados (1. o que marcar, 2. em qual parâmetro, 3. linha temporal, 4. nota final), contador ✓/✗ diretamente em cada botão de parâmetro, e uma barra com a frase completa («1 de 2 registos foram "Ponto forte" → sugestão 50»), para ser óbvio como cada toque no cronómetro se transforma na nota sugerida.',
