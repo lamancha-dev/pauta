@@ -90,7 +90,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* cabeçalhos e secções */
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 2px 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
-.herohome{position:relative;overflow:hidden;border:0;border-radius:0;padding:34px 38px 34px 68px;margin:-28px -34px 22px -34px;background-color:#1b4a3f;background-image:var(--hero-img2);background-size:contain;background-position:right center;background-repeat:no-repeat}
+.herohome{position:relative;overflow:hidden;border:0;border-radius:0;padding:46px 38px 46px 68px;margin:-28px -34px 22px -34px;background-color:#1b4a3f;background-image:var(--hero-img2);background-size:contain;background-position:right center;background-repeat:no-repeat}
 .herohome>div{position:relative;z-index:1;max-width:46%}
 .hero.herohome h1,.chead.herohome h1{color:#fff;margin:0;font:700 36px/1.15 var(--serif)}
 .hero.herohome p,.chead.herohome p{color:#d7e5df;margin:9px 0 0;max-width:34ch}
@@ -99,7 +99,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .herohome .btn.primary:hover{background:#eef1ef;transform:none}
 .heroart{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:280px;height:220px;pointer-events:none}
 @media (max-width:980px){.herohome>div{max-width:100%}.heroart{display:none}}
-.cheadhero{position:relative;overflow:hidden;flex:1 1 100%;border-radius:0;padding:24px 32px 24px 66px;margin:-28px 0 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:contain;background-position:right center;background-repeat:no-repeat}
+.cheadhero{position:relative;overflow:hidden;flex:1 1 100%;border-radius:0;padding:34px 32px 34px 66px;margin:-28px 0 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:contain;background-position:right center;background-repeat:no-repeat}
 .cheadhero>div:first-child{position:relative;z-index:1;max-width:62%}
 .cheadhero .ctitle h1{color:#fff}
 .cheadhero .ctitle .btn{background:#ffffff1a;border-color:#ffffff40;color:#fff}
@@ -119,7 +119,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hero h1{margin:0;font-size:42px;line-height:1.08}.hero p{margin:8px 0 0;color:var(--graph);max-width:60ch}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:10px}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
-.crumbs{margin-bottom:6px}
+.crumbs{margin-bottom:6px}.crumbshero{margin:0 0 10px}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff;box-shadow:0 1px 5px #163a3255}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm);flex-wrap:wrap}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:180px}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evtrend{font:600 12.5px var(--sans);color:var(--graph)}.evtrend.up{color:var(--ok)}.evtrend.down{color:var(--bad)}.evpills{display:flex;flex-wrap:wrap;gap:6px;flex:none}.evpill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:9px;background:#eef3f0;min-width:44px}.evpill small{font:600 9.5px var(--sans);color:var(--graph);text-transform:uppercase;letter-spacing:.02em}.evpill b{font:700 14px var(--sans)}.evpill.good{background:#e9f7ee}.evpill.good b{color:var(--ok)}.evpill.mid{background:#fdf3e4}.evpill.mid b{color:var(--warn)}.evpill.bad{background:#fbe9e8}.evpill.bad b{color:var(--bad)}
 .tabs{display:flex;gap:2px;margin-bottom:0;padding-left:4px}
 .tabs button{display:flex;align-items:center;gap:8px;border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--graph);border-radius:10px 10px 0 0;margin-bottom:-1px}
@@ -1870,8 +1870,7 @@ function momentHTML() {
   }).join('');
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
-  return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
-  <section class="chead"><div class="cheadhero"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
+  return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="btnrow left" style="margin-top:14px">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div>
     <div class="herobar"></div></div>${HEROART}</div></section>
   <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
@@ -3297,7 +3296,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.45';
+const PAUTA_VERSAO = '3.9.46';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3469,6 +3468,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Nas páginas de correção de cada momento (teste, ficha, etc.), o cabeçalho com o livro passa a chegar à barra branca do topo, sem o espaço em branco antes dele. Os cabeçalhos com o livro aberto e com o livro creme ficam também um pouco mais altos.',
   'Os cartões das turmas na página inicial passam a ser o livro inteiro da imagem de marca (capa, lombada, fita e logótipo), com o nome da turma e a disciplina "gravados" a verde no tecido.',
   'Os cartões das turmas na página inicial ganham a textura e a fita da imagem de marca da PAUTA — nome e disciplina em cima da capa em linho, e alunos/momentos num rodapé claro, com seta para abrir a turma.',
   'Corrigido o «Ditar notas»: em testes com nota direta por domínio (não pergunta a pergunta), passa a aceitar dizer apenas o nome do domínio (ex.: «educação literária») em vez de ter de dizer «domínio número 1», e já não exige a palavra «número» antes do número do aluno. Também passa a lançar a nota mesmo quando o Chrome, em frases curtas, nunca chega a marcar o que disse como concluído.',
