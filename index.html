@@ -46,7 +46,7 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 .btn.icon{padding:0;width:38px}.btn.sm.icon{width:32px}.btn.xs.icon{width:28px}
 .link{background:none;border:0;color:var(--ink3);font-weight:600;padding:6px 0;display:inline-flex;gap:6px;align-items:center}.link:hover{text-decoration:underline}.link.danger{color:var(--bad)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btnrow.left{justify-content:flex-start}
-.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 9px;margin-bottom:12px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-sm)}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 9px;margin-bottom:12px;margin-top:26px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-sm)}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
 
 /* menus */
 .menu{position:relative}.pop{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:90;min-width:290px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #17211d1a,0 2px 6px #17211d0d}
@@ -90,7 +90,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 
 /* cabeçalhos e secções */
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 2px 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
-.herohome{position:relative;z-index:2;overflow:visible;border:0;border-radius:0;padding:46px 38px 46px 68px;margin:-28px -34px 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.herohome::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background-image:var(--hero-img);background-size:900px auto;background-position:right calc(-1 * var(--h,200px));background-repeat:no-repeat;pointer-events:none}
+.herohome{position:relative;z-index:2;overflow:visible;border:0;border-radius:0;padding:46px 38px 46px 68px;margin:-28px -34px 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:max(900px,(var(--h,200px) + 60px)*3) auto;background-position:right top;background-repeat:no-repeat}.herohome::after{content:'';position:absolute;left:0;right:0;top:100%;height:90px;background-image:var(--hero-img);background-size:max(900px,(var(--h,200px) + 60px)*3) auto;background-position:right calc(-1 * var(--h,200px));background-repeat:no-repeat;pointer-events:none}
 .herohome>div{position:relative;z-index:1;max-width:46%}
 .hero.herohome h1,.chead.herohome h1{color:#fff;margin:0;font:700 36px/1.15 var(--serif)}
 .hero.herohome p,.chead.herohome p{color:#d7e5df;margin:9px 0 0;max-width:34ch}
@@ -99,7 +99,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .herohome .btn.primary:hover{background:#eef1ef;transform:none}
 .heroart{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:280px;height:220px;pointer-events:none}
 @media (max-width:980px){.herohome>div{max-width:100%}.heroart{display:none}}
-.cheadhero{position:relative;z-index:2;overflow:visible;flex:1 1 100%;border-radius:0;padding:34px 32px 34px 66px;margin:-28px 0 0 -34px;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.cheadhero::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background-image:var(--hero-img);background-size:900px auto;background-position:right calc(-1 * var(--h,226px));background-repeat:no-repeat;pointer-events:none}
+.cheadhero{position:relative;flex:1 1 100%;border-radius:0;padding:34px 32px 34px 66px;margin:-28px 0 0 -34px;overflow:hidden;background-color:#1b4a3f;background-image:var(--hero-img);background-size:900px auto;background-position:right top;background-repeat:no-repeat}.cheadhero.bleed{overflow:visible;z-index:2;background-size:800px auto}.cheadhero.bleed::after{content:'';position:absolute;left:0;right:0;top:100%;height:45px;background-image:var(--hero-img);background-size:800px auto;background-position:right calc(-1 * var(--h,226px));background-repeat:no-repeat;pointer-events:none}
 .cheadhero>div:first-child{position:relative;z-index:1;max-width:62%}
 .cheadhero .ctitle h1{color:#fff}
 .cheadhero .ctitle .btn{background:#ffffff1a;border-color:#ffffff40;color:#fff}
@@ -117,7 +117,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .chead .cheadhero>div:first-child>p{color:#d7e5df;margin:4px 0 0;font-size:13px}
 @media (max-width:980px){.cheadhero>div:first-child{max-width:100%}.cheadhero .heroart{display:none}}
 .hero h1{margin:0;font-size:42px;line-height:1.08}.hero p{margin:8px 0 0;color:var(--graph);max-width:60ch}
-.chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:10px}.chead:has(>.cheadhero){margin-bottom:0}
+.chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:10px}.chead:has(>.cheadhero.bleed){margin-bottom:0}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
 .crumbs{margin-bottom:6px}.crumbshero{margin:0 0 10px}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff;box-shadow:0 1px 5px #163a3255}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm);flex-wrap:wrap}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:180px}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evtrend{font:600 12.5px var(--sans);color:var(--graph)}.evtrend.up{color:var(--ok)}.evtrend.down{color:var(--bad)}.evpills{display:flex;flex-wrap:wrap;gap:6px;flex:none}.evpill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:9px;background:#eef3f0;min-width:44px}.evpill small{font:600 9.5px var(--sans);color:var(--graph);text-transform:uppercase;letter-spacing:.02em}.evpill b{font:700 14px var(--sans)}.evpill.good{background:#e9f7ee}.evpill.good b{color:var(--ok)}.evpill.mid{background:#fdf3e4}.evpill.mid b{color:var(--warn)}.evpill.bad{background:#fbe9e8}.evpill.bad b{color:var(--bad)}
@@ -150,8 +150,9 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .cbody{padding:14px 18px 18px;margin-top:4px;border-top:1px solid var(--line2);display:flex;flex-direction:column}
 .ctag{align-self:flex-start;font-size:11.5px;font-weight:800;color:#fff;background:var(--ink);padding:4px 11px;border-radius:99px;letter-spacing:.02em}
 .cmeta{display:flex;gap:8px;margin-top:12px;font-size:12px}.cmeta span{display:flex;gap:5px;align-items:center;padding:4px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--line);color:var(--ink3);font-weight:700}.cmeta .ic{width:14px;height:14px}
-.hcard{background:none;aspect-ratio:0.75;box-shadow:none}
-.caderno{position:relative;width:100%;height:100%;background-image:var(--card-img);background-size:100% 100%;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30% 14% 0}
+.hcard{background:none;box-shadow:0 2px 10px #17211d12}
+.caderno{position:relative;background:#c7b899;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:26px 22px 30px}
+.cribbon{position:absolute;top:0;right:28px;width:18px;height:38px;background:var(--pen);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .caderno .turma,
 .caderno .disciplina {
   color: #173a30;
@@ -159,9 +160,13 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
     0 -0.5px 0 rgb(35 25 12 / 25%),
     0 1px 0 rgb(255 249 225 / 65%);
 }
-.turma{font:800 32px/1.2 var(--serif)}
-.disciplina{margin-top:4px;font:italic 600 17px var(--serif)}
-.hcmeta{margin-top:14px;font:600 11.5px/1.5 var(--sans);color:#173a30cc}
+.turma{font:800 22px/1.2 var(--serif)}
+.disciplina{margin-top:3px;font:italic 600 15px var(--serif)}
+.hcfoot{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff}
+.hcfoot span{display:flex;align-items:center;gap:5px;font:600 12.5px/1.3 var(--sans);color:var(--ink3)}
+.hcfoot .ic{width:14px;height:14px}
+.hcfoot .hchev{margin-left:auto}
+.hcfoot .hchev .ic{transform:rotate(-90deg);width:16px;height:16px}
 
 /* momentos */
 .mtable{display:flex;flex-direction:column}
@@ -264,6 +269,30 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .levels-cfg{display:flex;gap:14px;flex-wrap:wrap}.danger-zone h2{color:var(--bad)}
 .logo-row{display:flex;align-items:center;gap:12px;margin-top:14px}.logo-row img{height:54px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}.nologo{color:var(--graph);font-size:13px}
 .help{max-width:78ch}.help .steps{padding-left:22px}.help li{margin:0 0 12px}.help h2{font-size:21px;margin:28px 0 8px}
+.helpgrid{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start;margin-bottom:22px}
+.onb{list-style:none;margin:18px 0 22px;padding:0}
+.onb li{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line2)}
+.onb li:first-child{border-top:0}
+.onb b{font:800 26px var(--serif);color:var(--pen);min-width:34px}
+.onb h3{margin:0 0 4px;font-size:16px}
+.onb p{margin:0;color:var(--ink3);font-size:14px}
+.helpside{display:flex;flex-direction:column;gap:16px}
+.searchbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:14px 0 10px;color:var(--ink3)}
+.searchbox .ic{width:16px;height:16px;flex:none}
+.searchbox input{border:0;outline:0;flex:1;font:inherit;background:none}
+.topicnav{display:flex;flex-direction:column}
+.topicnav a{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-top:1px solid var(--line2);color:var(--ink);font-weight:700;text-decoration:none;font-size:14px}
+.topicnav a:first-child{border-top:0}
+.topicnav a .ic{width:16px;height:16px;color:var(--ink3);transform:rotate(-90deg)}
+.situacoes{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line2);max-height:260px;overflow:auto}
+.situacoes li{margin:0 0 2px}
+.situacoes a{display:block;padding:7px 2px;font-size:13px;color:var(--ink3);text-decoration:none}
+.situacoes a:hover{color:var(--ink)}
+.tip{background:var(--ok-bg,#e9f4ee);border:1px solid #cfe6d8;border-radius:14px;padding:16px 18px}
+.tip h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;color:#1b4a3f}
+.tip h3 .ic{width:16px;height:16px;color:var(--ok)}
+.tip p{margin:0;font-size:13px;color:#2f4a40}
+@media (max-width:860px){.helpgrid{grid-template-columns:1fr}}
 .drow .rubchk{opacity:.4;transition:opacity .12s}.drow .rubchk:has(input:checked),.drow:hover .rubchk{opacity:1}
 .oralrub{max-width:720px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fbfcfb}
 .oralrubh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.oralrubh .orname{flex:1;height:38px;border:1px solid #cfdad5;border-radius:8px;padding:0 10px;font-weight:600;font-size:15px}
@@ -1098,6 +1127,7 @@ const licenseLine = () => APP.license ? 'Licenciado a ' + APP.license.name + (AP
 // =====================================================================================
 const ICONS = {
   home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="m4 12 5 5L20 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="m6 9 6 6 6-6"/>', back: '<path d="M15 6l-6 6 6 6"/>', more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   test: '<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h4"/>', grid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
@@ -1258,6 +1288,13 @@ function render() {
 }
 function syncHeroHeights() {
   document.querySelectorAll('.cheadhero,.herohome').forEach(el => { el.style.setProperty('--h', el.offsetHeight + 'px'); });
+}
+function filterSituacoes(q) {
+  const list = document.getElementById('situacoesList'); const nav = document.getElementById('topicnav');
+  const term = q.trim().toLowerCase();
+  if (!term) { list.hidden = true; nav.hidden = false; return; }
+  nav.hidden = true; list.hidden = false;
+  list.querySelectorAll('li').forEach(li => { li.hidden = !li.textContent.toLowerCase().includes(term); });
 }
 
 
@@ -1511,8 +1548,8 @@ function homeHTML() {
   <div class="cards hcards">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
     return `<button class="ccard hcard" data-open-class="${c.id}">
-      <span class="caderno"><b class="turma">${esc(c.name)}</b><span class="disciplina">${esc(c.subject)}</span>
-      <span class="hcmeta">${n} aluno${n === 1 ? '' : 's'}<br>${moms} momento${moms === 1 ? '' : 's'} de avaliação</span></span></button>`;
+      <span class="caderno"><span class="cribbon"></span><b class="turma">${esc(c.name)}</b><span class="disciplina">${esc(c.subject)}</span></span>
+      <span class="hcfoot"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${ic('card')}${moms} momento${moms === 1 ? '' : 's'}</span><span class="hchev">${ic('chev')}</span></span></button>`;
   }).join('')}</div>
   ${archN ? `<p class="hint" style="margin-top:22px">${ic('open')}${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'} — <button type="button" class="link" data-go="arquivadas">ver</button>.</p>` : ''}`;
 }
@@ -1874,7 +1911,7 @@ function momentHTML() {
   }).join('');
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
-  return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
+  return `<section class="chead"><div class="cheadhero bleed"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="btnrow left" style="margin-top:14px">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div>
     <div class="herobar"></div></div>${HEROART}</div></section>
   <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
@@ -2606,22 +2643,46 @@ function helpHTML() {
     ['Quero lançar notas a ditar, por voz', '#passo-ditado'],
     ['Quero ver depressa o que ainda falta corrigir num teste', '#passo-verificar'],
   ];
-  return `<section class="chead herohome"><div><h1>Como funciona</h1><p>Tudo o que precisa de saber, numa página. Está a usar a <b>PAUTA versão ${PAUTA_VERSAO}</b> · <button type="button" class="link" data-versao>ver as novidades</button></p><div class="herobar"></div></div></section>
+  return `<section class="hero herohome"><div><h1>Como funciona</h1><p>Guia de utilização da PAUTA</p><p class="hint" style="margin-top:4px;color:#d7e5df">Versão ${PAUTA_VERSAO} · <button type="button" class="link" data-versao>Ver novidades</button></p><div class="herobar"></div></div></section>
+  <div class="helpgrid">
+    <div class="panel">
+      <h2 style="margin-top:0">Da primeira turma ao primeiro teste</h2>
+      <ol class="onb">
+        <li><b>01</b><div><h3>Criar a turma</h3><p>No Início, selecione «Nova turma» e escolha o nível de ensino.</p></div></li>
+        <li><b>02</b><div><h3>Adicionar os alunos</h3><p>No separador «Alunos», cole um nome por linha ou importe um ficheiro.</p></div></li>
+        <li><b>03</b><div><h3>Corrigir o primeiro teste</h3><p>Crie um momento de avaliação, abra a grelha e introduza as pontuações.</p></div></li>
+      </ol>
+      <button class="btn primary lg" data-new-class>${ic('plus')}Criar uma turma</button>
+    </div>
+    <div class="helpside">
+      <div class="panel">
+        <h2 style="margin-top:0">Consultar por tema</h2>
+        <div class="searchbox">${ic('search')}<input type="search" id="helpSearch" placeholder="Pesquisar na ajuda" oninput="filterSituacoes(this.value)"></div>
+        <nav class="topicnav" id="topicnav">
+          <a href="#passo-turma">Turmas e alunos${ic('chev')}</a>
+          <a href="#passo-momento">Testes e correção${ic('chev')}</a>
+          <a href="#passo-pauta">Pautas e períodos${ic('chev')}</a>
+          <a href="#passo-pen">Gravação e dados${ic('chev')}</a>
+        </nav>
+        <ul class="situacoes" id="situacoesList" hidden>${situacoes.map(([t, href]) => `<li><a href="${href}">${esc(t)}</a></li>`).join('')}</ul>
+      </div>
+      <div class="tip">
+        <h3>${ic('check')}Gravação automática</h3>
+        <p>A PAUTA guarda as alterações à medida que escreve. Use Ctrl+Z para anular a última alteração.</p>
+      </div>
+    </div>
+  </div>
   <section class="panel help">
   <div class="alert soft" style="align-items:flex-start"><span>${ic('help')}</span><span>
-  <h2 style="margin-top:0">Nunca usou a PAUTA? Não é preciso saber nada de Excel — comece por aqui</h2>
+  <h2 style="margin-top:0">Nunca usou a PAUTA? Não é preciso saber nada de Excel</h2>
   <ol class="steps">
     <li><b>Não se preocupe em estragar nada.</b> Tudo o que escreve fica guardado sozinho, logo que o escreve — não há botão de «Guardar» para se esquecer de carregar, e o botão «Anular» (Ctrl+Z) desfaz qualquer engano.</li>
-    <li><b>Primeiro, crie a sua turma</b> (ecrã inicial → «Nova turma») e diga o nível de ensino. Os critérios de avaliação já vêm preenchidos com valores comuns — pode usá-los tal como estão e ajustar mais tarde, com calma.</li>
-    <li><b>Depois, junte os alunos</b>: no separador «Alunos», cole a lista de nomes (um por linha, tal como a tem num documento) ou carregue um ficheiro — a PAUTA lê os nomes sozinha.</li>
-    <li><b>Para lançar notas de um teste</b>, crie um «momento de avaliação» com o nome do teste, e escreva a nota de cada aluno numa caixa, como se fosse uma folha de papel com uma linha por aluno.</li>
+    <li><b>Os critérios de avaliação já vêm preenchidos</b> com valores comuns — pode usá-los tal como estão e ajustar mais tarde, com calma, em «Editar turma».</li>
     <li><b>A pauta final calcula-se sozinha</b>, à medida que vai lançando notas — não precisa de somar nem dividir nada à mão.</li>
   </ol>
-  <p class="hint" style="margin-bottom:0">A partir daqui, escolha a sua situação na lista abaixo para ver o passo a passo exato de cada coisa.</p>
   </span></div>
-  <h2>O que quer fazer agora?</h2>
-  <p class="hint">Escolha a sua situação; a página salta logo para o que precisa de fazer.</p>
-  <ul class="situacoes">${situacoes.map(([t, href]) => `<li><a href="${href}">${esc(t)}</a></li>`).join('')}</ul>
+  <h2>Todas as situações, em detalhe</h2>
+  <p class="hint">Ou use a pesquisa à direita para ir direto ao que precisa.</p>
 
   <h2 id="passo-turma">Criar a turma</h2>
   <p>Crie a turma e escolha o nível: 2.º ou 3.º ciclo (níveis 1–5, cotações de 0 a 100 pontos), secundário (0–20, cotações de 0 a 200) ou ensino profissional (módulos/UFCD de 0 a 20, cotações de 0 a 200). Os domínios e pesos vêm preenchidos; ajuste-os em «Editar turma» (têm de somar 100%).</p>
@@ -3300,7 +3361,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.50';
+const PAUTA_VERSAO = '3.9.51';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3472,6 +3533,9 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página de ajuda («Como funciona») reorganizada: no topo, os três primeiros passos (criar a turma, adicionar alunos, corrigir o primeiro teste) com um botão para criar já a turma; ao lado, uma pesquisa para encontrar rapidamente qualquer situação e uma nota sobre a gravação automática.',
+  'Os cartões das turmas na página inicial voltam ao aspeto em linho creme com a fitinha e o rodapé claro com o número de alunos e de momentos — como era antes de passarem a mostrar a fotografia do livro inteiro.',
+  'Corrigida a fitinha do cabeçalho: nas páginas das turmas (Alunos, Editar turma, etc.) deixa de tapar o nome dos separadores; no ecrã de cada momento de avaliação, deixa de aparecer cortada a meio — mostra-se agora inteira, com a ponta em bico.',
   'Corrigida a fitinha que saía do cabeçalho do livro: estava desencontrada em páginas com cabeçalhos de alturas diferentes (ex.: turmas, alunos) e, na página inicial, passa agora a sobrepor-se visivelmente aos cartões das turmas, como pedido.',
   'No ecrã de correção de cada momento de avaliação, eliminado um pequeno espaço que ainda ficava entre a parte de baixo do cabeçalho com o livro e a barra branca das ações (Ditar notas, Verificar correção...) — o livro cola agora diretamente com a parte clara.',
   'A página inicial passa a usar a mesma fotografia do livro aberto com a fitinha que já aparecia nas turmas, em vez do livro creme — e em todos estes cabeçalhos a fitinha sai agora do livro e cai por cima da parte clara da página, sem deixar ali um espaço ou linha verde.',
