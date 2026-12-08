@@ -2495,6 +2495,11 @@ function helpHTML() {
     ['Quero usar a grelha de critérios da minha escola', '#passo-grelhaescola'],
     ['Enganei-me — quero desfazer uma alteração', '#passo-anular'],
     ['Quero usar a PAUTA noutro computador ou numa pen', '#passo-pen'],
+    ['Quero marcar presenças num apoio (aula de apoio obrigatória)', '#passo-apoios'],
+    ['Quero marcar presenças na sala de estudo (frequência facultativa)', '#passo-estudo'],
+    ['Quero comparar os resultados das minhas turmas', '#passo-comparar'],
+    ['Quero lançar notas a ditar, por voz', '#passo-ditado'],
+    ['Quero ver depressa o que ainda falta corrigir num teste', '#passo-verificar'],
   ];
   return `<section class="chead"><div><h1>Como funciona</h1><p>Tudo o que precisa de saber, numa página. Está a usar a <b>PAUTA versão ${PAUTA_VERSAO}</b> · <button type="button" class="link" data-versao>ver as novidades</button></p></div></section>
   <section class="panel help">
@@ -2591,6 +2596,26 @@ function helpHTML() {
 
   <h2 id="passo-pen">Guardar e levar para outro computador</h2>
   <p>Tudo fica guardado automaticamente, cifrado com a sua palavra-passe, neste computador. Para usar noutro computador: «Os meus dados → Guardar também numa pen». Noutro computador abra o PAUTA.html da pen e escolha «Abrir os meus dados». Daí em diante a pen sincroniza sozinha: ao abrir a PAUTA com a pen ligada, ou quando a ligar mais tarde, fica tudo igual nos dois sítios. O botão «Atualizar» (no topo) sincroniza na hora. Sem a palavra-passe ninguém consegue ler os dados — nem a própria PAUTA consegue recuperá-la.</p>
+
+  <h2 id="passo-apoios">Apoios (frequência obrigatória)</h2>
+  <ol class="steps">
+    <li>No menu lateral, em «Apoios», crie um novo apoio e dê-lhe um nome (ex.: «Apoio ao 9.º X»).</li>
+    <li>Junte os alunos: escolha de uma turma já criada ou escreva/cole a lista diretamente.</li>
+    <li>Em cada sessão, escolha a data e marque quem esteve presente.</li>
+    <li>No fundo da página, o resumo de assiduidade mostra as presenças, as faltas e a % de cada aluno, com as datas em que foi — pode imprimir este relatório.</li>
+  </ol>
+
+  <h2 id="passo-estudo">Sala de estudo (frequência facultativa)</h2>
+  <p>Em «Sala de estudo», escolha a data da sessão e marque quem esteve presente — abra cada turma (ou «Alunos externos», para alunos que não são seus) e assinale-os. O resumo de presenças, por turma, mostra quantas vezes cada aluno foi e em que datas; pode imprimir um relatório por turma.</p>
+
+  <h2 id="passo-comparar">Comparar turmas</h2>
+  <p>Em «Comparar turmas» (precisa de, pelo menos, duas turmas, sem ser de ensino profissional), escolha o período e veja lado a lado a % de positivas e o domínio mais forte/mais fraco de cada turma e, mais abaixo, a comparação domínio a domínio entre todas as turmas — os domínios com o mesmo nome ficam juntos na mesma linha, ordenados do mais fraco para o mais forte.</p>
+
+  <h2 id="passo-ditado">Lançar notas a ditar, por voz</h2>
+  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (numa grelha por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir.</p>
+
+  <h2 id="passo-verificar">Ver depressa o que falta corrigir</h2>
+  <p>Dentro de um momento de avaliação, o botão «Verificar correção» mostra a lista de tudo o que ainda não tem nota, aluno a aluno e pergunta a pergunta (sem contar os alunos marcados como falta) — clique num item da lista para ir direto a essa célula.</p>
   </section>`;
 }
 
@@ -3170,7 +3195,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.32';
+const PAUTA_VERSAO = '3.9.33';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3342,6 +3367,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'A Ajuda ganhou passo a passo para o que ainda faltava: Apoios, Sala de estudo, Comparar turmas, Ditar notas por voz e Verificar correção.',
   'Cabeçalho de topo: retirada a linha verde-escura de separação (voltou ao traço discreto de antes) e o texto «avaliação sem complicações» fica um pouco maior e mais legível.',
   'A linha que separa o cabeçalho de topo do resto da página passa a ser bem visível (verde-escura), em vez do traço cinzento quase impercetível de antes.',
   'Corrigido: na nota por domínio (ex. Oralidade), a linha de um aluno sem nota ainda ficava muito mais alta do que as outras, sem razão — era um conflito interno dos estilos, já resolvido.',
