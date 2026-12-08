@@ -1743,7 +1743,7 @@ function classHTML() {
 }
 
 function momentIcon(m) {
-  if (/apresenta[çc][ãa]o/i.test(m.name)) return 'apresentacao';
+  if (/apresenta[çc][aã]?[oõ]/i.test(m.name)) return 'apresentacao';
   if (/oral/i.test(m.name)) return 'oral';
   if (/leitura/i.test(m.name)) return 'leitura';
   if (/escrita|reda[çc]|composi[çc]/i.test(m.name)) return 'escrita';
@@ -3464,7 +3464,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.70';
+const PAUTA_VERSAO = '3.9.71';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3636,6 +3636,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Momentos de avaliação: corrigido o ícone de «Apresentações orais» (no plural, com «ões», não estava a ser reconhecido e usava o ícone de testes).',
   'Momentos de avaliação: novos ícones (testes, leitura, oral, escrita, apresentação oral), agora usando os desenhos originais tal como foram enviados, só recolorados a verde escuro — sem vetorização, por isso ficam nítidos.',
   'Momentos de avaliação: corrigido o ícone das apresentações orais (pessoa a apontar para o quadro) — tinha ficado trocado com outro desenho.',
   'Turmas: os separadores «1.º período», «2.º período» e «3.º período» passam a ficar alinhados à direita. Momento de avaliação: o cabeçalho volta ao tamanho normal (igual ao das outras páginas) — os botões «Concluir correção»/«Reabrir correção» e «Editar», e a barra laranja, saem de dentro da fotografia e passam para a zona creme, logo abaixo.',
