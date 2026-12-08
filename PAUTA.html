@@ -45,8 +45,8 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 .btn.sm{min-height:32px;padding:0 11px;font-size:13px}.btn.xs{min-height:28px;padding:0 9px;font-size:12px;border-radius:7px}.btn.lg{min-height:46px;padding:0 20px;font-size:15px}
 .btn.icon{padding:0;width:38px}.btn.sm.icon{width:32px}.btn.xs.icon{width:28px}
 .link{background:none;border:0;color:var(--ink3);font-weight:600;padding:6px 0;display:inline-flex;gap:6px;align-items:center}.link:hover{text-decoration:underline}.link.danger{color:var(--bad)}
-.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btnrow.left{justify-content:flex-start}
-.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 9px;margin-bottom:12px;margin-top:26px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-sm)}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btnrow.left{justify-content:flex-start}.segrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.segrow .btnrow{margin-left:auto}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 9px;margin-bottom:12px;margin-top:26px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-sm)}.momtoolbar{margin-top:-58px}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
 
 /* menus */
 .menu{position:relative}.pop{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:90;min-width:290px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #17211d1a,0 2px 6px #17211d0d}
@@ -86,7 +86,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .nav.add{color:#fff;opacity:.85}.nav.add:hover{opacity:1}
 .navlabel{font-size:12px;font-weight:600;color:#8fb3a5;padding:18px 12px 6px}
 .navfoot{margin-top:auto;padding-top:12px;border-top:1px solid #ffffff1a;display:flex;flex-direction:column;gap:2px}
-#main{margin-left:var(--side);padding:calc(var(--top) + 28px) 34px 64px;max-width:calc(1400px + var(--side))}
+#main{margin-left:var(--side);padding:calc(var(--top) + 28px) 34px 64px}
 
 /* cabeçalhos e secções — altura e fotografia do livro unificadas em todas as páginas */
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 2px 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
@@ -130,7 +130,7 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .panel:first-child,.hero+.panel,.chead+.panel{border-radius:var(--r)}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
 .crumbs{margin-bottom:6px}.crumbshero{margin:0 0 10px}
-.termtabsrow{display:flex;justify-content:flex-end;flex:1 1 100%}
+.termtabsrow{display:flex;justify-content:flex-end;flex:1 1 100%}.chead:has(.termtabsrow) .cheadhero{margin-bottom:51px}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff;box-shadow:0 1px 5px #163a3255}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm);flex-wrap:wrap}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:180px}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evtrend{font:600 12.5px var(--sans);color:var(--graph)}.evtrend.up{color:var(--ok)}.evtrend.down{color:var(--bad)}.evpills{display:flex;flex-wrap:wrap;gap:6px;flex:none}.evpill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:9px;background:#eef3f0;min-width:44px}.evpill small{font:600 9.5px var(--sans);color:var(--graph);text-transform:uppercase;letter-spacing:.02em}.evpill b{font:700 14px var(--sans)}.evpill.good{background:#e9f7ee}.evpill.good b{color:var(--ok)}.evpill.mid{background:#fdf3e4}.evpill.mid b{color:var(--warn)}.evpill.bad{background:#fbe9e8}.evpill.bad b{color:var(--bad)}
 .tabs{display:flex;gap:2px;margin-bottom:0;padding-left:4px}
 .tabs button{display:flex;align-items:center;gap:8px;border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--graph);border-radius:10px 10px 0 0;margin-bottom:-1px}
@@ -1967,9 +1967,8 @@ function momentHTML() {
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
   const canDictate = m.mode !== 'perguntas' || qMode;
   return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
-    <div class="herobar"></div></div>${HEROART}</div>
-    <div class="btnrow left" style="margin-top:16px">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
-  <div class="toolbar">${canDictate ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
+    <div class="herobar"></div></div>${HEROART}</div></section>
+  <div class="toolbar momtoolbar">${canDictate ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
     <div class="menu"><button class="btn" data-menu>${ic('more')}Mais${ic('chev', 'sm')}</button>
       <div class="pop">
         <button data-dup-moment="${m.id}">${ic('copy')}<span>Copiar para outras turmas</span></button>
@@ -1979,7 +1978,9 @@ function momentHTML() {
         <button data-results="${m.id}">${ic('grid')}<span>Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</span></button>
       </div>
     </div></div>
-  ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>${qMode ? '' : `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}O ditado por voz («Ditar notas») só está disponível na vista «Por questão».</p>`}` : ''}
+  <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : '<span></span>'}
+    <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></div>
+  ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}O ditado por voz («Ditar notas») só está disponível na vista «Por questão».</p>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
@@ -3464,7 +3465,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.71';
+const PAUTA_VERSAO = '3.9.72';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3636,6 +3637,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Cabeçalho: corrigido um espaço em creme que ficava à direita em ecrãs largos — a fotografia do cabeçalho passa a ocupar sempre toda a largura do ecrã. Momentos de avaliação: os separadores «1.º período», «2.º período» e «3.º período» sobem, ficando alinhados com a ponta da fitinha laranja (menos espaço vazio por baixo). Correção de um momento: a linha «Verificar correção»/«Mais» sobe para debaixo da fitinha (que passa por cima dela) e «Concluir correção»/«Reabrir correção» + «Editar» passam para a mesma linha de «Grelha completa»/«Por questão», alinhados à direita.',
   'Momentos de avaliação: corrigido o ícone de «Apresentações orais» (no plural, com «ões», não estava a ser reconhecido e usava o ícone de testes).',
   'Momentos de avaliação: novos ícones (testes, leitura, oral, escrita, apresentação oral), agora usando os desenhos originais tal como foram enviados, só recolorados a verde escuro — sem vetorização, por isso ficam nítidos.',
   'Momentos de avaliação: corrigido o ícone das apresentações orais (pessoa a apontar para o quadro) — tinha ficado trocado com outro desenho.',
