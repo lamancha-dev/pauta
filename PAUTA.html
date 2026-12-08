@@ -273,7 +273,7 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .wbox{display:inline-flex;align-items:center;gap:4px}.wbox input{width:74px;height:38px;border:1px solid #cfdad5;border-radius:8px;text-align:center}.wbox span{color:var(--graph)}
 .levels-cfg{display:flex;gap:14px;flex-wrap:wrap}.danger-zone h2{color:var(--bad)}
 .logo-row{display:flex;align-items:center;gap:12px;margin-top:14px}.logo-row img{height:54px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}.nologo{color:var(--graph);font-size:13px}
-.help{max-width:78ch}.help .steps{padding-left:22px}.help li{margin:0 0 12px}.help h2{font-size:21px;margin:28px 0 8px}
+.help .steps{padding-left:22px}.help li{margin:0 0 12px}.help h2{font-size:21px;margin:28px 0 8px}.help .accbody p,.help .alert p{max-width:78ch}
 .helpgrid{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start;margin-bottom:22px}
 .onb{list-style:none;margin:18px 0 22px;padding:0}
 .onb li{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line2)}
@@ -3387,7 +3387,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.56';
+const PAUTA_VERSAO = '3.9.57';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3559,6 +3559,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página de ajuda: o bloco «Nunca usou a PAUTA?» e a lista «Todas as situações, em detalhe» deixam de ficar numa caixa estreita, alinhada à esquerda — passam a ocupar a largura toda, tal como o bloco «Da primeira turma ao primeiro teste» acima.',
   'Corrigido o espaço entre o cabeçalho e a informação: na Sala de estudo, Apoios, Comparar turmas e Definições estava colado (sem espaço nenhum); nas turmas, com o seletor de período (1.º/2.º/3.º período), estava maior do que nas outras páginas. Agora é sempre a mesma medida em qualquer página.',
   'Página de ajuda: a lista «Todas as situações, em detalhe» passa a usar o mesmo estilo numerado (01, 02, 03...) do bloco «Da primeira turma ao primeiro teste», num único retângulo, continuando em acordeão (clique no título para abrir).',
   'Cabeçalhos com fotografia do livro (Início, turmas, correção de cada momento, Apoios, Sala de estudo, Ajuda): o livro fica sempre encostado ao fundo e à direita do cabeçalho, com a fitinha a sair sempre por cima do conteúdo — e passa a haver sempre um espaço entre o cabeçalho e o início da informação. Corrigido também o cartão de Apoios e de Sala de estudo, que tinha um canto reto e os outros três arredondados.',
