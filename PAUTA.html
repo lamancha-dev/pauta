@@ -1930,7 +1930,7 @@ function pt2num(s) {
   return ok ? total : null;
 }
 function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.'); }
-const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false };
+const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false, timer: null, lastInterim: '' };
 let LAST_K = null;   // última pergunta/domínio onde o professor teve o cursor, na grelha completa (para o botão «Por questão» saber onde continuar)
 document.addEventListener('focusin', e => { if (e.target?.dataset?.k) LAST_K = e.target.dataset.k;
   const cell = e.target.closest?.('#gradeTable td[data-col]'); const tbl = document.getElementById('gradeTable');
@@ -1954,7 +1954,7 @@ function ditarPanel(txt) {
 }
 function ditarPanelOff() { const d = $('#ditarPanel'); if (d) d.remove(); }
 function toggleDitado() {
-  if (DICT.on) { DICT.on = false; try { DICT.rec && DICT.rec.stop(); } catch (e) { } ditarPanelOff(); return; }
+  if (DICT.on) { DICT.on = false; clearTimeout(DICT.timer); DICT.lastInterim = ''; try { DICT.rec && DICT.rec.stop(); } catch (e) { } ditarPanelOff(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('O ditado por voz só funciona no Google Chrome, com ligação à Internet.', 5000); return; }
   const c = cur(), m = curMoment(); if (!m) return;
@@ -1967,8 +1967,13 @@ function toggleDitado() {
   rec.onresult = e => {
     let interim = '', fin = '';
     for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript + ' '; else interim += r[0].transcript; }
-    if (interim) ditarPanel(interim);
-    if (fin.trim()) { processarDitado(fin.trim()); ditarPanel('A ouvir…'); }
+    clearTimeout(DICT.timer);
+    if (fin.trim()) { DICT.lastInterim = ''; processarDitado(fin.trim()); ditarPanel('A ouvir…'); return; }
+    if (interim.trim()) {
+      ditarPanel(interim); DICT.lastInterim = interim.trim();
+      // o Chrome, em português, às vezes nunca marca o resultado como "final" numa frase curta — ao fim de uma pausa, processa-se na mesma o que já foi dito.
+      DICT.timer = setTimeout(() => { if (DICT.lastInterim) { const t = DICT.lastInterim; DICT.lastInterim = ''; processarDitado(t); ditarPanel('A ouvir…'); } }, 1200);
+    }
   };
   rec.onerror = ev => { if (ev.error === 'no-speech' || ev.error === 'aborted') return; toast('Ditado interrompido: ' + ev.error, 3500); };
   rec.onend = () => { if (DICT.on) { try { rec.start(); } catch (e) { } } };
@@ -1981,8 +1986,11 @@ function ditadoSlots(c, m) {
 }
 function processarDitado(texto) {
   const c = cur(), m = curMoment(); if (!m) return;
-  const words = texto.toLowerCase().replace(/[.!?]/g, ' ').replace(/,/g, ' ').split(/\s+/).filter(Boolean);
   const acoes = [];
+  // diga só o nome do domínio/pergunta (ex.: «educação literária, aluno número 2, 20 pontos»), sem precisar de dizer "domínio" antes
+  const normText = normLabel(texto);
+  for (const sl of ditadoSlots(c, m)) { if (sl.name && sl.name.length > 2 && normText.includes(normLabel(sl.name))) { DICT.qid = sl.id; DICT.qChanged = true; acoes.push(`${m.mode === 'perguntas' ? 'questão' : 'domínio'} ${sl.label}`); if (view.corrMode === 'questao') { view.qid = sl.id; render(); } break; } }
+  const words = texto.toLowerCase().replace(/[.!?]/g, ' ').replace(/,/g, ' ').split(/\s+/).filter(Boolean);
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
     if (w === 'questão' || w === 'questao' || w === 'pergunta' || w === 'domínio' || w === 'dominio') {
@@ -1999,6 +2007,12 @@ function processarDitado(texto) {
     if (w === 'número' || w === 'numero') {
       const n = pt2num(words[i + 1]);
       if (n !== null) { DICT.sn = n; DICT.qChanged = false; i++; }
+      continue;
+    }
+    if (w === 'aluno' || w === 'aluna') {
+      let j = i + 1; if (words[j] === 'número' || words[j] === 'numero') j++;
+      const n = pt2num(words[j]);
+      if (n !== null) { DICT.sn = n; DICT.qChanged = false; i = j; }
       continue;
     }
     if ((w === 'pontos' || w === 'ponto') && i > 0) {
@@ -2018,7 +2032,7 @@ function processarDitado(texto) {
       }
     }
   }
-  if (acoes.length) toast(acoes.join(' · '), 2600);
+  if (acoes.length) toast([...new Set(acoes)].join(' · '), 2600);
 }
 function questionModeHTML(c, m, students) {
   const D = id => c.domains.find(d => d.id === id);
@@ -3271,7 +3285,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.42';
+const PAUTA_VERSAO = '3.9.43';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3443,6 +3457,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido o «Ditar notas»: em testes com nota direta por domínio (não pergunta a pergunta), passa a aceitar dizer apenas o nome do domínio (ex.: «educação literária») em vez de ter de dizer «domínio número 1», e já não exige a palavra «número» antes do número do aluno. Também passa a lançar a nota mesmo quando o Chrome, em frases curtas, nunca chega a marcar o que disse como concluído.',
   'Repôs-se a fotografia no cabeçalho das turmas e trouxe-se também para o ecrã de correção de cada momento (teste, ficha, etc.) — as duas fotografias (livro aberto e livro creme) são agora a imagem de marca da PAUTA, usadas de forma consistente em todos os cabeçalhos.',
   'Cabeçalho das turmas (Momentos de avaliação, Pauta, Grelha, Sínteses, Balanço, Evolução, Alunos, Editar turma): deixa de ter a fotografia de fundo, passando a ser simples e uniforme com as restantes páginas de trabalho da PAUTA.',
   'Ecrã de entrada: os dois cartões (palavra-passe e fotografia) ficam unidos, sem intervalo entre eles, e a fotografia dos livros aparece com uma saturação mais natural.',
