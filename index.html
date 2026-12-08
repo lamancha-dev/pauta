@@ -52,7 +52,7 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 .pop button.danger,.pop button.danger .ic{color:var(--bad)}.pop hr{border:0;border-top:1px solid var(--line);margin:5px 6px}
 
 /* moldura */
-.top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px 0 18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--shadow-md)}
+.top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px 0 18px;background:#fff;border-bottom:2px solid var(--ink);box-shadow:var(--shadow-md)}
 .brand{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px}.brand svg{width:30px;height:30px}
 .brand b{display:block;font:600 24px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}.brand small{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);opacity:.6;margin-top:5px}.brand i,.glogo i{font-style:normal;color:var(--pen)}
 .topright{display:flex;align-items:center;gap:6px}
@@ -3170,7 +3170,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.30';
+const PAUTA_VERSAO = '3.9.31';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3342,6 +3342,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'A linha que separa o cabeçalho de topo do resto da página passa a ser bem visível (verde-escura), em vez do traço cinzento quase impercetível de antes.',
   'Corrigido: na nota por domínio (ex. Oralidade), a linha de um aluno sem nota ainda ficava muito mais alta do que as outras, sem razão — era um conflito interno dos estilos, já resolvido.',
   'Afinado o cabeçalho de topo («pauta.»): o símbolo fica um pouco mais pequeno e com mais espaço, e o texto «avaliação sem complicações» fica mais discreto e elegante.',
   'Em «Momentos de avaliação», os testes/trabalhos já corrigidos passam a ter um fundo esverdeado (com o quadrado das iniciais numa cor mais escura, para se destacar), o aviso do que falta corrigir fica discreto, no tom da página, e os testes ainda por corrigir ficam simples, sem o tom alaranjado de antes.',
