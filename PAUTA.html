@@ -180,13 +180,14 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hcfoot .hchev .ic{transform:rotate(-90deg);width:16px;height:16px}
 .hometitle{display:flex;align-items:center;gap:18px;margin:34px 0 20px}
 .hometitle h2{margin:0;flex:none;font:700 24px var(--serif);color:var(--ink);white-space:nowrap}
-.hometitle .hrline{flex:1;position:relative;height:1px;background:var(--line)}
-.hometitle .hrribbon{position:absolute;left:50%;top:-17px;transform:translateX(-50%);width:13px;height:22px;background:var(--pen);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:0 1px 3px #e8590c40}
+.hometitle .hrline{flex:1;height:1px;background:var(--line)}
 .hometitle .homeyear{flex:none;color:var(--ink3);font:600 13.5px var(--sans);white-space:nowrap}
-.hcards2{margin-top:0}
-.hcard2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:16px;padding:20px 22px;border-radius:18px;background:#fbfaf6;border:1px solid var(--line2);box-shadow:0 2px 10px #17211d0a;transition:transform .18s,box-shadow .18s}
+.hcards2{margin-top:0;grid-template-columns:repeat(4,1fr)}
+@media (max-width:1200px){.hcards2{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.hcards2{grid-template-columns:1fr}}
+.hcard2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:16px;padding:22px 20px;border-radius:16px;background:#fbfaf6;border:1px solid var(--line2);box-shadow:0 2px 10px #17211d0a;transition:transform .18s,box-shadow .18s}
 .hcard2:hover{box-shadow:var(--shadow-md);transform:translateY(-3px)}
-.hcletter{flex:none;width:64px;height:64px;border-radius:12px;background:#d8e2d8;color:#1b4a3f;display:flex;align-items:center;justify-content:center;font:italic 700 34px var(--serif)}
+.hcletter{flex:none;width:68px;height:68px;border-radius:10px;background:#d8e2d8;color:#1b4a3f;display:flex;align-items:center;justify-content:center;font:italic 700 36px var(--serif)}
 .hcbody2{flex:1;min-width:0;display:flex;flex-direction:column}
 .hctoprow{display:flex;align-items:center;gap:10px}
 .hcname2{flex:1;min-width:0;font:700 21px var(--serif);color:var(--ink);letter-spacing:-.01em}
@@ -1616,7 +1617,7 @@ function homeHTML() {
   if (!cls.length) return `<section class="hero herohome hero-home"><div><h1>Olá${name}.</h1><p>Comece por criar uma turma. Demora menos de um minuto.</p><div class="herobar"></div></div>${HEROART}</section>
     <div class="empty">${ic('users', 'big')}<h2>Ainda não tem turmas</h2><p>Crie a turma, cole a lista de alunos e está pronta para lançar a primeira avaliação.</p><button class="btn primary lg" data-new-class>${ic('plus')}Criar a primeira turma</button>${hasFolderAPI() && !LOCAL ? `<p class="hint" style="margin-top:18px">Já tem turmas numa pen ou noutro computador?</p><button class="btn" data-data="open">${ic('usb')}Abrir as minhas turmas da pen</button>` : ''}${archN ? `<p class="hint" style="margin-top:18px">Tem ${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'}.</p><button class="btn" data-go="arquivadas">${ic('open')}Ver turmas arquivadas</button>` : ''}</div>`;
   return `<section class="hero herohome hero-home"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p><div class="herobar"></div></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button>${HEROART}</section>
-  <div class="hometitle"><h2>As minhas turmas</h2><span class="hrline"><span class="hrribbon"></span></span><span class="homeyear">${esc(anoLetivo())}</span></div>
+  <div class="hometitle"><h2>As minhas turmas</h2><span class="hrline"></span><span class="homeyear">${esc(anoLetivo())}</span></div>
   <div class="cards hcards2">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
     const letter = classBadge(c.name).letter;
@@ -3490,7 +3491,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.74';
+const PAUTA_VERSAO = '3.9.75';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3662,6 +3663,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página inicial: os cartões das turmas ficam lado a lado em 4 (maiores), e a pontinha de fita a mais que tinha aparecido na linha de «As minhas turmas» foi retirada.',
   'Página inicial: novo design dos cartões das turmas — a capa de caderno dá lugar a um quadrado verde-claro com a letra da turma, o nome e a disciplina ao lado, e o número de alunos e de momentos de avaliação por baixo. Título «As minhas turmas» com uma linha decorativa e o ano letivo à direita.',
   'Sala de estudo: o quadrado laranja que repetia o nome da turma foi substituído pelo ícone do livro da PAUTA.',
   'Cabeçalho: corrigido um espaço em creme que ficava à direita em ecrãs largos — a fotografia do cabeçalho passa a ocupar sempre toda a largura do ecrã. Momentos de avaliação: os separadores «1.º período», «2.º período» e «3.º período» sobem, ficando alinhados com a ponta da fitinha laranja (menos espaço vazio por baixo). Correção de um momento: a linha «Verificar correção»/«Mais» sobe para debaixo da fitinha (que passa por cima dela) e «Concluir correção»/«Reabrir correção» + «Editar» passam para a mesma linha de «Grelha completa»/«Por questão», alinhados à direita.',
