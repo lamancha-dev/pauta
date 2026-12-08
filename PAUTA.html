@@ -185,14 +185,14 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hcards2{margin-top:0;grid-template-columns:repeat(4,1fr)}
 @media (max-width:1200px){.hcards2{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.hcards2{grid-template-columns:1fr}}
-.hcard2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:16px;padding:22px 20px;border-radius:16px;background:#fbfaf6;border:1px solid var(--line2);box-shadow:0 2px 10px #17211d0a;transition:transform .18s,box-shadow .18s}
+.hcard2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:stretch;gap:0;border-radius:10px;background:#fbfaf6;border:1px solid var(--line2);box-shadow:0 2px 10px #17211d0a;transition:transform .18s,box-shadow .18s;overflow:hidden}
 .hcard2:hover{box-shadow:var(--shadow-md);transform:translateY(-3px)}
-.hcletter{flex:none;width:68px;height:68px;border-radius:10px;background:#d8e2d8;color:#1b4a3f;display:flex;align-items:center;justify-content:center;font:italic 700 36px var(--serif)}
-.hcbody2{flex:1;min-width:0;display:flex;flex-direction:column}
+.hcletter{flex:none;width:34%;min-width:72px;background:#d7e2d5;color:#1b4a3f;display:flex;align-items:center;justify-content:center;font:italic 700 52px var(--serif)}
+.hcbody2{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:16px 18px;gap:2px}
 .hctoprow{display:flex;align-items:center;gap:10px}
-.hcname2{flex:1;min-width:0;font:700 21px var(--serif);color:var(--ink);letter-spacing:-.01em}
+.hcname2{flex:1;min-width:0;font:700 20px var(--serif);color:var(--ink);letter-spacing:-.01em}
 .hchev2{flex:none;color:var(--ink3)}.hchev2 .ic{width:16px;height:16px}
-.hcsub2{margin-top:2px;font:italic 500 14.5px var(--serif);color:var(--ink3)}
+.hcsub2{font:italic 500 14px var(--serif);color:var(--ink3)}
 .hcmeta2{display:flex;align-items:center;gap:7px;margin-top:10px;font:600 12.5px var(--sans);color:var(--ink3)}
 .hcmeta2 span{display:flex;align-items:center;gap:5px}
 .hcmeta2 .ic{width:14px;height:14px}
@@ -3491,7 +3491,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.75';
+const PAUTA_VERSAO = '3.9.76';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3663,6 +3663,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página inicial: cartões das turmas corrigidos — cantos quase retos (não arredondados), o quadrado verde passa a ser um retângulo que ocupa toda a altura do cartão (encostado, sem espaço à volta) e a letra fica muito maior.',
   'Página inicial: os cartões das turmas ficam lado a lado em 4 (maiores), e a pontinha de fita a mais que tinha aparecido na linha de «As minhas turmas» foi retirada.',
   'Página inicial: novo design dos cartões das turmas — a capa de caderno dá lugar a um quadrado verde-claro com a letra da turma, o nome e a disciplina ao lado, e o número de alunos e de momentos de avaliação por baixo. Título «As minhas turmas» com uma linha decorativa e o ano letivo à direita.',
   'Sala de estudo: o quadrado laranja que repetia o nome da turma foi substituído pelo ícone do livro da PAUTA.',
