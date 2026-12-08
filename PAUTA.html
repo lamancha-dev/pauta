@@ -296,17 +296,18 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .tip h3 .ic{width:16px;height:16px;color:var(--ok)}
 .tip p{margin:0;font-size:13px;color:#2f4a40}
 @media (max-width:860px){.helpgrid{grid-template-columns:1fr}}
-.accgroup{margin:28px 0 8px;font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--pen)}
-.accgroup:first-of-type{margin-top:18px}
-.helpacc{border:1px solid var(--line2);border-radius:12px;margin-bottom:8px;overflow:hidden}
-.helpacc summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.accgroup{margin:26px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--pen)}
+.accgroup:first-of-type{margin-top:4px}
+.helpacc{border:0;border-top:1px solid var(--line2);border-radius:0;margin:0}
+.accgroup+.helpacc{border-top:0}
+.helpacc summary{list-style:none;cursor:pointer;padding:16px 2px;display:flex;align-items:flex-start;gap:16px}
 .helpacc summary::-webkit-details-marker{display:none}
-.helpacc summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(-45deg);transition:transform .15s}
+.helpacc summary b.accnum{flex:none;min-width:34px;font:800 26px var(--serif);color:var(--pen);line-height:1.2}
+.helpacc summary span.acctitle{flex:1 1 auto;font-weight:700;font-size:15.5px;padding-top:4px;color:var(--ink)}
+.helpacc summary::after{content:'';flex:none;align-self:center;width:9px;height:9px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(-45deg);transition:transform .15s}
 .helpacc[open] summary::after{transform:rotate(45deg)}
-.helpacc[open] summary{border-bottom:1px solid var(--line2)}
-.helpacc .accbody{padding:4px 18px 16px;font-size:14px;color:var(--ink2)}
+.helpacc .accbody{padding:0 2px 22px 50px;font-size:14px;color:var(--ink2)}
 .helpacc .accbody p{margin:8px 0}
-.helpacc:target,.helpacc[open]{background:#fff}
 .drow .rubchk{opacity:.4;transition:opacity .12s}.drow .rubchk:has(input:checked),.drow:hover .rubchk{opacity:1}
 .oralrub{max-width:720px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fbfcfb}
 .oralrubh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.oralrubh .orname{flex:1;height:38px;border:1px solid #cfdad5;border-radius:8px;padding:0 10px;font-weight:600;font-size:15px}
@@ -2700,15 +2701,15 @@ function helpHTML() {
   <p class="hint">Clique num título para abrir, ou use a pesquisa à direita para ir direto ao que precisa.</p>
 
   <h3 class="accgroup">Turmas e alunos</h3>
-  <details class="helpacc" id="passo-turma"><summary>Criar a turma</summary><div class="accbody">
+  <details class="helpacc" id="passo-turma"><summary><b class="accnum">01</b><span class="acctitle">Criar a turma</span></summary><div class="accbody">
   <p>Crie a turma e escolha o nível: 2.º ou 3.º ciclo (níveis 1–5, cotações de 0 a 100 pontos), secundário (0–20, cotações de 0 a 200) ou ensino profissional (módulos/UFCD de 0 a 20, cotações de 0 a 200). Os domínios e pesos vêm preenchidos; ajuste-os em «Editar turma» (têm de somar 100%).</p>
   </div></details>
-  <details class="helpacc" id="passo-alunos"><summary>Adicionar os alunos</summary><div class="accbody">
+  <details class="helpacc" id="passo-alunos"><summary><b class="accnum">02</b><span class="acctitle">Adicionar os alunos</span></summary><div class="accbody">
   <p>Em «Alunos», cole a lista (um nome por linha, com ou sem número) ou importe um ficheiro Word, Excel ou PDF.</p>
   </div></details>
 
   <h3 class="accgroup">Testes e correção</h3>
-  <details class="helpacc" id="passo-momento"><summary>Lançar as notas de um teste ou trabalho</summary><div class="accbody">
+  <details class="helpacc" id="passo-momento"><summary><b class="accnum">03</b><span class="acctitle">Lançar as notas de um teste ou trabalho</span></summary><div class="accbody">
   <ol class="steps">
     <li>Crie um <b>momento de avaliação</b> (teste, trabalho…) e escolha como vai corrigir:
       <ul><li><b>Pergunta a pergunta</b>: define as cotações de cada domínio (até 100 pontos no 3.º ciclo; até 200 no secundário e no profissional) e introduz os pontos de cada aluno.</li>
@@ -2719,7 +2720,7 @@ function helpHTML() {
     <li><b>Excel</b>: cada momento tem o seu Excel (perguntas, domínios, % e valores). A pauta do período também.</li>
   </ol>
   </div></details>
-  <details class="helpacc" id="passo-oralidade"><summary>Avaliar uma apresentação oral (grelha de oralidade)</summary><div class="accbody">
+  <details class="helpacc" id="passo-oralidade"><summary><b class="accnum">04</b><span class="acctitle">Avaliar uma apresentação oral (grelha de oralidade)</span></summary><div class="accbody">
   <ol class="steps">
     <li>Em «Editar turma» → «Grelhas de oralidade», crie uma grelha com os seus critérios (ex.: Correção linguística, Fluência, Organização do discurso…), cada um com o seu peso (têm de somar 100%).</li>
     <li>Crie o momento de avaliação para a oralidade escolhendo <b>«Só a nota de cada domínio»</b> (não «Pergunta a pergunta» — só nesse modo aparece a opção da grelha).</li>
@@ -2728,7 +2729,7 @@ function helpHTML() {
     <li>A «Grelha em branco» desse momento já sai com uma coluna por critério, pronta a imprimir com os logótipos da escola, do professor e da PAUTA.</li>
   </ol>
   </div></details>
-  <details class="helpacc" id="passo-semtestes"><summary>Lançar domínios sem criar testes (ex.: Atitudes)</summary><div class="accbody">
+  <details class="helpacc" id="passo-semtestes"><summary><b class="accnum">05</b><span class="acctitle">Lançar domínios sem criar testes (ex.: Atitudes)</span></summary><div class="accbody">
   <ol class="steps">
     <li>Em «Editar turma» → «Domínios e pesos», marque o domínio (ex.: Atitudes) como <b>«Sem testes (nota na pauta)»</b>.</li>
     <li>Deixa de pedir a criação de momentos de avaliação para esse domínio; se já tinha notas lançadas em testes antigos, a PAUTA aproveita-as automaticamente.</li>
@@ -2736,31 +2737,31 @@ function helpHTML() {
     <li>Se a escola subdivide esse domínio em vários critérios (ex.: Responsabilidade 50% + Participação 50%), acrescente-os na mesma secção de «Editar turma»; na pauta aparece então um botão «Critérios» para classificar cada um, em vez de uma nota única.</li>
   </ol>
   </div></details>
-  <details class="helpacc" id="passo-escrita"><summary>Corrigir a Escrita (Português) com a rubrica</summary><div class="accbody">
+  <details class="helpacc" id="passo-escrita"><summary><b class="accnum">06</b><span class="acctitle">Corrigir a Escrita (Português) com a rubrica</span></summary><div class="accbody">
   <p>Marque a pergunta como «texto corrigido com a rubrica». Em cada aluno clica no nível de cada parâmetro e escreve o número de erros; a PAUTA aplica os critérios do Exame 639 (secundário) ou da Prova Final 91 (9.º ano) e converte para a cotação.</p>
   </div></details>
-  <details class="helpacc" id="passo-imprimir"><summary>Imprimir para corrigir em papel</summary><div class="accbody">
+  <details class="helpacc" id="passo-imprimir"><summary><b class="accnum">07</b><span class="acctitle">Imprimir para corrigir em papel</span></summary><div class="accbody">
   <p>Dentro do momento de avaliação, clique em <b>«Grelha em branco»</b>: imprime os nomes dos alunos, as perguntas (ou os critérios da grelha de oralidade) e as cotações, com os logótipos e linhas para até 30 alunos.</p>
   </div></details>
-  <details class="helpacc" id="passo-suspeita"><summary>Nota destacada a amarelo (possível engano)</summary><div class="accbody">
+  <details class="helpacc" id="passo-suspeita"><summary><b class="accnum">08</b><span class="acctitle">Nota destacada a amarelo (possível engano)</span></summary><div class="accbody">
   <p>Ao lançar notas, se escrever um valor muito diferente dos outros alunos nesse mesmo teste ou pergunta, a caixa fica destacada a amarelo com o aviso «Esta nota está muito diferente das dos outros alunos neste item». Não impede de gravar — é só um alerta para confirmar que não trocou os números (ex.: escreveu 18 em vez de 8). Se a nota estiver mesmo certa, não precisa de fazer nada; o destaque desaparece se a corrigir.</p>
   </div></details>
-  <details class="helpacc" id="passo-ditado"><summary>Lançar notas a ditar, por voz</summary><div class="accbody">
+  <details class="helpacc" id="passo-ditado"><summary><b class="accnum">09</b><span class="acctitle">Lançar notas a ditar, por voz</span></summary><div class="accbody">
   <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (numa grelha por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir.</p>
   </div></details>
-  <details class="helpacc" id="passo-verificar"><summary>Ver depressa o que falta corrigir</summary><div class="accbody">
+  <details class="helpacc" id="passo-verificar"><summary><b class="accnum">10</b><span class="acctitle">Ver depressa o que falta corrigir</span></summary><div class="accbody">
   <p>Dentro de um momento de avaliação, o botão «Verificar correção» mostra a lista de tudo o que ainda não tem nota, aluno a aluno e pergunta a pergunta (sem contar os alunos marcados como falta) — clique num item da lista para ir direto a essa célula.</p>
   </div></details>
 
   <h3 class="accgroup">Pautas e períodos</h3>
-  <details class="helpacc" id="passo-pauta"><summary>Pauta do período e classificação final</summary><div class="accbody">
+  <details class="helpacc" id="passo-pauta"><summary><b class="accnum">11</b><span class="acctitle">Pauta do período e classificação final</span></summary><div class="accbody">
   <p><b>Pauta do período</b>: mostra, por domínio, a nota de cada momento, a média e o valor ponderado pelo peso; depois a proposta em 20 e em % (e o nível). À direita regista a <b>autoavaliação</b>, a <b>classificação final</b> que decide (pode ser diferente da proposta) e <b>observações</b>. Imprime em A4 com 30 linhas.</p>
   <p><b>Como é calculada</b>: nota do domínio no período = média das notas desse domínio nos momentos do período (um momento «a dobrar» conta duas vezes). Classificação = soma de (nota do domínio × peso). Exemplo: Leitura 15 × 20% + Escrita 12 × 25% + … Se um domínio ainda não tiver notas, os pesos dos restantes são redistribuídos e a pauta avisa. No 3.º ciclo o nível resulta da percentagem (limiares em «Editar turma»).</p>
   </div></details>
-  <details class="helpacc" id="passo-explicar"><summary>Explicar uma nota e simular o que falta</summary><div class="accbody">
+  <details class="helpacc" id="passo-explicar"><summary><b class="accnum">12</b><span class="acctitle">Explicar uma nota e simular o que falta</span></summary><div class="accbody">
   <p>Na «Pauta do período», ao lado de cada aluno há um botão ${ic('help')} (<b>Explicar esta nota</b>). Abre uma janela com a classificação explicada em linguagem simples, domínio a domínio (com o peso e a nota de cada um, e quais ainda não têm nota). Mais abaixo, escolha um domínio e a nota final que pretende atingir, e carregue em «Calcular»: a PAUTA diz quanto precisa nesse domínio para lá chegar, mantendo os outros como estão — ou avisa se já está garantido, ou se não é possível só com esse domínio.</p>
   </div></details>
-  <details class="helpacc" id="passo-fechar"><summary>Fechar e reabrir o período</summary><div class="accbody">
+  <details class="helpacc" id="passo-fechar"><summary><b class="accnum">13</b><span class="acctitle">Fechar e reabrir o período</span></summary><div class="accbody">
   <ol class="steps">
     <li>Na «Pauta do período», o botão <b>«Fechar período»</b> mostra primeiro uma lista de verificação: notas em falta, domínios com pouca evidência (menos de 2 avaliações), alunos sem classificação final decidida e sínteses descritivas por concluir. Pode corrigir o que falta ou fechar mesmo assim.</li>
     <li>Com o período fechado, as notas e a classificação final ficam bloqueadas, para não serem alteradas por engano mais tarde.</li>
@@ -2768,33 +2769,33 @@ function helpHTML() {
     <li>O botão <b>«Histórico»</b> mostra sempre quando cada período foi fechado e reaberto nesta turma.</li>
   </ol>
   </div></details>
-  <details class="helpacc" id="passo-sinteses"><summary>Sínteses e relatórios do período</summary><div class="accbody">
+  <details class="helpacc" id="passo-sinteses"><summary><b class="accnum">14</b><span class="acctitle">Sínteses e relatórios do período</span></summary><div class="accbody">
   <p>No separador «Sínteses» da turma, escolha as frases de cada aluno em cada período; a PAUTA sugere as do aproveitamento, da evolução e dos domínios a partir das notas. Marque as <b>medidas universais</b> e as estratégias que usou. O texto escreve-se sozinho, pode corrigi-lo à mão e copiá-lo para o Inovar. Imprime e exporta para Excel.</p>
   </div></details>
-  <details class="helpacc" id="passo-balanco"><summary>Balanço da turma</summary><div class="accbody">
+  <details class="helpacc" id="passo-balanco"><summary><b class="accnum">15</b><span class="acctitle">Balanço da turma</span></summary><div class="accbody">
   <p>No separador «Balanço da turma»: os números do período (positivas, média, domínios) e frases pré-feitas para o balanço que entrega nos conselhos de turma.</p>
   </div></details>
-  <details class="helpacc" id="passo-grelhafinal"><summary>Grelha final · 3.º ciclo</summary><div class="accbody">
+  <details class="helpacc" id="passo-grelhafinal"><summary><b class="accnum">16</b><span class="acctitle">Grelha final · 3.º ciclo</span></summary><div class="accbody">
   <p>No separador da turma, reúne sozinha todos os alunos e avaliações, mostra o resultado de cada domínio, a percentagem global, a proposta de nível (1 a 5) e a evolução de período para período. O professor valida a proposta ou ajusta o nível; cada alteração fica registada. Exporta para Excel e PDF.</p>
   </div></details>
-  <details class="helpacc" id="passo-profissional"><summary>Ensino profissional (módulos/UFCD)</summary><div class="accbody">
+  <details class="helpacc" id="passo-profissional"><summary><b class="accnum">17</b><span class="acctitle">Ensino profissional (módulos/UFCD)</span></summary><div class="accbody">
   <p>Em «Editar turma» indique os módulos/UFCD da disciplina; cada momento de avaliação pertence a um módulo. A <b>Grelha final · Profissional</b> calcula a classificação de cada módulo (0 a 20) com os domínios e pesos da turma, mostra os módulos concluídos, não concluídos e em avaliação, o percurso de cada aluno e a grelha global da turma. Exporta para Excel e PDF.</p>
   </div></details>
-  <details class="helpacc" id="passo-grelhaescola"><summary>Usar a grelha de critérios da escola</summary><div class="accbody">
+  <details class="helpacc" id="passo-grelhaescola"><summary><b class="accnum">18</b><span class="acctitle">Usar a grelha de critérios da escola</span></summary><div class="accbody">
   <p>Em «Editar turma», «Importar grelha da escola» lê os domínios e as percentagens de um Excel, Word ou PDF. Num Excel, encontra também os testes e trabalhos (as perguntas, as cotações e o domínio de cada pergunta) e cria-os na turma, prontos a corrigir. Confirma tudo antes de aplicar e pode usar a mesma grelha noutras turmas.</p>
   </div></details>
-  <details class="helpacc" id="passo-comparar"><summary>Comparar turmas</summary><div class="accbody">
+  <details class="helpacc" id="passo-comparar"><summary><b class="accnum">19</b><span class="acctitle">Comparar turmas</span></summary><div class="accbody">
   <p>Em «Comparar turmas» (precisa de, pelo menos, duas turmas, sem ser de ensino profissional), escolha o período e veja lado a lado a % de positivas e o domínio mais forte/mais fraco de cada turma e, mais abaixo, a comparação domínio a domínio entre todas as turmas — os domínios com o mesmo nome ficam juntos na mesma linha, ordenados do mais fraco para o mais forte.</p>
   </div></details>
 
   <h3 class="accgroup">Gravação e dados</h3>
-  <details class="helpacc" id="passo-anular"><summary>Anular e Refazer</summary><div class="accbody">
+  <details class="helpacc" id="passo-anular"><summary><b class="accnum">20</b><span class="acctitle">Anular e Refazer</span></summary><div class="accbody">
   <p>O botão «Anular», no topo, desfaz a última alteração (também com Ctrl+Z). Pode carregar várias vezes seguidas. «Refazer» (Ctrl+Y) volta a pôr o que anulou. Dentro de um campo de texto, o Ctrl+Z desfaz só o que escreveu nesse campo.</p>
   </div></details>
-  <details class="helpacc" id="passo-pen"><summary>Guardar e levar para outro computador</summary><div class="accbody">
+  <details class="helpacc" id="passo-pen"><summary><b class="accnum">21</b><span class="acctitle">Guardar e levar para outro computador</span></summary><div class="accbody">
   <p>Tudo fica guardado automaticamente, cifrado com a sua palavra-passe, neste computador. Para usar noutro computador: «Os meus dados → Guardar também numa pen». Noutro computador abra o PAUTA.html da pen e escolha «Abrir os meus dados». Daí em diante a pen sincroniza sozinha: ao abrir a PAUTA com a pen ligada, ou quando a ligar mais tarde, fica tudo igual nos dois sítios. O botão «Atualizar» (no topo) sincroniza na hora. Sem a palavra-passe ninguém consegue ler os dados — nem a própria PAUTA consegue recuperá-la.</p>
   </div></details>
-  <details class="helpacc" id="passo-apoios"><summary>Apoios (frequência obrigatória)</summary><div class="accbody">
+  <details class="helpacc" id="passo-apoios"><summary><b class="accnum">22</b><span class="acctitle">Apoios (frequência obrigatória)</span></summary><div class="accbody">
   <ol class="steps">
     <li>No menu lateral, em «Apoios», crie um novo apoio e dê-lhe um nome (ex.: «Apoio ao 9.º X»).</li>
     <li>Junte os alunos: escolha de uma turma já criada ou escreva/cole a lista diretamente.</li>
@@ -2802,7 +2803,7 @@ function helpHTML() {
     <li>No fundo da página, o resumo de assiduidade mostra as presenças, as faltas e a % de cada aluno, com as datas em que foi — pode imprimir este relatório.</li>
   </ol>
   </div></details>
-  <details class="helpacc" id="passo-estudo"><summary>Sala de estudo (frequência facultativa)</summary><div class="accbody">
+  <details class="helpacc" id="passo-estudo"><summary><b class="accnum">23</b><span class="acctitle">Sala de estudo (frequência facultativa)</span></summary><div class="accbody">
   <p>Em «Sala de estudo», escolha a data da sessão e marque quem esteve presente — abra cada turma (ou «Alunos externos», para alunos que não são seus) e assinale-os. O resumo de presenças, por turma, mostra quantas vezes cada aluno foi e em que datas; pode imprimir um relatório por turma.</p>
   </div></details>
   </section>`;
@@ -3384,7 +3385,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.54';
+const PAUTA_VERSAO = '3.9.55';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3556,6 +3557,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página de ajuda: a lista «Todas as situações, em detalhe» passa a usar o mesmo estilo numerado (01, 02, 03...) do bloco «Da primeira turma ao primeiro teste», num único retângulo, continuando em acordeão (clique no título para abrir).',
   'Cabeçalhos com fotografia do livro (Início, turmas, correção de cada momento, Apoios, Sala de estudo, Ajuda): o livro fica sempre encostado ao fundo e à direita do cabeçalho, com a fitinha a sair sempre por cima do conteúdo — e passa a haver sempre um espaço entre o cabeçalho e o início da informação. Corrigido também o cartão de Apoios e de Sala de estudo, que tinha um canto reto e os outros três arredondados.',
   'Página de ajuda: a lista detalhada com todas as situações passa a aparecer organizada por temas, em acordeão (fechada por predefinição) — clique num título para abrir, ou use a pesquisa ou os temas à direita para ir diretamente ao que precisa.',
   'Cartões das turmas: o texto deixa de ficar em cima da lombada do livro (passa mais para a direita) e os cantos ficam menos arredondados.',
