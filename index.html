@@ -53,8 +53,8 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 
 /* moldura */
 .top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px 0 18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--shadow-md)}
-.brand{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px}.brand svg{width:34px;height:34px}
-.brand b{display:block;font:600 25px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}.brand small{display:block;font-size:11px;color:var(--graph);margin-top:3px}.brand i,.glogo i{font-style:normal;color:var(--pen)}
+.brand{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px}.brand svg{width:30px;height:30px}
+.brand b{display:block;font:600 24px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}.brand small{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);opacity:.6;margin-top:5px}.brand i,.glogo i{font-style:normal;color:var(--pen)}
 .topright{display:flex;align-items:center;gap:6px}
 .topright .btn{border-color:transparent;background:transparent;box-shadow:none}
 .topright .btn:hover{background:var(--mark2);border-color:transparent;box-shadow:none;transform:none}
@@ -148,7 +148,7 @@ table.grade{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5p
 .grade td.in{padding:3px 4px}
 .grade input[data-s]{width:62px;height:38px;text-align:center;border:0;border-bottom:2px solid #a9c2b6;border-radius:6px 6px 0 0;background:#f3f8f5;font-weight:700;font-size:14.5px;color:var(--ink)}
 .grade input[data-s]:focus{outline:none;border-bottom-color:var(--pen);background:#fff6ef;box-shadow:0 0 0 2px var(--pen3),inset 0 -2px 0 var(--pen);position:relative;z-index:1}
-.grade input[data-s].empty{background:#fafbfa;border-bottom-style:dashed;border-bottom-color:#c3d2c9}
+.grade input[data-s].unfilled{background:#fafbfa;border-bottom-style:dashed;border-bottom-color:#c3d2c9}
 .grade tbody tr:has(input[data-s]:focus) td{background:#fbf4ea}
 .grade tbody tr:has(input[data-s]:focus) td.nm{background:#fbf4ea}
 .grade tbody tr:has(input[data-s]:focus) td.dt,.grade tbody tr:has(input[data-s]:focus) td.n{background:#f6ebdd}
@@ -1769,14 +1769,14 @@ function momentHTML() {
     const ab = isAbsent(m, s.id); let cells = '';
     if (m.mode === 'perguntas') {
       for (const id of ids) {
-        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' empty' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
+        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
         cells += `<td class="dt" data-dt="${s.id}|${id}"></td>`;
       }
     } else {
       for (const id of ids) {
         const max = m.scale || 200;
         const orId = m.oralRubric?.[id]; const rub = orId && oralRubrics(c).find(r => r.id === orId);
-        cells += `<td class="in wide" data-col="${id}"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" class="${scoreOf(m, s.id, id) === null ? 'empty' : ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
+        cells += `<td class="in wide" data-col="${id}"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" class="${scoreOf(m, s.id, id) === null ? 'unfilled' : ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
       }
     }
     return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
@@ -2017,7 +2017,7 @@ function onGradeInput(t) {
     if (others.length >= 3) { const avgOthers = sum(others) / others.length; if (Math.abs(v - avgOthers) / max > 0.5) suspect = true; }
   }
   t.classList.toggle('suspect', suspect);
-  t.classList.toggle('empty', v === null);
+  t.classList.toggle('unfilled', v === null);
   t.title = suspect ? 'Esta nota está muito diferente das dos outros alunos neste item — confirme se não trocou os números.' : '';
   updateRow(c, m, sid); updateFoot(c, m); changed();
 }
@@ -3170,7 +3170,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.29';
+const PAUTA_VERSAO = '3.9.30';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3342,6 +3342,8 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido: na nota por domínio (ex. Oralidade), a linha de um aluno sem nota ainda ficava muito mais alta do que as outras, sem razão — era um conflito interno dos estilos, já resolvido.',
+  'Afinado o cabeçalho de topo («pauta.»): o símbolo fica um pouco mais pequeno e com mais espaço, e o texto «avaliação sem complicações» fica mais discreto e elegante.',
   'Em «Momentos de avaliação», os testes/trabalhos já corrigidos passam a ter um fundo esverdeado (com o quadrado das iniciais numa cor mais escura, para se destacar), o aviso do que falta corrigir fica discreto, no tom da página, e os testes ainda por corrigir ficam simples, sem o tom alaranjado de antes.',
   'Trocado o branco do símbolo junto à versão (menu lateral) por um verde mais próximo do fundo do menu, menos contrastante.',
   'Afinado o logótipo junto à versão, no fundo do menu lateral: fica só o símbolo (sem a palavra «pauta»), maior, seguido do pontinho laranja da marca e de «versão X.Y.Z», sem separadores a mais.',
