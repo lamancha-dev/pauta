@@ -11,7 +11,7 @@
   --mark:#e9eeec; --mark2:#f2f4f3; --leaf:#eef3ee;
   --graph:#636b65; --line:#e3e5e2; --line2:#eef0ee;
   --ok:#1e7f55; --warn:#a0620a; --bad:#b42318;
-  --top:62px; --side:236px; --r:16px;
+  --top:54px; --side:236px; --r:16px;
   --shadow-sm:0 1px 3px #17211d14, 0 1px 1px #17211d0d;
   --shadow-md:0 4px 14px #17211d17, 0 1px 3px #17211d0f;
   --shadow-lg:0 14px 32px #17211d20, 0 3px 8px #17211d14;
@@ -42,7 +42,7 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 .btn.icon{padding:0;width:38px}.btn.sm.icon{width:32px}.btn.xs.icon{width:28px}
 .link{background:none;border:0;color:var(--ink3);font-weight:600;padding:6px 0;display:inline-flex;gap:6px;align-items:center}.link:hover{text-decoration:underline}.link.danger{color:var(--bad)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btnrow.left{justify-content:flex-start}
-.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:18px;background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow-sm)}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 9px;margin-bottom:12px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-sm)}.toolbar .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink3)}.toolbar .btn:hover{background:var(--mark2);border-color:var(--line)}
 
 /* menus */
 .menu{position:relative}.pop{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:90;min-width:290px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #17211d1a,0 2px 6px #17211d0d}
@@ -79,8 +79,8 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 /* cabeçalhos e secções */
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 2px 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
 .hero h1{margin:0;font-size:42px;line-height:1.08}.hero p{margin:8px 0 0;color:var(--graph);max-width:60ch}
-.chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:16px}
-.chead h1{margin:0;font-size:34px;line-height:1.1}.chead p{margin:6px 0 0;color:var(--graph)}
+.chead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
 .crumbs{margin-bottom:6px}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff;box-shadow:0 1px 5px #163a3255}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm);flex-wrap:wrap}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:180px}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evtrend{font:600 12.5px var(--sans);color:var(--graph)}.evtrend.up{color:var(--ok)}.evtrend.down{color:var(--bad)}.evpills{display:flex;flex-wrap:wrap;gap:6px;flex:none}.evpill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:9px;background:#eef3f0;min-width:44px}.evpill small{font:600 9.5px var(--sans);color:var(--graph);text-transform:uppercase;letter-spacing:.02em}.evpill b{font:700 14px var(--sans)}.evpill.good{background:#e9f7ee}.evpill.good b{color:var(--ok)}.evpill.mid{background:#fdf3e4}.evpill.mid b{color:var(--warn)}.evpill.bad{background:#fbe9e8}.evpill.bad b{color:var(--bad)}
 .tabs{display:flex;gap:2px;margin-bottom:0;padding-left:4px}
@@ -1776,7 +1776,16 @@ function momentHTML() {
   return `<div class="crumbs"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div>
   <section class="chead"><div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p></div>
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></section>
-  <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button><button class="btn" data-dup-moment="${m.id}">${ic('copy')}Copiar para outras turmas</button><button class="btn" data-print-blank="${m.id}">${ic('print')}Grelha em branco</button><button class="btn" data-excel-moment="${m.id}">${ic('excel')}Excel</button><button class="btn" data-print-cards="${m.id}">${ic('card')}Fichas dos alunos</button><button class="btn" data-results="${m.id}">${ic('grid')}Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</button></div>
+  <div class="toolbar"><button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button><button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
+    <div class="menu"><button class="btn" data-menu>${ic('more')}Mais${ic('chev', 'sm')}</button>
+      <div class="pop">
+        <button data-dup-moment="${m.id}">${ic('copy')}<span>Copiar para outras turmas</span></button>
+        <button data-print-blank="${m.id}">${ic('print')}<span>Grelha em branco</span></button>
+        <button data-excel-moment="${m.id}">${ic('excel')}<span>Excel</span></button>
+        <button data-print-cards="${m.id}">${ic('card')}<span>Fichas dos alunos</span></button>
+        <button data-results="${m.id}">${ic('grid')}<span>Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</span></button>
+      </div>
+    </div></div>
   ${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:12px"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
@@ -3213,7 +3222,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.23';
+const PAUTA_VERSAO = '3.9.24';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3385,6 +3394,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Cabeçalho da correção mais compacto e arrumado: o título e a faixa de topo ocupam menos altura (mais espaço para a grelha), e as ações menos usadas (copiar para outras turmas, grelha em branco, Excel, fichas dos alunos, resultados) ficam agora atrás de um botão «Mais», deixando «Ditar notas» e «Verificar correção» sempre à vista.',
   'Grelha de correção mais clara: ao clicar numa célula, agora vê logo a linha do aluno e a coluna da pergunta destacadas, além de um contorno mais nítido na própria célula — para nunca perder o sítio em grelhas grandes. Uma célula por corrigir (vazia) também passa a parecer visualmente diferente de uma pontuação de 0.',
   'A sugestão de nota do cronómetro da oralidade volta a aparecer, mas agora mostra a conta toda, parâmetro a parâmetro: «2 de 3 registos = 67% "Ponto forte" · 67% de 20 = sugestão 13,3», em vez de só o número final. Continua a ser um ponto de partida (pode usar, ajustar ou ignorar) e só aparece nos parâmetros onde tocou no cronómetro.',
   'Simplificado o cronómetro da oralidade: deixou de calcular uma "nota sugerida" a partir do número de toques em cada parâmetro (confundia mais do que ajudava). Agora é só o que devia ser desde o início — um bloco de notas cronometrado, para guardar os momentos que quer lembrar durante a apresentação. A nota de cada parâmetro escreve-se sempre à mão, com o seu critério, como em qualquer outra grelha; as notas do cronómetro servem só de apoio à memória e para dar feedback preciso no fim.',
