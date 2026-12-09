@@ -1282,8 +1282,7 @@ function shell() {
           <button data-data="lock">${ic('lock')}<span>Bloquear a PAUTA<small>Pede a palavra-passe para voltar</small></span></button>
         </div></div>
       <button class="btn icon" data-go="help" title="Ajuda" aria-label="Ajuda">${ic('help')}</button>
-      <button class="btn" id="btnLockData" data-data="lock" title="Fecha os dados: pede a palavra-passe para voltar">${ic('lock')}Fechar dados</button>
-      <button class="btn" data-close-app title="Guarda tudo e fecha a PAUTA">${ic('x')}Fechar</button>
+      <button class="btn" data-close-app title="Guarda tudo e fecha a PAUTA">${ic('x')}Fechar Pauta</button>
     </div>
   </header>
   <div class="demobar" id="demobar" hidden>${ic('spark')}<span><b>Está a experimentar com uma turma fictícia.</b> Nada do que fizer aqui é guardado.</span><button class="btn primary sm" data-start-real>Começar a sério</button></div>
@@ -1295,10 +1294,9 @@ function refreshSaveStatus() {
   const set = (state, text, where) => { st.dataset.state = state; $('#svText').textContent = text; $('#svWhere').textContent = where; };
   const act = $('#stAction'); act.hidden = true; act.onclick = null;
   $('#demobar').hidden = !APP.demo; document.body.classList.toggle('is-demo', APP.demo);
-  if (APP.demo) { set('warn', 'Modo de experiência', 'nada é guardado'); $('#dataMenu').hidden = true; $('#btnSync').hidden = true; $('#btnLockData').hidden = true; avisoPen(); return; }
+  if (APP.demo) { set('warn', 'Modo de experiência', 'nada é guardado'); $('#dataMenu').hidden = true; $('#btnSync').hidden = true; avisoPen(); return; }
   $('#dataMenu').hidden = false;
   $('#btnSync').hidden = false;
-  $('#btnLockData').hidden = false;
   const pending = APP.version !== APP.savedVersion || APP.saving;
   if (APP.error === 'local') set('bad', 'Erro ao guardar', 'Guarde uma cópia de segurança');
   else if (pending) set('busy', 'A guardar…', APP.folder ? 'neste computador e na pen' : 'neste computador');
@@ -3508,7 +3506,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.82';
+const PAUTA_VERSAO = '3.9.83';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3680,6 +3678,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Barra de topo mais simples: o botão «Fechar dados» foi retirado por repetir exatamente a opção «Bloquear a PAUTA» que já existia em «Os meus dados». O botão «Fechar» passou a chamar-se «Fechar Pauta».',
   'Novo aviso bem visível (uma faixa no fundo do ecrã, como já havia para a cópia na nuvem) para quando a pen deixa de estar autorizada a meio do trabalho — antes só havia um aviso pequeno lá no topo, fácil de não dar por ele, e o dia podia passar todo a gravar só neste computador sem se notar.',
   'Corrigida a cópia automática numa pasta da nuvem (OneDrive/Google Drive/Dropbox): só escrevia uma vez por dia, por isso tudo o que mudasse depois da primeira cópia do dia só chegava lá no dia seguinte. Agora escreve a cada 10 minutos enquanto houver alterações, e também sempre que fecha ou muda de janela — já não fica trabalho do dia por sincronizar.',
   'Corrigido (de vez): no cronómetro da oralidade, um duplo clique sem querer no mesmo critério continuava, às vezes, a descontar a cotação duas vezes em vez de uma — agora o tempo de segurança entre dois cliques no mesmo critério é maior, e passa a contar por critério (clicar logo a seguir noutro critério não fica bloqueado).',
