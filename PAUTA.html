@@ -580,6 +580,7 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .srow.med .medchk{color:#2d4fa8;font-weight:600}
 .srow input.mednota{flex:1;min-width:160px;font-size:13px;color:var(--graph)}
 .grade input[data-s].na{color:#2d4fa8;background:#eef2fd;border-bottom-color:#a9bbe8}
+.grade input[data-s].nf{color:var(--bad);background:#fdeeee;border-bottom-color:#e8a9a9;font-weight:700}
 .grade input[data-s].suspect{background:#fff6e0;border-bottom-color:var(--warn)}
 /* PAUTA 3.1 — escalas por nível, ensino profissional e grelhas finais */
 .qtot.over{color:var(--bad);font-weight:700}
@@ -819,6 +820,8 @@ const scoreOf = (m, sid, key) => { const v = m.scores?.[sid]?.[key]; return isNu
 const isAbsent = (m, sid) => !!m.absent?.[sid];
 // Alunos com medidas de suporte: uma pergunta pode «não se aplicar» (x); a cotação do domínio ajusta-se.
 const isNA = (m, sid, qid) => !!m.na?.[sid]?.[qid];
+// «NF» (não fez): a pergunta conta 0 pontos, mas fica assinalada como "não feita" em vez de "feita e teve zero".
+const isNF = (m, sid, qid) => !!m.nf?.[sid]?.[qid];
 const domainNA = (m, sid, did) => m.mode === 'perguntas' && domainQuestions(m, did).length > 0 && domainQuestions(m, did).every(q => isNA(m, sid, q.id));
 const medBadge = s => s?.medidas ? `<span class="medb" title="Aluno com medidas de suporte${s.medidasNota ? ': ' + esc(s.medidasNota) : ''}">A</span>` : '';
 
@@ -2012,7 +2015,7 @@ function momentHTML() {
     const ab = isAbsent(m, s.id); let cells = '';
     if (m.mode === 'perguntas') {
       for (const id of ids) {
-        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
+        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : isNF(m, s.id, q.id) ? 'NF' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : isNF(m, s.id, q.id) ? 'nf' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
         cells += `<td class="dt" data-dt="${s.id}|${id}"></td>`;
       }
     } else {
@@ -2026,7 +2029,7 @@ function momentHTML() {
   }).join('');
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
-  const canDictate = m.mode !== 'perguntas' || qMode;
+  const canDictate = true;
   return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="herobar"></div></div>${HEROART}</div></section>
   <div class="toolbar momtoolbar">${canDictate ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
@@ -2041,7 +2044,7 @@ function momentHTML() {
     </div></div>
   <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : '<span></span>'}
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></div>
-  ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}O ditado por voz («Ditar notas») só está disponível na vista «Por questão».</p>` : ''}
+  ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}Nesta vista («Grelha completa»), o ditado aceita uma linha inteira de cotações de seguida — diga «aluno número 1, oito, seis e meio, zero, em branco, quatro».</p>` : ''}
   ${students.length ? `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="gridUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="gridRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
@@ -2090,7 +2093,8 @@ function jumpToCell(sid, key) {
 }
 // ---------------------------------------------------------------- ditado por voz (lançar notas a dizer em voz alta)
 const NUM_PT = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, três: 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10,
-  onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30 };
+  onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30, meio: 0.5, meia: 0.5 };
+const ORDINAL_PT = { primeira: 1, primeiro: 1, segunda: 2, segundo: 2, terceira: 3, terceiro: 3, quarta: 4, quarto: 4, quinta: 5, quinto: 5, sexta: 6, sexto: 6, sétima: 7, setima: 7, sétimo: 7, setimo: 7, oitava: 8, oitavo: 8, nona: 9, nono: 9, décima: 10, decima: 10, décimo: 10, decimo: 10 };
 function pt2num(s) {
   if (s === undefined) return null;
   s = String(s).trim().toLowerCase().replace(',', '.');
@@ -2100,6 +2104,24 @@ function pt2num(s) {
   return ok ? total : null;
 }
 function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.'); }
+// ditado de uma linha inteira de cotações (todas as perguntas de um aluno de uma só vez)
+const DITROW = { sid: null, qids: [], values: [] };
+function isBrancoWord(s) { s = normLabel(s); return s === 'branco' || s === 'em branco'; }
+function parseDitadoLinha(texto, slots) {
+  // reconhece "aluno número N, <valor>, <valor>, …" — cada <valor> é um número por extenso/dígitos, "zero" ou "em branco"
+  let t = texto.trim(); let sn = null;
+  const mAluno = t.match(/^(?:aluno|aluna)\s+(?:número\s+|numero\s+)?([^,\s]+)[,\s]+/i);
+  if (mAluno) { const n = pt2num(mAluno[1]); if (n !== null) { sn = n; t = t.slice(mAluno[0].length); } }
+  const segs = t.split(',').map(x => x.trim()).filter(Boolean);
+  if (segs.length < 2) return null;   // uma linha tem de ter pelo menos 2 valores, senão é um comando normal
+  const values = [];
+  for (const seg of segs) {
+    if (isBrancoWord(seg)) { values.push(null); continue; }
+    const n = pt2num(seg); if (n === null) return null;   // se algum segmento não é número nem "em branco", não é ditado de linha
+    values.push(n);
+  }
+  return { sn, values };
+}
 const DICT = { on: false, rec: null, qid: null, sn: null, qChanged: false, timer: null, lastInterim: '' };
 let CRON = null;
 function cronFmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
@@ -2143,6 +2165,7 @@ function toggleDitado() {
   if (!SR) { toast('O ditado por voz só funciona no Google Chrome, com ligação à Internet.', 5000); return; }
   const c = cur(), m = curMoment(); if (!m) return;
   DICT.on = true; DICT.sn = null; DICT.qChanged = false;
+  DITROW.sid = null; DITROW.qids = []; DITROW.values = [];
   if (m.mode === 'perguntas') DICT.qid = (view.qid && m.questions.some(q => q.id === view.qid)) ? view.qid : m.questions[0]?.id;
   else DICT.qid = momentDomainIds(c, m)[0];
   ditarPanel('A ouvir… diga, por exemplo, «aluno número 1, questão 1, 8 pontos».');
@@ -2170,6 +2193,55 @@ function ditadoSlots(c, m) {
 }
 function processarDitado(texto) {
   const c = cur(), m = curMoment(); if (!m) return;
+  if (DITROW.sid) {
+    const low = normLabel(texto);
+    if (/^(confirmar( e avan[cç]ar)?|avan[cç]ar)\s*$/.test(low)) {
+      const st = c.students.find(x => x.id === DITROW.sid);
+      toast(`Confirmado${st ? ': ' + esc(st.name.split(' ')[0]) : ''}. A avançar para o aluno seguinte.`, 2600);
+      DICT.sn = (DICT.sn || 0) + 1; DICT.qChanged = false;
+      DITROW.sid = null; DITROW.qids = []; DITROW.values = [];
+      return;
+    }
+    const mCorr = low.match(/^corrigir\s+(?:a|o)?\s*(\S+)\s+para\s+(.+)$/);
+    if (mCorr) {
+      const ord = ORDINAL_PT[mCorr[1]] || pt2num(mCorr[1]);
+      const novo = pt2num(mCorr[2]);
+      if (ord && novo !== null && DITROW.qids[ord - 1]) {
+        const el = document.querySelector(`#gradeTable tr[data-row="${DITROW.sid}"] input[data-s="${DITROW.sid}"][data-k="${DITROW.qids[ord - 1]}"]`);
+        if (el && !el.disabled) {
+          el.value = String(novo); onGradeInput(el); el.classList.add('jumpflash'); setTimeout(() => el.classList.remove('jumpflash'), 1800);
+          DITROW.values[ord - 1] = novo;
+          toast(`Corrigido: pergunta ${ord} = ${novo}. Diga «confirmar e avançar» ou corrija outra.`, 2800);
+        }
+      } else toast('Não percebi a correção. Diga, por exemplo, «corrigir a segunda para sete».', 3200);
+      return;
+    }
+  }
+  if (m.mode === 'perguntas' && view.corrMode !== 'questao') {
+    const parsed = parseDitadoLinha(texto);
+    if (parsed) {
+      const sn = parsed.sn !== null ? parsed.sn : DICT.sn;
+      const st = sn !== null ? activeStudents(c).find(s => Number(s.n) === sn) : null;
+      if (!st) { toast(sn === null ? 'Diga primeiro o número do aluno, antes das cotações.' : `Não há aluno n.º ${sn}.`, 3200); return; }
+      DICT.sn = sn; DICT.qChanged = false;
+      const cells = m.questions.map(q => ({ qid: q.id, label: q.label, el: document.querySelector(`#gradeTable tr[data-row="${st.id}"] input[data-s="${st.id}"][data-k="${q.id}"]`) }));
+      const n = Math.min(cells.length, parsed.values.length);
+      const applied = [];
+      for (let i = 0; i < n; i++) {
+        const v = parsed.values[i];
+        if (v === null) { applied.push('em branco'); continue; }
+        const el = cells[i].el;
+        if (!el || el.disabled) { applied.push('—'); continue; }
+        el.value = String(v); onGradeInput(el); el.classList.add('jumpflash'); setTimeout(() => el.classList.remove('jumpflash'), 1800);
+        applied.push(fmt(v, v % 1 ? 1 : 0));
+      }
+      DITROW.sid = st.id; DITROW.qids = cells.slice(0, n).map(x => x.qid); DITROW.values = parsed.values.slice(0, n);
+      const resumo = cells.slice(0, n).map((cc, i) => `${cc.label}=${applied[i]}`).join(', ');
+      const aviso = parsed.values.length !== cells.length ? ` (atenção: ditou ${parsed.values.length} valores para ${cells.length} perguntas)` : '';
+      toast(`${esc(st.name.split(' ')[0])}: ${resumo}${aviso}. Diga «confirmar e avançar» ou «corrigir a segunda para 7».`, 5500);
+      return;
+    }
+  }
   const acoes = [];
   // diga só o nome do domínio/pergunta (ex.: «educação literária, aluno número 2, 20 pontos»), sem precisar de dizer "domínio" antes
   const normText = normLabel(texto);
@@ -2229,7 +2301,7 @@ function questionModeHTML(c, m, students) {
   const rows = students.map(s => {
     const ab = isAbsent(m, s.id);
     const cell = q.rubric ? `<button class="rubbtn ${scoreOf(m, s.id, q.id) !== null ? 'has' : ''}" data-rubric="${s.id}|${q.id}|${q.max}" title="Corrigir com a rubrica de exame">${scoreOf(m, s.id, q.id) !== null ? fmt(scoreOf(m, s.id, q.id), 1) : 'Rubrica'}</button>`
-      : `<input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}">`;
+      : `<input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : isNF(m, s.id, q.id) ? 'NF' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : isNF(m, s.id, q.id) ? 'nf' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}">`;
     return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td><td class="in wide">${cell}</td><td class="dt" data-dt="${s.id}|${q.domainId}"></td><td class="res" data-res="${s.id}"></td></tr>`;
   }).join('');
   return `<div class="panel" style="margin-bottom:14px">
@@ -2278,7 +2350,14 @@ function onGradeInput(t) {
     t.classList.remove('bad'); t.classList.add('na'); t.title = 'Não se aplica a este aluno';
     updateRow(c, m, sid); updateFoot(c, m); changed(); return;
   }
+  if (/^\s*nf\s*$/i.test(t.value) && m.mode === 'perguntas') {        // «nf» = não fez a questão (conta 0 pontos, mas fica assinalado — diferente de ter feito e tirado zero)
+    m.scores[sid] ||= {}; m.scores[sid][key] = 0;
+    m.nf ||= {}; (m.nf[sid] ||= {})[key] = true;
+    t.classList.remove('bad', 'unfilled', 'suspect'); t.classList.add('nf'); t.title = 'O aluno não fez esta pergunta (conta 0 pontos)';
+    updateRow(c, m, sid); updateFoot(c, m); changed(); return;
+  }
   if (m.na?.[sid]?.[key]) { delete m.na[sid][key]; t.classList.remove('na'); }
+  if (m.nf?.[sid]?.[key]) { delete m.nf[sid][key]; t.classList.remove('nf'); }
   const v = parseNum(t.value);
   const bad = Number.isNaN(v) || (v !== null && (v < 0 || v > max + 1e-9));
   t.classList.toggle('bad', bad); t.title = bad ? `Valor entre 0 e ${fmtMax(max)}` : '';
@@ -3030,7 +3109,9 @@ function helpHTML() {
   <p>Ao lançar notas, se escrever um valor muito diferente dos outros alunos nesse mesmo teste ou pergunta, a caixa fica destacada a amarelo com o aviso «Esta nota está muito diferente das dos outros alunos neste item». Não impede de gravar — é só um alerta para confirmar que não trocou os números (ex.: escreveu 18 em vez de 8). Se a nota estiver mesmo certa, não precisa de fazer nada; o destaque desaparece se a corrigir.</p>
   </div></details>
   <details class="helpacc" id="passo-ditado"><summary><b class="accnum">09</b><span class="acctitle">Lançar notas a ditar, por voz</span></summary><div class="accbody">
-  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (num teste com nota direta por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir. Num teste corrigido pergunta a pergunta, só está disponível na vista «Por questão» — na «Grelha completa», com várias perguntas e domínios lado a lado, o ditado não é fiável, por isso o botão não aparece.</p>
+  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (num teste com nota direta por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir.</p>
+  <p>Na «Grelha completa» de um teste corrigido pergunta a pergunta, pode ditar a linha toda de cotações de uma só vez: «aluno número 1, oito, seis e meio, zero, em branco, quatro» preenche as cinco perguntas por ordem (diga «em branco» para deixar uma pergunta por corrigir). A PAUTA confirma o que lançou; se se enganou, diga «corrigir a segunda para sete», e quando estiver tudo certo diga «confirmar e avançar» para passar ao aluno seguinte.</p>
+  <p>Para marcar que um aluno não fez mesmo uma pergunta (em vez de a ter feito e tirado zero), escreva <b>NF</b> na célula — conta 0 pontos, mas fica assinalada a vermelho, distinta de um zero normal.</p>
   </div></details>
   <details class="helpacc" id="passo-verificar"><summary><b class="accnum">10</b><span class="acctitle">Ver depressa o que falta corrigir</span></summary><div class="accbody">
   <p>Dentro de um momento de avaliação, o botão «Verificar correção» mostra a lista de tudo o que ainda não tem nota, aluno a aluno e pergunta a pergunta (sem contar os alunos marcados como falta) — clique num item da lista para ir direto a essa célula.</p>
@@ -3682,7 +3763,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.88';
+const PAUTA_VERSAO = '3.9.89';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3854,6 +3935,8 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Ditar notas: na «Grelha completa» de um teste corrigido pergunta a pergunta, já pode ditar a linha toda de cotações de uma só vez — «aluno número 1, oito, seis e meio, zero, em branco, quatro» — em vez de questão a questão. Diga «em branco» para deixar uma pergunta por corrigir, «corrigir a segunda para sete» para emendar, e «confirmar e avançar» para passar ao aluno seguinte.',
+  'Nova marca «NF» nas cotações: escreva NF numa célula para assinalar que o aluno não fez a pergunta (conta 0 pontos, mas fica distinta de um zero normal, a vermelho).',
   'Nova forma de avaliar uma apresentação em grupo: na coluna de oralidade, o botão «Grupo» abre um só cronómetro com os nomes dos alunos escolhidos à vista. Toca-se no nome de quem está a falar e o tempo e os erros marcados vão para a grelha desse aluno; critérios como «Organização» podem ficar marcados como comuns ao grupo (uma só nota para todos) em «Editar turma». No fim, as grelhas de todos os alunos do grupo ficam preenchidas de uma só vez.',
   'Os botões «Voltar atrás» e «Ir para a frente» passam a aparecer também na grelha de correção de qualquer teste (não só na de escrita) — por cima da tabela de notas — e nas grelhas de oralidade e de critérios próprios.',
   'Na grelha de correção de escrita, os botões «Voltar atrás» e «Ir para a frente» passam a ter texto e mais destaque (fundo próprio), em vez de ficarem quase invisíveis lá em cima, num ícone muito claro e sem nome ao lado.',
@@ -4187,7 +4270,7 @@ function copyClassSetup(src, dest, { moments = false, students = false } = {}) {
   const ormap = {}; dest.oralRubrics = (src.oralRubrics || []).map(r => { const id = uid(); ormap[r.id] = id; return { ...JSON.parse(JSON.stringify(r)), id }; });
   const mmap = {}; if (src.modules?.length) { dest.modules = src.modules.map(x => { const id = uid(); mmap[x.id] = id; return { ...x, id }; }); dest.modMin = isNum(src.modMin) ? src.modMin : 10; }
   if (moments) dest.moments = src.moments.map(m => {
-    const n = JSON.parse(JSON.stringify(m)); n.id = uid(); n.created = Date.now() + Math.random(); n.scores = {}; n.rubrics = {}; n.oralScores = {}; n.oralEvents = {}; n.absent = {}; n.na = {};
+    const n = JSON.parse(JSON.stringify(m)); n.id = uid(); n.created = Date.now() + Math.random(); n.scores = {}; n.rubrics = {}; n.oralScores = {}; n.oralEvents = {}; n.absent = {}; n.na = {}; n.nf = {};
     n.questions = (n.questions || []).filter(q => map[q.domainId]).map(q => ({ ...q, id: uid(), domainId: map[q.domainId] }));
     n.domainIds = (n.domainIds || []).filter(id => map[id]).map(id => map[id]);
     if (n.oralRubric) n.oralRubric = Object.fromEntries(Object.entries(n.oralRubric).filter(([did]) => map[did]).map(([did, rid]) => [map[did], ormap[rid]]).filter(([, rid]) => rid));
@@ -4328,7 +4411,7 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-print-estudo]'))) return printEstudoRelatorio(el.dataset.printEstudo);
   if ((el = a('[data-left]'))) { const s = cur().students.find(x => x.id === el.dataset.left); s.left = true; changed(); render(); return toast(`${s.name} saiu da turma. As notas ficam guardadas.`); }
   if ((el = a('[data-back-student]'))) { const s = cur().students.find(x => x.id === el.dataset.backStudent); delete s.left; changed(); return render(); }
-  if ((el = a('[data-del-student]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.delStudent); if (await confirmBox('Apagar ' + esc(s.name) + '?', 'Apaga o aluno e todas as suas notas. Se o aluno saiu da turma, use antes «Saiu da turma».', 'Apagar', true)) { c.students = c.students.filter(x => x !== s); c.moments.forEach(m => { delete m.scores[s.id]; delete m.rubrics?.[s.id]; delete m.absent?.[s.id]; delete m.na?.[s.id]; }); changed(); render(); } return; }
+  if ((el = a('[data-del-student]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.delStudent); if (await confirmBox('Apagar ' + esc(s.name) + '?', 'Apaga o aluno e todas as suas notas. Se o aluno saiu da turma, use antes «Saiu da turma».', 'Apagar', true)) { c.students = c.students.filter(x => x !== s); c.moments.forEach(m => { delete m.scores[s.id]; delete m.rubrics?.[s.id]; delete m.absent?.[s.id]; delete m.na?.[s.id]; delete m.nf?.[s.id]; }); changed(); render(); } return; }
   if (a('[data-add-domain]')) { cur().domains.push({ id: uid(), name: 'Novo domínio', weight: 0, writing: false }); changed(); render(); setTimeout(() => $$('[data-dname]').at(-1)?.select(), 30); return; }
   if ((el = a('[data-del-domain]'))) { const c = cur(); const d = c.domains.find(x => x.id === el.dataset.delDomain); const used = c.moments.some(m => momentDomainIds(c, m).includes(d.id)); if (used) return toast('Este domínio é usado em momentos de avaliação. Retire-o primeiro desses momentos.', 4500); c.domains = c.domains.filter(x => x !== d); changed(); return render(); }
   if ((el = a('[data-add-subparam]'))) { const d = cur().domains.find(x => x.id === el.dataset.addSubparam); d.subParams ||= []; d.subParams.push({ id: uid(), name: 'Novo critério', weight: 0 }); changed(); render(); setTimeout(() => $$('[data-dsubname]').at(-1)?.select(), 30); return; }
