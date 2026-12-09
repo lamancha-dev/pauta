@@ -2330,16 +2330,23 @@ function openRubric(sid, key, max) {
     box.querySelector('#rubTotal').innerHTML = sc.total === null
       ? `<span class="mut">Escolha os níveis e indique o número de erros.</span><small>${partsTxt}</small>`
       : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${partsTxt}${sc.note ? ' · ' + sc.note : ''}${(sc.parts.A === 0 || sc.parts.B === 0) ? ' · A ou B com 0: todos os parâmetros a 0.' : ''}</small>`;
+    const ru = box.querySelector('#rubUndo'), rr = box.querySelector('#rubRedo'); if (ru && rr) { ru.disabled = !UNDO.stack.length; rr.disabled = !UNDO.redo.length; }
   };
   const students = activeStudents(c).filter(x => !isAbsent(m, x.id)); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
   const save = () => { const sc = R.score({ ...r, limits }); m.rubrics ||= {}; m.rubrics[sid] ||= {}; m.rubrics[sid][key] = { ...r }; m.scores[sid] ||= {}; if (sc.total === null) delete m.scores[sid][key]; else m.scores[sid][key] = round(sc.total / R.max * max, 1); changed(); };
+  // Anular/Refazer aqui mesmo: fecha a janela (o anular/refazer precisa disso), aplica, e volta a abrir
+  // a correção deste aluno, para não ter de ir ao cabeçalho nem perder o sítio onde estava.
+  const undoHere = () => { closeModal(); undoDo(); setTimeout(() => openRubric(sid, key, max), 10); };
+  const redoHere = () => { closeModal(); redoDo(); setTimeout(() => openRubric(sid, key, max), 10); };
   modal({
     title: `Escrita · ${esc(s.name)}`, intro: `${R.name}. Clique no nível de cada parâmetro e escreva o número de erros. A PAUTA faz as contas e converte para a cotação (${fmtMax(max)} pontos).`, wide: true,
-    body: `<div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
+    body: `<div class="btnrow" style="margin-bottom:12px"><button type="button" class="btn sm" id="rubUndo" title="Anular a última alteração (Ctrl+Z)">${ic('undo')}Anular</button><button type="button" class="btn sm icon" id="rubRedo" title="Refazer (Ctrl+Y)" aria-label="Refazer">${ic('redo')}</button></div><div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
     onOpen: box => {
       draw(box);
-      box.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); draw(box); save(); } });
-      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; save(); } });
+      box.querySelector('#rubUndo').onclick = undoHere; box.querySelector('#rubRedo').onclick = redoHere;
+      const refreshUndoBtns = () => { const ru = box.querySelector('#rubUndo'), rr = box.querySelector('#rubRedo'); if (ru && rr) { ru.disabled = !UNDO.stack.length; rr.disabled = !UNDO.redo.length; } };
+      box.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); save(); draw(box); } });
+      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; save(); refreshUndoBtns(); } });
     },
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(r)) delete r[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openRubric(next.id, key, max), 10); } }] : []),
@@ -3506,7 +3513,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.83';
+const PAUTA_VERSAO = '3.9.84';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3678,6 +3685,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Grelha de correção de escrita: os botões «Anular» e «Refazer» passam a aparecer também ali dentro (não só lá em cima), para não ter de ir ao cabeçalho a meio da correção.',
   'Barra de topo mais simples: o botão «Fechar dados» foi retirado por repetir exatamente a opção «Bloquear a PAUTA» que já existia em «Os meus dados». O botão «Fechar» passou a chamar-se «Fechar Pauta».',
   'Novo aviso bem visível (uma faixa no fundo do ecrã, como já havia para a cópia na nuvem) para quando a pen deixa de estar autorizada a meio do trabalho — antes só havia um aviso pequeno lá no topo, fácil de não dar por ele, e o dia podia passar todo a gravar só neste computador sem se notar.',
   'Corrigida a cópia automática numa pasta da nuvem (OneDrive/Google Drive/Dropbox): só escrevia uma vez por dia, por isso tudo o que mudasse depois da primeira cópia do dia só chegava lá no dia seguinte. Agora escreve a cada 10 minutos enquanto houver alterações, e também sempre que fecha ou muda de janela — já não fica trabalho do dia por sincronizar.',
