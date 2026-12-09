@@ -3841,7 +3841,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.91';
+const PAUTA_VERSAO = '3.9.92';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3875,7 +3875,7 @@ setTimeout(avisoCloud, 7000); setInterval(avisoCloud, 20 * 60 * 1000); window.ad
 if (location.protocol === 'file:' || LOCAL) {
   // Pens antigas: instala o ícone da PAUTA (PAUTA.exe) uma vez, para abrir sem pedir pastas.
   const iconePen = async () => {
-    if (LOCAL || !APP.folder || !navigator.onLine || iconePen.feito || /Mac/i.test(navigator.platform)) return;
+    if (LOCAL || !APP.folder || iconePen.feito || /Mac/i.test(navigator.platform)) return;
     const root = APP.folder.dir;
     try { await root.getFileHandle('PAUTA.exe'); iconePen.feito = true; return; } catch (e) { }
     try {
@@ -3898,7 +3898,10 @@ if (location.protocol === 'file:' || LOCAL) {
     document.head.appendChild(s);
   });
   const avisoPen = async () => {
-    if ($('#novaVersao') || !navigator.onLine) return;
+    // Não confiamos só em navigator.onLine: em alguns computadores (sobretudo com o ícone PAUTA.exe) este
+    // valor fica errado (diz "offline" mesmo com Internet), e isso impedia este aviso de aparecer. Tentamos
+    // sempre a verificação; se não houver mesmo Internet, o carregarLatest() falha sozinho, em silêncio.
+    if ($('#novaVersao')) return;
     let v = null; try { v = (await carregarLatest()).versao; } catch (e) { return; }
     if (!v || !maisNova(v, PAUTA_VERSAO)) return;
     const d = document.createElement('div'); d.id = 'novaVersao';
@@ -4013,6 +4016,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido o aviso de nova versão na PAUTA aberta a partir do computador/pen: em alguns computadores, ficava à espera de uma confirmação de "ligado à Internet" que por vezes vinha errada, e o aviso nunca aparecia. Passa a tentar sempre verificar.',
   'Nova funcionalidade: ao lado do nome de cada aluno, na grelha de correção, o ícone ↻ abre «Mover ou trocar classificações» — lançou as notas no aluno errado? Escolha o aluno certo, veja a pré-visualização da origem e do destino, e mova (ou troque, se trocou dois testes entre si) todas as classificações desse momento de uma só vez.',
   'Página inicial: o botão «Nova turma» sai de cima da imagem verde e passa a ficar na zona clara, por cima do ano letivo (2026/2027), junto a «As minhas turmas».',
   'Ditar notas: na «Grelha completa» de um teste corrigido pergunta a pergunta, já pode ditar a linha toda de cotações de uma só vez — «aluno número 1, oito, seis e meio, zero, em branco, quatro» — em vez de questão a questão. Diga «em branco» para deixar uma pergunta por corrigir, «corrigir a segunda para sete» para emendar, e «confirmar e avançar» para passar ao aluno seguinte.',
