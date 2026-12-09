@@ -3011,6 +3011,68 @@ function historicoHTML(c) {
       : '<p class="hint">Ainda não fechou nem reabriu nenhum período.</p>'}</section>`;
 }
 
+// --- conferir as notas da PAUTA com as que foram lançadas no Inovar (ou outro programa), colando a listagem
+function parseInovarPaste(text) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const out = [];
+  for (const line of lines) {
+    let cells = line.split('\t').map(x => x.trim()).filter(x => x !== '');
+    if (cells.length < 2) cells = line.split(/\s{2,}/).map(x => x.trim()).filter(x => x !== '');
+    if (cells.length < 2) cells = line.split(/\s+/).map(x => x.trim()).filter(x => x !== '');
+    if (cells.length < 2) continue;
+    const numIdx = cells.findIndex(x => /^\d{1,3}$/.test(x));
+    if (numIdx === -1) continue;
+    let notaIdx = -1;
+    for (let i = cells.length - 1; i >= 0; i--) { if (i === numIdx) continue; if (/^\d+([.,]\d+)?$/.test(cells[i])) { notaIdx = i; break; } }
+    if (notaIdx === -1) continue;
+    const n = Number(cells[numIdx]); const v = parseNum(cells[notaIdx]);
+    if (n && v !== null) out.push({ n, v });
+  }
+  return out;
+}
+function pautaFinalDecidida(c, s, t) {
+  const tn = c.termNotes?.[t]?.[s.id] || {};
+  if (isNum(tn.final)) return tn.final;
+  const fg = finalGrade(c, s, t); if (!fg || fg.missing.length) return null;
+  return c.level === 'basico' ? basicLevel(c, fg.pct) : Math.round(fg.v20);
+}
+function openConferirInovar(c) {
+  const t = view.term; const students = activeStudents(c);
+  modal({
+    title: `Conferir com o Inovar — ${esc(c.name)}, ${esc(terms(c)[t])}`, wide: true,
+    intro: 'Cole aqui a listagem de classificações que acabou de lançar no Inovar (uma linha por aluno, com o número e a nota — o resto da linha, se houver, não importa). A PAUTA faz a correspondência pelo número do aluno, não pela ordem.',
+    body: `<label class="f">Colar listagem do Inovar<textarea id="inovarPaste" rows="8" placeholder="Ex.:\n12\tMaria Santos\t15\n13\tJoão Silva\t17" style="font-family:monospace;font-size:13px"></textarea></label>
+      <div id="inovarResult"></div>`,
+    onOpen: box => {
+      const ta = box.querySelector('#inovarPaste'); const out = box.querySelector('#inovarResult');
+      const run = () => {
+        const parsed = parseInovarPaste(ta.value);
+        if (!ta.value.trim()) { out.innerHTML = ''; return; }
+        if (!parsed.length) { out.innerHTML = '<p class="hint" style="color:var(--warn)">Não consegui reconhecer nenhuma linha com número de aluno e nota. Confirme que colou o texto tal como veio do Inovar.</p>'; return; }
+        const byN = new Map(parsed.map(p => [p.n, p.v]));
+        const usados = new Set(); const iguais = [], divergem = [], semNoPauta = [];
+        for (const s of students) {
+          if (!s.n || !byN.has(Number(s.n))) continue;
+          usados.add(Number(s.n));
+          const inov = byN.get(Number(s.n)); const pauta = pautaFinalDecidida(c, s, t);
+          if (pauta === null) { divergem.push({ s, pauta: null, inov }); continue; }
+          if (Math.abs(pauta - inov) < 0.05) iguais.push({ s, pauta, inov }); else divergem.push({ s, pauta, inov });
+        }
+        for (const p of parsed) if (!usados.has(p.n)) semNoPauta.push(p);
+        const semInovar = students.filter(s => s.n && !byN.has(Number(s.n)));
+        out.innerHTML = `<div class="evolist" style="margin-top:14px">
+          ${divergem.length ? `<div class="evrow warn"><div class="evname"><b style="color:var(--bad)">${divergem.length} nota(s) diferente(s)</b><small>PAUTA · Inovar</small></div><ul class="steps" style="list-style:none;padding:0;margin:0;flex:1 1 100%">${divergem.map(d => `<li style="padding:4px 0">${esc(d.s.name)} — PAUTA: <b>${d.pauta === null ? 'sem classificação decidida' : fmt(d.pauta, 0)}</b> · Inovar: <b>${fmt(d.inov, 1)}</b></li>`).join('')}</ul></div>` : ''}
+          ${semInovar.length ? `<div class="evrow"><div class="evname"><b>${semInovar.length} aluno(s) sem nota colada</b><small>Estão na turma, mas não vieram na listagem</small></div><span class="mut">${semInovar.map(s => esc(s.name.split(' ')[0])).join(', ')}</span></div>` : ''}
+          ${semNoPauta.length ? `<div class="evrow"><div class="evname"><b>${semNoPauta.length} número(s) não encontrado(s) na turma</b><small>Vieram na listagem mas não correspondem a nenhum aluno ativo</small></div><span class="mut">n.º ${semNoPauta.map(p => p.n).join(', ')}</span></div>` : ''}
+          <div class="evrow"><div class="evname"><b style="color:var(--ok)">${iguais.length} nota(s) confere(m)</b><small>${iguais.map(d => esc(d.s.name.split(' ')[0])).join(', ') || '—'}</small></div></div>
+        </div>`;
+      };
+      ta.addEventListener('input', run); ta.focus();
+    },
+    actions: [{ label: 'Fechar', kind: 'primary' }],
+  });
+}
+
 // --- pauta do período (ecrã)
 function pautaScreenHTML(c) {
   const t = view.term; const T = terms(c)[t]; const students = activeStudents(c);
@@ -3041,7 +3103,7 @@ function pautaScreenHTML(c) {
   const missing = new Map(); students.forEach(s => { const fg = finalGrade(c, s, t); (fg ? fg.missing : c.domains.filter(d => Number(d.weight) > 0).map(d => d.name)).forEach(x => { if (!missing.has(x)) missing.set(x, []); missing.get(x).push(s.name); }); });
   const poucaEvidencia = cols.filter(({ d, ms }) => !d.direct && Number(d.weight) > 0 && ms.length < 2).map(({ d, ms }) => ({ d, n: ms.length }));
   return `<div class="phead"><div><h2>Pauta do ${esc(T)}</h2><p>Por domínio: a nota de cada momento (${basic ? 'em %' : '0–20'}), a média e o valor ponderado pelo peso. A PAUTA calcula a proposta; à direita regista a autoavaliação, a classificação final que decide e observações.${c.cumulative && t > 0 ? ' Inclui os momentos dos períodos anteriores (avaliação contínua).' : ''}</p></div>
-    <div class="btnrow"><button class="btn primary" data-print-pauta>${ic('print')}Imprimir pauta (A4, 30 alunos)</button><button class="btn" data-excel-pauta>${ic('excel')}Excel</button><button class="btn" data-inovar>${ic('check')}Passar para o Inovar</button>${locked ? `<button class="btn" data-reabrir-periodo>${ic('lock')}Reabrir período</button>` : `<button class="btn" data-fechar-periodo>${ic('lock')}Fechar período</button>`}<button class="btn" data-historico>${ic('help')}Histórico</button></div></div>
+    <div class="btnrow"><button class="btn primary" data-print-pauta>${ic('print')}Imprimir pauta (A4, 30 alunos)</button><button class="btn" data-excel-pauta>${ic('excel')}Excel</button><button class="btn" data-inovar>${ic('check')}Passar para o Inovar</button><button class="btn" data-check-inovar>${ic('search')}Conferir com o Inovar</button>${locked ? `<button class="btn" data-reabrir-periodo>${ic('lock')}Reabrir período</button>` : `<button class="btn" data-fechar-periodo>${ic('lock')}Fechar período</button>`}<button class="btn" data-historico>${ic('help')}Histórico</button></div></div>
     ${locked ? `<div class="alert soft">${ic('lock')}<span><b>Período fechado</b> em ${esc(whenTxt(lockInfo.at))}. As notas e decisões ficam bloqueadas para não serem alteradas por engano. Se precisar de corrigir algo, use «Reabrir período» — fica registado no histórico.</span></div>` : ''}
     ${distributionHTML(c, t)}
     ${negativeNamesHTML(c, t)}
@@ -3929,7 +3991,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.97';
+const PAUTA_VERSAO = '3.9.98';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4136,6 +4198,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Novo botão «Conferir com o Inovar», na Pauta do período: cole a listagem de classificações que lançou no Inovar e a PAUTA compara, aluno a aluno (pelo número, não pela ordem), com a classificação final que tem decidida. Mostra logo onde há diferenças, quem ficou por lançar e qualquer número que não corresponda a nenhum aluno da turma.',
   'Corrigido um erro de concordância: ao escrever o número de um aluno marcado como falta no campo de ir direto ao aluno, a mensagem dizia "está marcado" mesmo para nomes femininos. Passa a dizer "Há falta registada para…", sem esse erro.',
   'Nova forma de corrigir uma pilha de testes fora da ordem da lista: na vista «Por questão», escreva o número do aluno no campo acima da tabela e prima Enter para ir direto à célula certa — lança a cotação, prima Enter outra vez e fica pronto para o número do teste seguinte.',
   'Novo botão «Desfazer um preenchimento», no topo de cada teste corrigido pergunta a pergunta: mostra os preenchimentos em massa feitos nesse teste e permite desfazer só um deles, mesmo que já tenha corrigido mais testes entretanto — se alguma célula já tiver sido corrigida à mão depois do preenchimento, essa fica conservada.',
@@ -4644,6 +4707,7 @@ document.addEventListener('click', async e => {
   if (a('[data-close-app]')) return closeApp();
   if (a('[data-rec]')) return criarChave();
   if (a('[data-inovar]')) return passarInovar();
+  if (a('[data-check-inovar]')) return openConferirInovar(cur());
   if (a('[data-sint-inovar]')) return passarSintesesInovar(cur());
   if ((el = a('[data-explicar]'))) { const c = cur(); const s = c.students.find(x => x.id === el.dataset.explicar); if (s) explicarNotaDialog(c, s, view.term); return; }
   if (a('[data-fechar-periodo]')) return fecharPeriodoDialog(cur());
