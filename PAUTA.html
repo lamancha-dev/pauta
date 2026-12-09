@@ -292,7 +292,9 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .cfg>section{padding:20px 0 22px;border-top:1px solid var(--line)}.cfg>section:first-child{border-top:0;padding-top:2px}
 .cfg h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:9px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;font-family:var(--sans);font-weight:700}
 .wsum{font:700 13px var(--sans);padding:2px 10px;border-radius:5px}.wsum.ok{background:#e2f2ea;color:var(--ok)}.wsum.bad{background:#fde5e3;color:var(--bad)}
-.dlist{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-width:720px}.drow{display:flex;align-items:center;gap:10px}
+.dlist{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-width:900px}.drow{display:flex;align-items:center;gap:10px}
+.orpshared{display:flex;align-items:center;gap:5px;font-size:.84rem;color:var(--ink3);white-space:nowrap;cursor:pointer}
+.orpshared input{width:auto}
 .drow>input{flex:1;height:38px;border:1px solid #cfdad5;border-radius:8px;padding:0 10px;font-weight:600}
 .wbox{display:inline-flex;align-items:center;gap:4px}.wbox input{width:74px;height:38px;border:1px solid #cfdad5;border-radius:8px;text-align:center}.wbox span{color:var(--graph)}
 .levels-cfg{display:flex;gap:14px;flex-wrap:wrap}.danger-zone h2{color:var(--bad)}
@@ -366,6 +368,22 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .errlog{margin-top:12px}
 .errlist{list-style:none;margin:0 0 8px;padding:0;max-height:120px;overflow-y:auto;font-size:13px;color:var(--ink2)}
 .errlist li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.gppick{display:flex;flex-direction:column;gap:2px;margin:10px 0;max-height:320px;overflow-y:auto}
+.gpchips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.gpchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
+.gpchip b{font-size:14px}
+.gpchip small{color:var(--graph);font-variant-numeric:tabular-nums}
+.gpchip.on{border-color:var(--ok);background:#e9f7ef;box-shadow:0 0 0 2px #1e7f5533}
+.gpchip.on small{color:var(--ok);font-weight:700}
+.gptable{width:100%;border-collapse:collapse;margin-bottom:16px}
+.gptable th,.gptable td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line2)}
+.gptable th{font-size:12px;color:var(--graph);font-weight:600}
+.gptable td:first-child,.gptable th:first-child{text-align:left}
+.gptable td:first-child{font-weight:700}
+.gptable td:first-child small{display:block;color:var(--graph);font-weight:400}
+.gptable input{width:66px}
+.gptotals{list-style:none;margin:16px 0 0;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.gptotals li{padding:0}
 .noSpin::-webkit-outer-spin-button,.noSpin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .noSpin{-moz-appearance:textfield}
 .crono{margin-bottom:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--mark2)}
@@ -1986,7 +2004,7 @@ function momentHTML() {
       if (hasSub) headS += subGroups(qs).map(g => `<th colspan="${g.n + (sc ? 1 : 0)}" class="sub">${esc(g.sub || '—')}</th>`).join('') + `<th rowspan="2" class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th>`;
       head2 += subJoin(m, id, qs.map(q => `<th class="q" data-col="${q.id}">${esc(q.label)}<small>${fmtMax(q.max)}</small>${q.rubric ? '' : `<button class="fillbtn" data-fill="${q.id}|${q.max}|${esc(D(id).name + ' · ' + q.label)}" title="Dar a mesma pontuação a todos">Preencher</button>`}</th>`), g => `<th class="st">Nota<small>${esc(g.sub || '—')}</small></th>`) + (hasSub ? '' : `<th class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th>`); }
   } else {
-    for (const id of ids) head1 += `<th rowspan="2" class="dg one" data-col="${id}">${esc(D(id).name)}<small>0 a ${m.scale || 200}${Number(m.scale) === 20 ? ' valores' : ' pontos'}</small><button class="fillbtn" data-fill="${id}|${m.scale || 200}|${esc(D(id).name)}" title="Dar a mesma nota a todos">Preencher</button></th>`;
+    for (const id of ids) head1 += `<th rowspan="2" class="dg one" data-col="${id}">${esc(D(id).name)}<small>0 a ${m.scale || 200}${Number(m.scale) === 20 ? ' valores' : ' pontos'}</small>${m.oralRubric?.[id] ? `<button class="fillbtn" data-group-oral="${id}|${m.scale || 200}" title="Avaliar vários alunos juntos (apresentação em grupo), com um só cronómetro">${ic('users')}Grupo</button>` : `<button class="fillbtn" data-fill="${id}|${m.scale || 200}|${esc(D(id).name)}" title="Dar a mesma nota a todos">Preencher</button>`}</th>`;
   }
   head1 += `<th rowspan="${RS}" class="res">Resultado<small>% do teste</small></th><th rowspan="${RS}" class="abs">Faltou</th>`;
   const modTxt = isProf(c) ? ' · ' + esc(modLabel(c, momentModule(c, m))) : '';
@@ -2435,6 +2453,146 @@ function openOralRubric(sid, did, max) {
   });
 }
 
+function openGroupPickDialog(did, max) {
+  const c = cur(), m = curMoment();
+  const students = activeStudents(c).filter(x => !isAbsent(m, x.id));
+  const picked = new Set();
+  modal({
+    title: 'Avaliar apresentação em grupo', intro: 'Escolha os alunos do grupo (pelo menos 2). A PAUTA abre um só cronómetro e encaminha as marcações para quem estiver a falar.',
+    body: `<div class="gppick">${students.map(s => `<label class="srow"><input type="checkbox" data-gpp="${s.id}"><span style="flex:1;margin-left:10px">${esc(s.name)}</span></label>`).join('')}</div>`,
+    onOpen: box => {
+      box.querySelectorAll('[data-gpp]').forEach(cb => cb.addEventListener('change', () => { if (cb.checked) picked.add(cb.dataset.gpp); else picked.delete(cb.dataset.gpp); }));
+    },
+    actions: [{
+      label: 'Avaliar', kind: 'primary', run: () => {
+        if (picked.size < 2) return mErr('Escolha pelo menos 2 alunos do grupo.');
+        const sids = students.filter(s => picked.has(s.id)).map(s => s.id);
+        setTimeout(() => openGroupOralRubric(sids, did, max), 10);
+      }
+    }],
+  });
+}
+
+function openGroupOralRubric(sids, did, max) {
+  const c = cur(), m = curMoment(); const rid = m.oralRubric?.[did]; const R = oralRubrics(c).find(x => x.id === rid);
+  const D = c.domains.find(x => x.id === did); const ns = oralScale(c);
+  if (!R) return toast('Esta grelha de oralidade já não existe. Escolha outra em «Editar momento».', 4500);
+  const students = sids.map(id => c.students.find(x => x.id === id)).filter(Boolean);
+  if (students.length < 2) return toast('Escolha pelo menos 2 alunos do grupo.', 4000);
+  const sharedParams = R.params.filter(p => p.shared);
+  const indivParams = R.params.filter(p => !p.shared);
+  const indivDisc = indivParams.filter(p => Number(p.discount) > 0);
+  const indivPlain = indivParams.filter(p => !(Number(p.discount) > 0));
+  const sharedDisc = sharedParams.filter(p => Number(p.discount) > 0);
+  const sharedPlain = sharedParams.filter(p => !(Number(p.discount) > 0));
+  const sharedV = {}; for (const p of sharedDisc) sharedV[p.id] = ns;
+  const sharedLog = [];
+  const indivV = {}; const indivLog = {};
+  for (const s of students) { indivV[s.id] = {}; indivLog[s.id] = []; for (const p of indivDisc) indivV[s.id][p.id] = ns; }
+  const times = {}; for (const s of students) times[s.id] = 0;
+  let activeSid = students[0].id;
+  const totalOf = sid => {
+    const v = { ...sharedV, ...indivV[sid] };
+    return oralRubricScore(R, v, ns);
+  };
+  const drawChips = box => {
+    box.querySelector('#gpChips').innerHTML = students.map(s => `<button type="button" class="gpchip ${s.id === activeSid ? 'on' : ''}" data-gpchip="${s.id}"><b>${esc(s.name)}</b><small>${logTime(times[s.id])}</small></button>`).join('');
+  };
+  const drawIndivDisc = box => {
+    const el = box.querySelector('#gpIndivDisc'); if (!el) return;
+    el.innerHTML = indivDisc.map(p => `<button type="button" class="btn sm errbtn" data-gperr="${p.id}"><b>${esc(p.name)}</b><small>${fmt(indivV[activeSid][p.id], 2)}/${fmt(ns, 0)} · −${fmtMax(p.discount)} por clique</small></button>`).join('');
+    const log = indivLog[activeSid];
+    const logEl = box.querySelector('#gpIndivLog');
+    logEl.innerHTML = !log.length ? '<p class="mut" style="margin:8px 0 0">Sem erros registados ainda para este aluno.</p>'
+      : `<ul class="errlist">${log.slice().reverse().map(e => { const p = indivDisc.find(x => x.id === e.pid); return `<li>${logTime(e.sec)} · ${esc(p ? p.name : '?')} · −${fmtMax(-e.delta)}</li>`; }).join('')}</ul>
+         <button type="button" class="btn xs" id="gpIndivUndo">${ic('reset')}Anular último registo (${esc(students.find(s => s.id === activeSid).name.split(' ')[0])})</button>`;
+  };
+  const drawSharedDisc = box => {
+    const el = box.querySelector('#gpSharedDisc'); if (!el) return;
+    el.innerHTML = sharedDisc.map(p => `<button type="button" class="btn sm errbtn" data-gpserr="${p.id}"><b>${esc(p.name)}</b><small>${fmt(sharedV[p.id], 2)}/${fmt(ns, 0)} · −${fmtMax(p.discount)} por clique</small></button>`).join('');
+    const logEl = box.querySelector('#gpSharedLog');
+    logEl.innerHTML = !sharedLog.length ? '<p class="mut" style="margin:8px 0 0">Sem erros registados ainda.</p>'
+      : `<ul class="errlist">${sharedLog.slice().reverse().map(e => { const p = sharedDisc.find(x => x.id === e.pid); return `<li>${logTime(e.sec)} · ${esc(p ? p.name : '?')} · −${fmtMax(-e.delta)}</li>`; }).join('')}</ul>
+         <button type="button" class="btn xs" id="gpSharedUndo">${ic('reset')}Anular último registo</button>`;
+  };
+  const drawTotals = box => {
+    box.querySelector('#gpTotals').innerHTML = students.map(s => {
+      const sc = totalOf(s.id);
+      return `<li><b>${esc(s.name)}</b>${!sc || sc.value === null ? '<span class="mut"> · falta preencher</span>' : ` · <b>${fmt(sc.value, 1)}</b> de 0 a ${ns} = <b>${fmt(oralToPoints(sc.value, ns, max), 1)}</b> de ${fmtMax(max)} pontos`}</li>`;
+    }).join('');
+  };
+  const draw = box => {
+    drawChips(box);
+    if (indivPlain.length) box.querySelector('#gpIndivPlain').innerHTML = indivPlain.map(p => `<tr><td>${esc(p.name)}<small>peso ${fmtMax(p.weight)}%</small></td>${students.map(s => `<td><input type="number" class="noSpin" min="0" max="${ns}" step="0.5" data-gpiv="${s.id}|${p.id}" value="${isNum(indivV[s.id][p.id]) ? indivV[s.id][p.id] : ''}" placeholder="0-${ns}"></td>`).join('')}</tr>`).join('');
+    if (indivDisc.length) drawIndivDisc(box);
+    if (sharedPlain.length) box.querySelector('#gpSharedPlain').innerHTML = sharedPlain.map(p => `<label class="f"><span><b>${esc(p.name)}</b><small>peso ${fmtMax(p.weight)}% · comum ao grupo</small></span><input type="number" class="noSpin" min="0" max="${ns}" step="0.5" data-gpsv="${p.id}" value="${isNum(sharedV[p.id]) ? sharedV[p.id] : ''}" placeholder="0 a ${ns}"></label>`).join('');
+    if (sharedDisc.length) drawSharedDisc(box);
+    drawTotals(box);
+  };
+  const save = () => {
+    m.oralScores ||= {}; m.oralLogs ||= {};
+    for (const s of students) {
+      const v = { ...sharedV, ...indivV[s.id] };
+      const sc = oralRubricScore(R, v, ns);
+      m.oralScores[s.id] ||= {}; m.oralScores[s.id][did] = { ...v };
+      m.scores[s.id] ||= {}; if (!sc || sc.value === null) delete m.scores[s.id][did]; else m.scores[s.id][did] = oralToPoints(sc.value, ns, max);
+      const fullLog = [...sharedLog, ...indivLog[s.id]].sort((a, b) => a.sec - b.sec);
+      m.oralLogs[s.id] ||= {}; if (fullLog.length) m.oralLogs[s.id][did] = fullLog; else delete m.oralLogs[s.id][did];
+    }
+    changed();
+  };
+  let limMin = 9; try { limMin = Number(localStorage.getItem('pautaCronLimite')) || 9; } catch (e) { }
+  CRON = { sec: 0, timer: null, limit: Math.round(limMin * 60) };
+  modal({
+    title: `${esc(R.name)} · Apresentação em grupo`, intro: 'Toque no nome de quem está a falar — o tempo e as marcações de erro vão para a grelha desse aluno. Os critérios comuns ao grupo recebem uma única nota.', wide: true,
+    body: `<div class="gpchips" id="gpChips"></div>
+      <div class="oraltimer"><span class="ot-time" id="otTime">0:00</span><div class="ot-btns"><button type="button" class="btn sm" id="otPlay">${ic('play')}Começar</button><button type="button" class="btn sm icon" id="otReset" title="Repor a zero">${ic('reset')}</button></div><label class="ot-lim">Avisar aos <input type="number" min="1" max="60" step="1" id="otLim" value="${limMin}"> min</label></div>
+      ${indivDisc.length ? `<div class="errbar"><div class="errhint">${ic('mic')}Clique no critério do aluno que está a falar, no instante em que ouvir o erro.</div><div class="errbtns" id="gpIndivDisc"></div><div class="errlog" id="gpIndivLog"></div></div>` : ''}
+      ${indivPlain.length ? `<table class="gptable"><thead><tr><th></th>${students.map(s => `<th>${esc(s.name.split(' ')[0])}</th>`).join('')}</tr></thead><tbody id="gpIndivPlain"></tbody></table>` : ''}
+      ${sharedDisc.length ? `<div class="errbar"><div class="errhint">${ic('mic')}Critério comum ao grupo — a marcação aplica-se a todos.</div><div class="errbtns" id="gpSharedDisc"></div><div class="errlog" id="gpSharedLog"></div></div>` : ''}
+      ${sharedPlain.length ? `<div id="gpSharedPlain" class="fgrid"></div>` : ''}
+      <ul class="gptotals" id="gpTotals"></ul>`,
+    onOpen: box => {
+      draw(box); cronDraw(box);
+      box.querySelector('#otPlay').onclick = () => {
+        if (CRON.timer) { cronStop(); } else { CRON.timer = setInterval(() => { CRON.sec++; if (CRON.sec === CRON.limit) cronBeep(); times[activeSid]++; cronDraw(box); drawChips(box); }, 1000); }
+        cronDraw(box);
+      };
+      box.querySelector('#otReset').onclick = () => { cronStop(); CRON.sec = 0; for (const s of students) times[s.id] = 0; cronDraw(box); drawChips(box); };
+      box.querySelector('#otLim').addEventListener('change', e => {
+        const n = parseNum(e.target.value); if (n === null || n <= 0) return;
+        CRON.limit = Math.round(n * 60); try { localStorage.setItem('pautaCronLimite', String(n)); } catch (err) { }
+        cronDraw(box);
+      });
+      const lastClick = {};
+      box.addEventListener('click', e => {
+        const chip = e.target.closest('[data-gpchip]'); if (chip) { activeSid = chip.dataset.gpchip; drawChips(box); if (indivDisc.length) drawIndivDisc(box); return; }
+        const eb = e.target.closest('[data-gperr]');
+        if (eb) { const now = Date.now(); const key = activeSid + '|' + eb.dataset.gperr; if (now - (lastClick[key] || 0) < 700) return; lastClick[key] = now;
+          const p = indivDisc.find(x => x.id === eb.dataset.gperr); if (!p) return;
+          if (!isNum(indivV[activeSid][p.id])) indivV[activeSid][p.id] = ns;
+          indivV[activeSid][p.id] = Math.max(0, round(indivV[activeSid][p.id] - p.discount, 2));
+          indivLog[activeSid].push({ sec: CRON.sec, pid: p.id, delta: -p.discount });
+          drawIndivDisc(box); drawTotals(box); save(); return; }
+        if (e.target.closest('#gpIndivUndo')) { const last = indivLog[activeSid].pop(); if (last && isNum(indivV[activeSid][last.pid])) indivV[activeSid][last.pid] = Math.min(ns, round(indivV[activeSid][last.pid] - last.delta, 2)); drawIndivDisc(box); drawTotals(box); save(); return; }
+        const eb2 = e.target.closest('[data-gpserr]');
+        if (eb2) { const now = Date.now(); const key = 'shared|' + eb2.dataset.gpserr; if (now - (lastClick[key] || 0) < 700) return; lastClick[key] = now;
+          const p = sharedDisc.find(x => x.id === eb2.dataset.gpserr); if (!p) return;
+          if (!isNum(sharedV[p.id])) sharedV[p.id] = ns;
+          sharedV[p.id] = Math.max(0, round(sharedV[p.id] - p.discount, 2));
+          sharedLog.push({ sec: CRON.sec, pid: p.id, delta: -p.discount });
+          drawSharedDisc(box); drawTotals(box); save(); return; }
+        if (e.target.closest('#gpSharedUndo')) { const last = sharedLog.pop(); if (last && isNum(sharedV[last.pid])) sharedV[last.pid] = Math.min(ns, round(sharedV[last.pid] - last.delta, 2)); drawSharedDisc(box); drawTotals(box); save(); return; }
+      });
+      box.addEventListener('input', e => {
+        if (e.target.dataset.gpiv) { const [sid2, pid] = e.target.dataset.gpiv.split('|'); const n = parseNum(e.target.value); if (n === null) delete indivV[sid2][pid]; else if (Number.isFinite(n) && n >= 0 && n <= ns) indivV[sid2][pid] = n; drawTotals(box); save(); return; }
+        if (e.target.dataset.gpsv) { const pid = e.target.dataset.gpsv; const n = parseNum(e.target.value); if (n === null) delete sharedV[pid]; else if (Number.isFinite(n) && n >= 0 && n <= ns) sharedV[pid] = n; drawTotals(box); save(); return; }
+      });
+    },
+    actions: [{ label: 'Guardar', kind: 'primary', run: () => { save(); render(); } }],
+  });
+}
+
 function openDirectSub(sid, did) {
   const c = cur(); const t = view.term; const s = c.students.find(x => x.id === sid);
   const d = c.domains.find(x => x.id === did); const ns = oralScale(c);
@@ -2740,7 +2898,7 @@ function configHTML(c) {
   <section><h2>Grelhas de oralidade</h2><p class="hint">Crie uma grelha com os parâmetros que usa para avaliar uma apresentação oral (cada um com o seu peso; têm de somar 100%). Ao criar um momento de avaliação pode escolher uma destas grelhas para um domínio — a PAUTA calcula a nota a partir dos parâmetros e também a pode imprimir em papel para preencher à mão.</p>
     ${oralRubrics(c).map(r => { const ws2 = oralRubricWeightSum(r); return `<div class="oralrub" data-oralrub="${r.id}">
       <div class="oralrubh"><input class="orname" data-orname="${r.id}" value="${esc(r.name)}" aria-label="Nome da grelha"><span class="wsum ${Math.abs(ws2 - 100) < 0.01 ? 'ok' : 'bad'}">${fmtMax(ws2)}%</span><button class="btn xs icon danger" data-del-oralrub="${r.id}" aria-label="Apagar grelha">${ic('trash')}</button></div>
-      <div class="dlist">${(r.params || []).map(p => `<div class="drow"><input data-orpname="${r.id}|${p.id}" value="${esc(p.name)}" aria-label="Parâmetro"><span class="wbox"><input data-orpweight="${r.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><span class="wbox" title="Ao corrigir ao vivo com o cronómetro, cada clique neste critério desconta este valor (opcional)"><input data-orpdisc="${r.id}|${p.id}" value="${p.discount ? fmtMax(p.discount) : ''}" inputmode="decimal" placeholder="—" aria-label="Desconto por clique"><span>desc./clique</span></span><button class="btn xs icon" data-del-orparam="${r.id}|${p.id}" aria-label="Apagar parâmetro">${ic('trash')}</button></div>`).join('')}</div>
+      <div class="dlist">${(r.params || []).map(p => `<div class="drow"><input data-orpname="${r.id}|${p.id}" value="${esc(p.name)}" aria-label="Parâmetro"><span class="wbox"><input data-orpweight="${r.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><span class="wbox" title="Ao corrigir ao vivo com o cronómetro, cada clique neste critério desconta este valor (opcional)"><input data-orpdisc="${r.id}|${p.id}" value="${p.discount ? fmtMax(p.discount) : ''}" inputmode="decimal" placeholder="—" aria-label="Desconto por clique"><span>desc./clique</span></span><label class="orpshared" title="Numa apresentação em grupo, este critério recebe uma única nota para todo o grupo em vez de uma nota por aluno"><input type="checkbox" data-orpshared="${r.id}|${p.id}" ${p.shared ? 'checked' : ''}><span>comum ao grupo</span></label><button class="btn xs icon" data-del-orparam="${r.id}|${p.id}" aria-label="Apagar parâmetro">${ic('trash')}</button></div>`).join('')}</div>
       <div class="btnrow left"><button class="btn sm" data-add-orparam="${r.id}">${ic('plus')}Acrescentar parâmetro</button></div></div>`; }).join('')}
     <div class="btnrow left"><button class="btn sm primary" data-add-oralrub>${ic('plus')}Nova grelha de oralidade</button></div></section>
   ${isPortuguese(c) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
@@ -3524,7 +3682,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.87';
+const PAUTA_VERSAO = '3.9.88';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3696,6 +3854,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Nova forma de avaliar uma apresentação em grupo: na coluna de oralidade, o botão «Grupo» abre um só cronómetro com os nomes dos alunos escolhidos à vista. Toca-se no nome de quem está a falar e o tempo e os erros marcados vão para a grelha desse aluno; critérios como «Organização» podem ficar marcados como comuns ao grupo (uma só nota para todos) em «Editar turma». No fim, as grelhas de todos os alunos do grupo ficam preenchidas de uma só vez.',
   'Os botões «Voltar atrás» e «Ir para a frente» passam a aparecer também na grelha de correção de qualquer teste (não só na de escrita) — por cima da tabela de notas — e nas grelhas de oralidade e de critérios próprios.',
   'Na grelha de correção de escrita, os botões «Voltar atrás» e «Ir para a frente» passam a ter texto e mais destaque (fundo próprio), em vez de ficarem quase invisíveis lá em cima, num ícone muito claro e sem nome ao lado.',
   '«Editar turma» deixa de estar lá em cima no cabeçalho e no separador: passa a ser um botão junto a «Novo momento», em «Momentos de avaliação» — junto da própria turma, onde já está a trabalhar.',
@@ -4152,6 +4311,7 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-fill]'))) { const [key, max, label] = el.dataset.fill.split('|'); return fillColumn(key, Number(max), label); }
   if ((el = a('[data-rubric]'))) { const [sid, key, max] = el.dataset.rubric.split('|'); if (isAbsent(curMoment(), sid)) return; return openRubric(sid, key, Number(max)); }
   if ((el = a('[data-oral]'))) { const [sid, did, max] = el.dataset.oral.split('|'); if (isAbsent(curMoment(), sid)) return; return openOralRubric(sid, did, Number(max)); }
+  if ((el = a('[data-group-oral]'))) { const [did, max] = el.dataset.groupOral.split('|'); return openGroupPickDialog(did, Number(max)); }
   if ((el = a('[data-directsub]'))) { const [sid, did] = el.dataset.directsub.split('|'); return openDirectSub(sid, did); }
   if (a('[data-add-students]')) return addStudentsDialog(cur());
   if (a('[data-new-apoio]')) return APP.demo ? demoBlocked() : newApoioDialog();
@@ -4277,6 +4437,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target; const c = cur();
+  if (t.dataset.orpshared) { const [rid, pid] = t.dataset.orpshared.split('|'); const r = (c.oralRubrics || []).find(x => x.id === rid); const p = r?.params.find(x => x.id === pid); if (p) { if (t.checked) p.shared = true; else delete p.shared; changed(); } return; }
   if (t.dataset.tn) { const [sid, k] = t.dataset.tn.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); const v = t.value.trim(); const before = row[k];
     if (v === '') delete row[k]; else row[k] = k === 'obs' ? v : Number(v.replace(',', '.'));
     if (k === 'final' && before !== row[k]) { const prop = proposalOf(c, c.students.find(x => x.id === sid), tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste'); }
