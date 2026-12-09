@@ -178,7 +178,8 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hcfoot .ic{width:14px;height:14px}
 .hcfoot .hchev{margin-left:auto}
 .hcfoot .hchev .ic{transform:rotate(-90deg);width:16px;height:16px}
-.hometitle{display:flex;align-items:center;gap:18px;margin:34px 0 20px}
+.homenewrow{display:flex;justify-content:flex-end;margin:22px 0 0}
+.hometitle{display:flex;align-items:center;gap:18px;margin:14px 0 20px}
 .hometitle h2{margin:0;flex:none;font:700 24px var(--serif);color:var(--ink);white-space:nowrap}
 .hometitle .hrline{flex:1;height:1px;background:var(--line)}
 .hometitle .homeyear{flex:none;color:var(--ink3);font:600 13.5px var(--sans);white-space:nowrap}
@@ -1654,7 +1655,8 @@ function homeHTML() {
   const name = APP.state.teacher.name ? ', ' + esc(APP.state.teacher.name.split(' ')[0]) : '';
   if (!cls.length) return `<section class="hero herohome hero-home"><div><h1>Olá${name}.</h1><p>Comece por criar uma turma. Demora menos de um minuto.</p><div class="herobar"></div></div>${HEROART}</section>
     <div class="empty">${ic('users', 'big')}<h2>Ainda não tem turmas</h2><p>Crie a turma, cole a lista de alunos e está pronta para lançar a primeira avaliação.</p><button class="btn primary lg" data-new-class>${ic('plus')}Criar a primeira turma</button>${hasFolderAPI() && !LOCAL ? `<p class="hint" style="margin-top:18px">Já tem turmas numa pen ou noutro computador?</p><button class="btn" data-data="open">${ic('usb')}Abrir as minhas turmas da pen</button>` : ''}${archN ? `<p class="hint" style="margin-top:18px">Tem ${archN} turma${archN === 1 ? '' : 's'} arquivada${archN === 1 ? '' : 's'}.</p><button class="btn" data-go="arquivadas">${ic('open')}Ver turmas arquivadas</button>` : ''}</div>`;
-  return `<section class="hero herohome hero-home"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p><div class="herobar"></div></div><button class="btn primary lg" data-new-class>${ic('plus')}Nova turma</button>${HEROART}</section>
+  return `<section class="hero herohome hero-home"><div><h1>Olá${name}.</h1><p>Escolha uma turma para corrigir testes, lançar notas ou imprimir a pauta.</p><div class="herobar"></div></div>${HEROART}</section>
+  <div class="homenewrow"><button class="btn primary" data-new-class>${ic('plus')}Nova turma</button></div>
   <div class="hometitle"><h2>As minhas turmas</h2><span class="hrline"></span><span class="homeyear">${esc(anoLetivo())}</span></div>
   <div class="cards hcards2">${cls.map(c => {
     const n = activeStudents(c).length; const moms = c.moments.length;
@@ -3763,7 +3765,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.89';
+const PAUTA_VERSAO = '3.9.90';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3935,6 +3937,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Página inicial: o botão «Nova turma» sai de cima da imagem verde e passa a ficar na zona clara, por cima do ano letivo (2026/2027), junto a «As minhas turmas».',
   'Ditar notas: na «Grelha completa» de um teste corrigido pergunta a pergunta, já pode ditar a linha toda de cotações de uma só vez — «aluno número 1, oito, seis e meio, zero, em branco, quatro» — em vez de questão a questão. Diga «em branco» para deixar uma pergunta por corrigir, «corrigir a segunda para sete» para emendar, e «confirmar e avançar» para passar ao aluno seguinte.',
   'Nova marca «NF» nas cotações: escreva NF numa célula para assinalar que o aluno não fez a pergunta (conta 0 pontos, mas fica distinta de um zero normal, a vermelho).',
   'Nova forma de avaliar uma apresentação em grupo: na coluna de oralidade, o botão «Grupo» abre um só cronómetro com os nomes dos alunos escolhidos à vista. Toca-se no nome de quem está a falar e o tempo e os erros marcados vão para a grelha desse aluno; critérios como «Organização» podem ficar marcados como comuns ao grupo (uma só nota para todos) em «Editar turma». No fim, as grelhas de todos os alunos do grupo ficam preenchidas de uma só vez.',
