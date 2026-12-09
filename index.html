@@ -2382,9 +2382,11 @@ function openOralRubric(sid, did, max) {
         CRON.limit = Math.round(n * 60); try { localStorage.setItem('pautaCronLimite', String(n)); } catch (err) { }
         cronDraw(box);
       });
+      let lastErrClick = 0;
       box.addEventListener('click', e => {
         const eb = e.target.closest('[data-err]');
-        if (eb) { const p = R.params.find(x => x.id === eb.dataset.err); if (!p) return;
+        if (eb) { const now = Date.now(); if (now - lastErrClick < 350) return; lastErrClick = now;
+          const p = R.params.find(x => x.id === eb.dataset.err); if (!p) return;
           if (!isNum(v[p.id])) v[p.id] = ns;
           v[p.id] = Math.max(0, round(v[p.id] - p.discount, 2));
           log.push({ sec: CRON ? CRON.sec : 0, pid: p.id, delta: -p.discount });
@@ -3490,7 +3492,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.78';
+const PAUTA_VERSAO = '3.9.79';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3662,6 +3664,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido: no cronómetro da oralidade, um clique rápido a mais no mesmo critério (por exemplo, um duplo clique acidental ou um rato com o botão a «saltar») já não desconta a cotação duas vezes — cliques repetidos no mesmo critério em menos de um instante contam como um só.',
   'Página inicial: cartões das turmas passam a usar a letra Georgia — a letra da turma e a disciplina em itálico normal, o nome da turma a negrito.',
   'Página inicial: cartões das turmas maiores e em grelha 2x2 (dois por linha, como no desenho), com a letra ainda maior e os cantos bem arredondados.',
   'Página inicial: cartões das turmas corrigidos — cantos quase retos (não arredondados), o quadrado verde passa a ser um retângulo que ocupa toda a altura do cartão (encostado, sem espaço à volta) e a letra fica muito maior.',
