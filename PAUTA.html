@@ -132,7 +132,8 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .chead h1{margin:0;font-size:27px;line-height:1.15;font-family:var(--serif)}.chead p{margin:4px 0 0;color:var(--graph);font-size:13px}
 .crumbs{margin-bottom:6px}.crumbshero{margin:0 0 10px}
 .termtabsrow{display:flex;justify-content:flex-end;flex:1 1 100%}.chead:has(.termtabsrow) .cheadhero{margin-bottom:51px}
-.seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff;box-shadow:0 1px 5px #163a3255}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm);flex-wrap:wrap}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:180px}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evtrend{font:600 12.5px var(--sans);color:var(--graph)}.evtrend.up{color:var(--ok)}.evtrend.down{color:var(--bad)}.evpills{display:flex;flex-wrap:wrap;gap:6px;flex:none}.evpill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:9px;background:#eef3f0;min-width:44px}.evpill small{font:600 9.5px var(--sans);color:var(--graph);text-transform:uppercase;letter-spacing:.02em}.evpill b{font:700 14px var(--sans)}.evpill.good{background:#e9f7ee}.evpill.good b{color:var(--ok)}.evpill.mid{background:#fdf3e4}.evpill.mid b{color:var(--warn)}.evpill.bad{background:#fbe9e8}.evpill.bad b{color:var(--bad)}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);gap:2px;box-shadow:var(--shadow-sm)}.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--graph)}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ink);color:#fff;box-shadow:0 1px 5px #163a3255}.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.qjumpf{display:flex;align-items:center;gap:8px;max-width:420px}.qjumpf .ic{width:17px;height:17px;stroke:var(--graph);flex:none}.qjumpf input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:600 14px var(--sans)}.qjumpf #qJumpInfo{font:600 13px var(--sans);color:var(--graph);white-space:nowrap}.qjumpf #qJumpInfo.done{color:var(--ok)}.qjumpf #qJumpInfo.has{color:var(--warn)}.qchip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:8px;font:600 13px var(--sans);color:var(--graph)}.qchip:hover{border-color:var(--pen)}.qchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.evolist{display:flex;flex-direction:column;gap:10px}.evrow{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow-sm);flex-wrap:wrap}.evrow.warn{border-color:#ffd8ad;background:#fff8f0}.evname{flex:1;display:flex;flex-direction:column;gap:4px;min-width:180px}.evalert{font:600 12.5px var(--sans);color:var(--warn);display:flex;align-items:center;gap:5px}.evalert .ic{width:13px;height:13px;stroke:var(--warn)}.evtrend{font:600 12.5px var(--sans);color:var(--graph)}.evtrend.up{color:var(--ok)}.evtrend.down{color:var(--bad)}.evpills{display:flex;flex-wrap:wrap;gap:6px;flex:none}.evpill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:9px;background:#eef3f0;min-width:44px}.evpill small{font:600 9.5px var(--sans);color:var(--graph);text-transform:uppercase;letter-spacing:.02em}.evpill b{font:700 14px var(--sans)}.evpill.good{background:#e9f7ee}.evpill.good b{color:var(--ok)}.evpill.mid{background:#fdf3e4}.evpill.mid b{color:var(--warn)}.evpill.bad{background:#fbe9e8}.evpill.bad b{color:var(--bad)}
 .tabs{display:flex;gap:2px;margin-bottom:0;padding-left:4px}
 .tabs button{display:flex;align-items:center;gap:8px;border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--graph);border-radius:10px 10px 0 0;margin-bottom:-1px}
 .tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--ink);background:#fff;border-color:var(--line);box-shadow:0 -3px 10px #17211d0c}
@@ -386,9 +387,12 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .gptable input{width:66px}
 .gptotals{list-style:none;margin:16px 0 0;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .gptotals li{padding:0}
-.msbtn{display:inline-flex;vertical-align:middle;margin-left:6px;opacity:.45;padding:2px}
+.msbtn{display:inline-flex;vertical-align:middle;margin-left:6px;opacity:.45;padding:2px;font:700 13px var(--sans)}
 .msbtn:hover{opacity:1}
 .msbtn .ic{width:15px;height:15px}
+.grade td.in{position:relative}
+.realignr{position:absolute;top:1px;right:2px;border:0;background:none;padding:0 2px;font-size:10px;line-height:1.3;color:var(--graph);opacity:.3;cursor:pointer}
+.realignr:hover{opacity:1;color:var(--pen)}
 .msprev{margin-top:16px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .msrow{display:flex;flex-direction:column;gap:2px;flex:1;min-width:160px}
 .msrow small{color:var(--graph);font-weight:600;text-transform:uppercase;font-size:11px}
@@ -2026,7 +2030,7 @@ function momentHTML() {
     const ab = isAbsent(m, s.id); let cells = '';
     if (m.mode === 'perguntas') {
       for (const id of ids) {
-        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : isNF(m, s.id, q.id) ? 'NF' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : isNF(m, s.id, q.id) ? 'nf' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}"></td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
+        cells += subJoin(m, id, domainQuestions(m, id).map(q => q.rubric ? `<td class="in" data-col="${q.id}">${rubricCell(s.id, q.id, q.max)}</td>` : `<td class="in" data-col="${q.id}"><input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : isNF(m, s.id, q.id) ? 'NF' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : isNF(m, s.id, q.id) ? 'nf' : ''}${scoreOf(m, s.id, q.id) === null && !isNA(m, s.id, q.id) ? ' unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}">${ab ? '' : `<button type="button" class="realignr" data-realign-right="${s.id}|${q.id}" title="A partir daqui, as perguntas seguintes deste aluno ficaram uma coluna à frente da conta — avançar uma coluna">→</button>`}</td>`), (g, gi) => `<td class="st" data-st="${s.id}|${id}|${gi}"></td>`);
         cells += `<td class="dt" data-dt="${s.id}|${id}"></td>`;
       }
     } else {
@@ -2043,7 +2047,7 @@ function momentHTML() {
   const canDictate = true;
   return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="herobar"></div></div>${HEROART}</div></section>
-  <div class="toolbar momtoolbar">${canDictate ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>
+  <div class="toolbar momtoolbar">${canDictate ? `<button class="btn" data-dictate="${m.id}">${ic('mic')}Ditar notas</button>` : ''}<button class="btn" data-verify-moment="${m.id}">${ic('check')}Verificar correção</button>${m.mode === 'perguntas' ? `<button class="btn" data-undo-fill-open>${ic('reset')}Desfazer um preenchimento</button>` : ''}
     <div class="menu"><button class="btn" data-menu>${ic('more')}Mais${ic('chev', 'sm')}</button>
       <div class="pop">
         <button data-dup-moment="${m.id}">${ic('copy')}<span>Copiar para outras turmas</span></button>
@@ -2117,6 +2121,7 @@ function pt2num(s) {
 function normLabel(s) { return String(s).trim().toLowerCase().replace(',', '.'); }
 // ditado de uma linha inteira de cotações (todas as perguntas de um aluno de uma só vez)
 const DITROW = { sid: null, qids: [], values: [] };
+const QNUM = { active: false };
 function isBrancoWord(s) { s = normLabel(s); return s === 'branco' || s === 'em branco'; }
 function parseDitadoLinha(texto, slots) {
   // reconhece "aluno número N, <valor>, <valor>, …" — cada <valor> é um número por extenso/dígitos, "zero" ou "em branco"
@@ -2313,18 +2318,40 @@ function questionModeHTML(c, m, students) {
     const ab = isAbsent(m, s.id);
     const cell = q.rubric ? `<button class="rubbtn ${scoreOf(m, s.id, q.id) !== null ? 'has' : ''}" data-rubric="${s.id}|${q.id}|${q.max}" title="Corrigir com a rubrica de exame">${scoreOf(m, s.id, q.id) !== null ? fmt(scoreOf(m, s.id, q.id), 1) : 'Rubrica'}</button>`
       : `<input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : isNF(m, s.id, q.id) ? 'NF' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : isNF(m, s.id, q.id) ? 'nf' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}">`;
-    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}<button type="button" class="link msbtn" data-move-scores="${s.id}" title="Mover ou trocar as classificações deste aluno neste momento com as de outro aluno">${ic('sync')}</button></td><td class="in wide">${cell}</td><td class="dt" data-dt="${s.id}|${q.domainId}"></td><td class="res" data-res="${s.id}"></td></tr>`;
+    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}<button type="button" class="link msbtn" data-move-scores="${s.id}" title="Mover ou trocar as classificações deste aluno neste momento com as de outro aluno">${ic('sync')}</button><button type="button" class="link msbtn" data-realign-down="${s.id}" title="A partir daqui, os valores desta coluna ficaram uma linha acima da conta — descer uma linha">↓</button></td><td class="in wide">${cell}</td><td class="dt" data-dt="${s.id}|${q.domainId}"></td><td class="res" data-res="${s.id}"></td></tr>`;
   }).join('');
   return `<div class="panel" style="margin-bottom:14px">
     <div class="phead"><h2>${esc(D(q.domainId).name)}${q.sub ? ' · ' + esc(q.sub) : ''} · pergunta ${esc(q.label)}<small style="font-weight:500;color:var(--graph)"> (${fmtMax(q.max)} pontos)</small></h2>
     <div class="btnrow"><button class="btn sm" data-qnav="prev" ${idx === 0 ? 'disabled' : ''}>${ic('back')}Anterior</button><button class="btn sm" data-fill="${q.id}|${q.max}|${esc(D(q.domainId).name + ' · ' + q.label)}">${ic('pen')}Preencher todos</button><button class="btn sm" data-qnav="next" ${idx === qs.length - 1 ? 'disabled' : ''}>Seguinte${ic('chev')}</button></div></div>
     <p class="hint">Pergunta ${idx + 1} de ${qs.length} · ${done} de ${activeN} alunos corrigidos nesta questão.</p>
     <div class="qchips">${chips}</div>
+    <label class="f qjumpf" style="margin-top:10px">${ic('search')}<input type="text" id="qJumpNum" inputmode="numeric" placeholder="Escreva o n.º do teste/aluno e Enter" autocomplete="off" aria-label="Ir para o aluno pelo número"><span id="qJumpInfo"></span></label>
   </div>
-  <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> ou as setas <kbd>↑</kbd><kbd>↓</kbd> para corrigir este aluno a seguir, sem sair desta questão. Escreva <kbd>+</kbd> para dar a cotação total.</p>
+  <p class="tiphint">${ic('check')}Corrija a pilha de testes pela ordem em que os tem na mão: escreva o número do aluno no campo acima e prima <kbd>Enter</kbd> para ir diretamente a essa célula, sem ter de o procurar na lista. Depois, ande com <kbd>Enter</kbd> ou as setas <kbd>↑</kbd><kbd>↓</kbd> para corrigir este aluno a seguir, sem sair desta questão. Escreva <kbd>+</kbd> para dar a cotação total.</p>
   <div class="tablewrap"><table class="grade qmode" id="gradeTable"><thead><tr><th class="n">N.º</th><th class="nm">Aluno</th><th class="in">Pergunta ${esc(q.label)}<small>${fmtMax(q.max)}</small></th><th class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th><th class="res">Resultado<small>% do teste</small></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-function afterMomentRender() { const c = cur(), m = curMoment(); if (!m) return; activeStudents(c).forEach(s => updateRow(c, m, s.id)); updateFoot(c, m); }
+function afterMomentRender() {
+  const c = cur(), m = curMoment(); if (!m) return; activeStudents(c).forEach(s => updateRow(c, m, s.id)); updateFoot(c, m);
+  const jf = $('#qJumpNum');
+  if (jf) {
+    QNUM.active = false;
+    jf.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const n = pt2num(jf.value.trim()) ?? Number(jf.value.trim().replace(',', '.'));
+      const info = $('#qJumpInfo');
+      if (jf.value.trim() === '' || n === null || Number.isNaN(n)) { if (info) { info.textContent = 'Escreva o número do aluno.'; info.className = ''; } return; }
+      const st = activeStudents(c).find(s => Number(s.n) === n);
+      if (!st) { if (info) { info.textContent = `Não há aluno n.º ${n}.`; info.className = 'has'; } return; }
+      const qid = view.qid; const el = $(`#gradeTable input[data-s="${st.id}"][data-k="${qid}"]`);
+      if (!el || el.disabled) { if (info) { info.textContent = `${esc(st.name.split(' ')[0])} está marcado como falta.`; info.className = 'has'; } return; }
+      const atual = el.value;
+      if (info) { info.textContent = `${n} · ${st.name.split(' ')[0]}${atual ? ` (já tem ${atual})` : ''}`; info.className = atual ? 'has' : 'done'; }
+      el.focus(); el.select(); el.classList.add('jumpflash'); setTimeout(() => el.classList.remove('jumpflash'), 1800);
+      QNUM.active = true;
+    };
+  }
+}
 function updateRow(c, m, sid) {
   for (const id of momentDomainIds(c, m)) {
     (subCols(m, id) || []).forEach((g, gi) => { const el = $(`[data-st="${sid}|${id}|${gi}"]`); if (!el) return; const r = subPoints(m, sid, g.qs); el.classList.toggle('partial', !!(r && !r.complete));
@@ -2780,6 +2807,65 @@ function openMoveScores(sid) {
         moveOrSwapMomentData(m, sid, targetId, modo === 'trocar');
         changed(); render();
         toast(modo === 'trocar' ? 'Classificações trocadas.' : 'Classificações movidas.', 3000);
+      }
+    }],
+  });
+}
+// --- realinhar cotações: recuperar de um desvio de uma linha (perguntas) ou de uma coluna (perguntas de um aluno)
+function cellSnap(m, sid, qid) { return { v: scoreOf(m, sid, qid), na: isNA(m, sid, qid), nf: isNF(m, sid, qid) }; }
+function cellWrite(m, sid, qid, snap) {
+  m.scores ||= {}; m.na ||= {}; m.nf ||= {};
+  if (snap.na) { (m.na[sid] ||= {})[qid] = true; delete m.scores[sid]?.[qid]; } else { delete m.na[sid]?.[qid]; }
+  if (snap.nf) { (m.nf[sid] ||= {})[qid] = true; (m.scores[sid] ||= {})[qid] = 0; } else { delete m.nf[sid]?.[qid]; }
+  if (!snap.na && !snap.nf) { if (snap.v === null) delete m.scores[sid]?.[qid]; else (m.scores[sid] ||= {})[qid] = snap.v; }
+}
+function cellTxt(snap) { return snap.na ? 'não se aplica' : snap.nf ? 'NF' : snap.v !== null ? fmt(snap.v, 1) : 'por corrigir'; }
+function openRealignDown(fromSid) {
+  const c = cur(), m = curMoment(); const roster = activeStudents(c); const qid = view.qid;
+  const q = m.questions.find(x => x.id === qid); if (!q) return;
+  const k = roster.findIndex(s => s.id === fromSid); if (k < 0) return;
+  const ids = roster.slice(k).map(s => s.id);
+  if (ids.length < 2) return toast('Não há mais alunos abaixo deste, nesta vista.', 3500);
+  const before = ids.map(sid => cellSnap(m, sid, qid));
+  const linhas = ids.map((sid, i) => {
+    const nome = c.students.find(x => x.id === sid)?.name.split(' ')[0];
+    const origem = i === 0 ? null : before[i - 1];
+    return `<div class="msrow"><b>${esc(nome)}</b><small>${i === 0 ? 'fica em branco' : 'passa a ter'}</small><span>${origem ? esc(cellTxt(origem)) : '—'}</span></div>`;
+  }).join('');
+  modal({
+    title: `Descer uma linha — pergunta ${esc(q.label)}`, wide: true,
+    intro: `A partir de ${esc(c.students.find(x => x.id === fromSid)?.name)}, cada aluno passa a ter o valor que estava no aluno anterior; o primeiro fica em branco, pronto a corrigir.`,
+    body: `<div class="msprev" style="max-height:340px;overflow:auto">${linhas}</div>`,
+    actions: [{
+      label: 'Confirmar', kind: 'primary', run: () => {
+        for (let i = ids.length - 1; i >= 1; i--) cellWrite(m, ids[i], qid, before[i - 1]);
+        cellWrite(m, ids[0], qid, { v: null, na: false, nf: false });
+        changed(); render();
+        toast('Cotações realinhadas: desceram uma linha.', 3000);
+      }
+    }],
+  });
+}
+function openRealignRight(sid, fromQid) {
+  const c = cur(), m = curMoment(); const s = c.students.find(x => x.id === sid); if (!s || !m) return;
+  const idx = m.questions.findIndex(q => q.id === fromQid); if (idx < 0) return;
+  const qs = m.questions.slice(idx);
+  if (qs.length < 2) return toast('Não há mais perguntas a seguir a esta.', 3500);
+  const before = qs.map(q => cellSnap(m, sid, q.id));
+  const linhas = qs.map((q, i) => {
+    const origem = i === 0 ? null : before[i - 1];
+    return `<div class="msrow"><b>${esc(q.label)}</b><small>${i === 0 ? 'fica em branco' : 'passa a ter'}</small><span>${origem ? esc(cellTxt(origem)) : '—'}</span></div>`;
+  }).join('');
+  modal({
+    title: `Avançar uma coluna — ${esc(s.name)}`, wide: true,
+    intro: `A partir da pergunta ${esc(qs[0].label)}, cada pergunta passa a ter o valor da pergunta anterior; a primeira fica em branco, pronta a corrigir.`,
+    body: `<div class="msprev" style="max-height:340px;overflow:auto">${linhas}</div>`,
+    actions: [{
+      label: 'Confirmar', kind: 'primary', run: () => {
+        for (let i = qs.length - 1; i >= 1; i--) cellWrite(m, sid, qs[i].id, before[i - 1]);
+        cellWrite(m, sid, qs[0].id, { v: null, na: false, nf: false });
+        changed(); render();
+        toast('Cotações realinhadas: avançaram uma coluna.', 3000);
       }
     }],
   });
@@ -3843,7 +3929,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.95';
+const PAUTA_VERSAO = '3.9.96';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4050,6 +4136,9 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Nova forma de corrigir uma pilha de testes fora da ordem da lista: na vista «Por questão», escreva o número do aluno no campo acima da tabela e prima Enter para ir direto à célula certa — lança a cotação, prima Enter outra vez e fica pronto para o número do teste seguinte.',
+  'Novo botão «Desfazer um preenchimento», no topo de cada teste corrigido pergunta a pergunta: mostra os preenchimentos em massa feitos nesse teste e permite desfazer só um deles, mesmo que já tenha corrigido mais testes entretanto — se alguma célula já tiver sido corrigida à mão depois do preenchimento, essa fica conservada.',
+  'Nova forma de corrigir um desalinhamento de linha ou de coluna: na vista «Por questão», o botão ↓ ao lado do nome desce uma linha as cotações desse aluno em diante (para quando saltou um aluno e as notas ficaram todas uma linha acima); na «Grelha completa», o botão → dentro de cada célula avança uma coluna as perguntas seguintes desse aluno (para quando saltou uma pergunta). Em ambos os casos, mostra antes quem fica com o quê.',
   'Retirados do cabeçalho os botões «Anular» e «Refazer» (as setas de voltar atrás/avançar): já não faziam falta ali, porque passaram a aparecer diretamente junto de cada grelha (teste, rubrica, oralidade), que é onde são usados.',
   'Novo botão, bem visível no topo do ecrã, que aparece a laranja e a piscar sempre que há uma versão nova: «Versão nova — atualizar». Um só clique atualiza a PAUTA de imediato, sem ter de ir às Definições nem a lado nenhum.',
   'Novo botão em Definições › Atualizações: «Verificar atualização agora». Em vez de esperar em silêncio, verifica de imediato se há uma versão mais recente e explica porque falhou, se falhar (por exemplo, rede bloqueada pela escola), para ajudar a perceber porque é que a atualização automática por vezes não chega.',
@@ -4493,6 +4582,7 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-del-moment]'))) { const c = cur(); const m = c.moments.find(x => x.id === el.dataset.delMoment); if (await confirmBox('Apagar «' + esc(m.name) + '»?', 'Apaga o momento e todas as notas lançadas nele.', 'Apagar', true)) { c.moments = c.moments.filter(x => x !== m); changed(); render(); } return; }
   if ((el = a('[data-dup-moment]'))) return duplicateMoment(cur(), cur().moments.find(m => m.id === el.dataset.dupMoment));
   if ((el = a('[data-verify-moment]'))) return verifyMoment(cur(), cur().moments.find(m => m.id === el.dataset.verifyMoment));
+  if (a('[data-undo-fill-open]')) return openUndoFill();
   if ((el = a('[data-dictate]'))) return toggleDitado();
   if ((el = a('[data-print-blank]'))) return printBlank(cur(), cur().moments.find(m => m.id === el.dataset.printBlank));
   if ((el = a('[data-results]'))) return momentResults(cur(), cur().moments.find(m => m.id === el.dataset.results));
@@ -4517,6 +4607,8 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-oral]'))) { const [sid, did, max] = el.dataset.oral.split('|'); if (isAbsent(curMoment(), sid)) return; return openOralRubric(sid, did, Number(max)); }
   if ((el = a('[data-group-oral]'))) { const [did, max] = el.dataset.groupOral.split('|'); return openGroupPickDialog(did, Number(max)); }
   if ((el = a('[data-move-scores]'))) return openMoveScores(el.dataset.moveScores);
+  if ((el = a('[data-realign-down]'))) return openRealignDown(el.dataset.realignDown);
+  if ((el = a('[data-realign-right]'))) { const [sid, qid] = el.dataset.realignRight.split('|'); return openRealignRight(sid, qid); }
   if ((el = a('[data-directsub]'))) { const [sid, did] = el.dataset.directsub.split('|'); return openDirectSub(sid, did); }
   if (a('[data-add-students]')) return addStudentsDialog(cur());
   if (a('[data-new-apoio]')) return APP.demo ? demoBlocked() : newApoioDialog();
@@ -4583,9 +4675,40 @@ function fillColumn(key, max, label) {
     actions: [{ label: 'Cancelar' }, { label: 'Preencher', kind: 'primary', run: () => {
       const v = parseNum($('#fillV').value); if (!Number.isFinite(v) || v < 0 || v > max) return mErr(`Escreva um valor entre 0 e ${fmtMax(max)}.`);
       const all = $('input[name=fillWho]:checked').value === 'all'; let n = 0;
-      for (const s of st) { if (!all && scoreOf(m, s.id, key) !== null) continue; m.scores[s.id] ||= {}; m.scores[s.id][key] = v; n++; }
+      const afetados = [];
+      for (const s of st) { if (!all && scoreOf(m, s.id, key) !== null) continue; afetados.push({ sid: s.id, antes: cellSnap(m, s.id, key) }); m.scores[s.id] ||= {}; m.scores[s.id][key] = v; n++; }
+      if (afetados.length) { m.fillLog ||= []; m.fillLog.push({ at: Date.now(), key, label, v, afetados }); if (m.fillLog.length > 20) m.fillLog.shift(); }
       changed(); render(); toast(`${n} aluno(s) com ${fmtMax(v)} em «${label}».`);
     } }] });
+}
+function undoFillHTML(c, m) {
+  const log = (m.fillLog || []).slice().reverse();
+  if (!log.length) return '<p class="hint">Ainda não há nenhum preenchimento em massa registado neste momento.</p>';
+  return log.map((e, ri) => {
+    const i = log.length - 1 - ri; // índice real em m.fillLog
+    const quando = new Date(e.at).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return `<div class="evrow"><div class="evname"><b>Preencher «${esc(e.label)}» com ${fmtMax(e.v)}</b><small>${quando} · ${e.afetados.length} aluno(s)</small></div><button type="button" class="btn sm" data-undo-fill="${i}">${ic('reset')}Desfazer este preenchimento</button></div>`;
+  }).join('');
+}
+function openUndoFill() {
+  const c = cur(), m = curMoment(); if (!m) return;
+  modal({ title: 'Desfazer apenas um preenchimento', wide: true, intro: 'Cada preenchimento em massa fica aqui registado. Desfazer um repõe o valor anterior de cada aluno — exceto se, entretanto, já corrigiu essa célula à mão: nesse caso, a PAUTA conserva a correção mais recente.',
+    body: `<div id="undoFillBody">${undoFillHTML(c, m)}</div>`,
+    onOpen: box => { box.querySelector('#undoFillBody').addEventListener('click', e => {
+      const b = e.target.closest('[data-undo-fill]'); if (!b) return;
+      const i = Number(b.dataset.undoFill); const entry = m.fillLog[i]; if (!entry) return;
+      let restaurados = 0, conservados = 0;
+      for (const af of entry.afetados) {
+        const atual = cellSnap(m, af.sid, entry.key);
+        const aindaIgual = !atual.na && !atual.nf && atual.v === entry.v;
+        if (aindaIgual) { cellWrite(m, af.sid, entry.key, af.antes); restaurados++; } else conservados++;
+      }
+      m.fillLog.splice(i, 1);
+      changed(); render();
+      box.querySelector('#undoFillBody').innerHTML = undoFillHTML(c, m);
+      toast(`Desfeito: ${restaurados} repostos${conservados ? `, ${conservados} conservados (já tinham correção individual)` : ''}.`, 5000);
+    }); },
+    actions: [{ label: 'Fechar', kind: 'primary' }] });
 }
 async function closeApp() {
   if (!APP.demo && APP.key) {
@@ -4704,7 +4827,14 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   const isCell = t.matches?.('#gradeTable input[data-s], #gradeTable .rubbtn');
   if (!isCell) { if (e.key === 'Escape' && $('#modal').classList.contains('open')) closeModal(); return; }
+  if (e.key === 'Enter' && QNUM.active && t.matches?.('#gradeTable input[data-s]')) {
+    e.preventDefault(); QNUM.active = false;
+    const jf = $('#qJumpNum'); const info = $('#qJumpInfo');
+    if (jf) { jf.value = ''; jf.focus(); } if (info) { info.textContent = ''; info.className = ''; }
+    return;
+  }
   if (!['Enter', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (e.key !== 'Enter') QNUM.active = false;
   if (e.key === 'Enter' && t.tagName === 'BUTTON') return;        // Enter num botão de rubrica abre a rubrica
   const isInput = t.tagName === 'INPUT';
   // ← → só saltam de caixa quando o cursor está no início/fim do texto (como no Excel)
