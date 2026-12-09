@@ -836,12 +836,13 @@ const isAbsent = (m, sid) => !!m.absent?.[sid];
 const isNA = (m, sid, qid) => !!m.na?.[sid]?.[qid];
 // «NF» (não fez): a pergunta conta 0 pontos, mas fica assinalada como "não feita" em vez de "feita e teve zero".
 const isNF = (m, sid, qid) => !!m.nf?.[sid]?.[qid];
-const domainNA = (m, sid, did) => m.mode === 'perguntas' && domainQuestions(m, did).length > 0 && domainQuestions(m, did).every(q => isNA(m, sid, q.id));
+const domainNA = (m, sid, did) => m.mode === 'perguntas' ? (domainQuestions(m, did).length > 0 && domainQuestions(m, did).every(q => isNA(m, sid, q.id))) : isNA(m, sid, did);
 const medBadge = s => s?.medidas ? `<span class="medb" title="Aluno com medidas de suporte${s.medidasNota ? ': ' + esc(s.medidasNota) : ''}">A</span>` : '';
 
 /** Pontos de um aluno num domínio: {pts, max, complete} ou null se não há nada. */
 function domainPoints(m, sid, did) {
   if (isAbsent(m, sid)) return null;
+  if (domainNA(m, sid, did)) return null;
   if (m.mode === 'perguntas') {
     const sg = subCols(m, did);
     if (sg) {
@@ -2037,7 +2038,7 @@ function momentHTML() {
       for (const id of ids) {
         const max = m.scale || 200;
         const orId = m.oralRubric?.[id]; const rub = orId && oralRubrics(c).find(r => r.id === orId);
-        cells += `<td class="in wide" data-col="${id}"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" class="${scoreOf(m, s.id, id) === null ? 'unfilled' : ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
+        cells += `<td class="in wide" data-col="${id}"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${isNA(m, s.id, id) ? 'x' : scoreOf(m, s.id, id) ?? ''}" class="${isNA(m, s.id, id) ? 'na' : scoreOf(m, s.id, id) === null ? 'unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
       }
     }
     return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}<button type="button" class="link msbtn" data-move-scores="${s.id}" title="Mover ou trocar as classificações deste aluno neste momento com as de outro aluno">${ic('sync')}</button></td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
@@ -2062,7 +2063,7 @@ function momentHTML() {
   ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}Nesta vista («Grelha completa»), o ditado aceita uma linha inteira de cotações de seguida — diga «aluno número 1, oito, seis e meio, zero, em branco, quatro».</p>` : ''}
   ${students.length ? `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="gridUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="gridRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
-  <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
+  <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${students.some(s => s.medidas) ? ` Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> n${m.mode === 'perguntas' ? 'uma pergunta' : 'um domínio'} que não se aplica${m.mode === 'perguntas' ? '; a cotação do domínio ajusta-se' : ' a este aluno (ex.: compreensão do oral para um aluno surdo)'}.` : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
     : `<div class="empty sm">${ic('users', 'big')}<h3>A turma ainda não tem alunos</h3><button class="btn primary" data-tab-go="alunos">Adicionar alunos</button></div>`}`}`;
 }
@@ -2080,6 +2081,7 @@ function verifyMoment(c, m) {
     }
   } else {
     for (const id of ids) for (const s of students) {
+      if (isNA(m, s.id, id)) continue;
       if (scoreOf(m, s.id, id) === null) pending.push({ sid: s.id, key: id, txt: `${esc(s.name)} · ${esc(D(id).name)}` });
     }
   }
@@ -2382,7 +2384,7 @@ function onGradeInput(t) {
   const c = cur(), m = curMoment(); const sid = t.dataset.s, key = t.dataset.k, max = Number(t.dataset.max);
   if (/^\s*[+*]\s*$/.test(t.value)) t.value = String(max);   // «+» = cotação total
   const st = c.students.find(x => x.id === sid);
-  if (/^\s*x\s*$/i.test(t.value) && m.mode === 'perguntas') {        // «x» = não se aplica (só alunos com medidas)
+  if (/^\s*x\s*$/i.test(t.value) && (m.mode === 'perguntas' || m.mode === 'dominios')) {        // «x» = não se aplica (só alunos com medidas)
     if (!st?.medidas) { t.classList.add('bad'); t.title = 'Só para alunos com medidas de suporte (marque em «Alunos»).'; return; }
     m.na ||= {}; (m.na[sid] ||= {})[key] = true; if (m.scores[sid]) delete m.scores[sid][key];
     t.classList.remove('bad'); t.classList.add('na'); t.title = 'Não se aplica a este aluno';
@@ -3991,7 +3993,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.98';
+const PAUTA_VERSAO = '3.9.99';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4198,6 +4200,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Marcar «não se aplica» (x) também nos testes de nota direta por domínio (sem perguntas): até agora só funcionava em testes pergunta a pergunta, mas agora, em qualquer teste, um aluno com «Medidas» (marque em «Alunos») pode ter um domínio inteiro — por exemplo, compreensão do oral para um aluno surdo — assinalado como não se aplica, sem contar como falta nem ficar por corrigir; a classificação do teste é calculada só com os restantes domínios.',
   'Novo botão «Conferir com o Inovar», na Pauta do período: cole a listagem de classificações que lançou no Inovar e a PAUTA compara, aluno a aluno (pelo número, não pela ordem), com a classificação final que tem decidida. Mostra logo onde há diferenças, quem ficou por lançar e qualquer número que não corresponda a nenhum aluno da turma.',
   'Corrigido um erro de concordância: ao escrever o número de um aluno marcado como falta no campo de ir direto ao aluno, a mensagem dizia "está marcado" mesmo para nomes femininos. Passa a dizer "Há falta registada para…", sem esse erro.',
   'Nova forma de corrigir uma pilha de testes fora da ordem da lista: na vista «Por questão», escreva o número do aluno no campo acima da tabela e prima Enter para ir direto à célula certa — lança a cotação, prima Enter outra vez e fica pronto para o número do teste seguinte.',
