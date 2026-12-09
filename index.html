@@ -871,9 +871,14 @@ function momentPercent(c, m, sid) {
   if (W > 0) return sum(g.map((x, i) => x * w[i])) / W * 5;
   return sum(g) / g.length * 5;
 }
+/** Verdadeiro quando o aluno tem domínios neste momento, mas todos marcados como «não se aplica» (nada fica por corrigir). */
+function momentAllNA(c, m, sid) {
+  const ids = momentDomainIds(c, m);
+  return ids.length > 0 && ids.every(id => domainNA(m, sid, id));
+}
 function momentProgress(c, m) {
   const st = activeStudents(c).filter(s => !isAbsent(m, s.id));
-  const done = st.filter(s => momentPercent(c, m, s.id) !== null).length;
+  const done = st.filter(s => momentPercent(c, m, s.id) !== null || momentAllNA(c, m, s.id)).length;
   return { done, total: st.length };
 }
 
@@ -1853,7 +1858,7 @@ function momentsHTML(c) {
     const dateStr = m.date ? new Date(m.date + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     const meta = [m.mode === 'perguntas' ? `${m.questions.length} pergunta${m.questions.length === 1 ? '' : 's'}` : 'Nota por domínio', Number(m.weight) === 2 ? 'conta a dobrar' : ''].filter(Boolean).join(' · ');
     const doms = ids.map(id => esc(c.domains.find(d => d.id === id)?.name)).join(', ');
-    const faltam = (warn && m.concluido) ? activeStudents(c).filter(s => !isAbsent(m, s.id) && momentPercent(c, m, s.id) === null) : [];
+    const faltam = (warn && m.concluido) ? activeStudents(c).filter(s => !isAbsent(m, s.id) && momentPercent(c, m, s.id) === null && !momentAllNA(c, m, s.id)) : [];
     return `<div class="momrow ${warn ? 'warn' : ''}">
       ${icBadge(momentIcon(m), 'momicon')}<span class="momsep"></span>
       <button type="button" class="mrowinfo" data-open-moment="${m.id}"><b>${esc(m.name)}</b><span class="csub">${meta}${doms ? ' · ' + doms : ''}</span>${faltam.length ? `<span class="momfalta">${ic('users')}Não fez: ${faltam.map(s => esc(s.name)).join(', ')}</span>` : ''}</button>
@@ -2364,7 +2369,7 @@ function updateRow(c, m, sid) {
     const cv = $(`[data-conv="${sid}|${id}"]`);
     if (cv) { const g = domainGrade(m, sid, id); cv.textContent = g === null ? '' : isBasic(c) ? (Number(m.scale) === 100 ? `= ${fmt(g * 5, 0)}%` : `= ${fmt(g * 5, 1)} pts /100`) : Number(m.scale) === 20 ? `= ${fmt(g * 10, 0)} pts` : `= ${fmt(g, 1)} val.`; }
   }
-  const res = $(`[data-res="${sid}"]`); if (res) { const p = momentPercent(c, m, sid); res.innerHTML = isAbsent(m, sid) ? '<span class="mut">faltou</span>' : p === null ? '<span class="mut">—</span>' : `<b>${fmt(p, isBasic(c) ? 1 : 0)}%</b>${isBasic(c) ? '' : `<small>${fmt(p / 5, 1)} val.</small>`}`; res.classList.toggle('gneg', !isAbsent(m, sid) && p !== null && p < 50); }
+  const res = $(`[data-res="${sid}"]`); if (res) { const p = momentPercent(c, m, sid); res.innerHTML = isAbsent(m, sid) ? '<span class="mut">faltou</span>' : p === null ? (momentAllNA(c, m, sid) ? '<span class="mut">não se aplica</span>' : '<span class="mut">—</span>') : `<b>${fmt(p, isBasic(c) ? 1 : 0)}%</b>${isBasic(c) ? '' : `<small>${fmt(p / 5, 1)} val.</small>`}`; res.classList.toggle('gneg', !isAbsent(m, sid) && p !== null && p < 50); }
 }
 function updateFoot(c, m) {
   const f = $('#gradeFoot'); if (!f) return; const st = activeStudents(c).filter(s => !isAbsent(m, s.id));
@@ -3547,7 +3552,7 @@ async function excelMoment(c, m) {
     if (m.mode === 'perguntas') for (const id of ids) for (const q of domainQuestions(m, id)) r.push(isNA(m, s.id, q.id) ? 'n/a' : n1(scoreOf(m, s.id, q.id)));
     subList.forEach(x => { const p = subPoints(m, s.id, x.g.qs); r.push(p && p.complete && p.max > 0 ? n1(B ? p.pts / p.max * 100 : p.pts / p.max * 20) : ''); });
     for (const id of ids) { const g = domainGrade(m, s.id, id); r.push(g === null ? '' : n1(g * S / 20), g === null ? '' : n1(B ? g * 5 : g)); }
-    const p = momentPercent(c, m, s.id); r.push(p === null ? '' : round(p, 1), ...(B ? [] : [p === null ? '' : round(p / 5, 1)]), isAbsent(m, s.id) ? 'Faltou' : p === null ? 'Por corrigir' : '');
+    const p = momentPercent(c, m, s.id); r.push(p === null ? '' : round(p, 1), ...(B ? [] : [p === null ? '' : round(p / 5, 1)]), isAbsent(m, s.id) ? 'Faltou' : p === null ? (momentAllNA(c, m, s.id) ? 'Não se aplica' : 'Por corrigir') : '');
     rows.push(r);
   }
   const st = activeStudents(c).filter(s => !isAbsent(m, s.id)); const avg = f => { const v = st.map(f).filter(x => x !== null); return v.length ? round(sum(v) / v.length, 2) : ''; };
@@ -3993,7 +3998,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.99';
+const PAUTA_VERSAO = '3.9.100';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4200,6 +4205,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido: quando um aluno tinha TODOS os domínios de um teste marcados como «não se aplica», continuava a aparecer como «por corrigir» na contagem do teste e na lista de quem falta (mesmo com a correção já concluída). Agora um aluno nessas condições conta logo como corrigido.',
   'Marcar «não se aplica» (x) também nos testes de nota direta por domínio (sem perguntas): até agora só funcionava em testes pergunta a pergunta, mas agora, em qualquer teste, um aluno com «Medidas» (marque em «Alunos») pode ter um domínio inteiro — por exemplo, compreensão do oral para um aluno surdo — assinalado como não se aplica, sem contar como falta nem ficar por corrigir; a classificação do teste é calculada só com os restantes domínios.',
   'Novo botão «Conferir com o Inovar», na Pauta do período: cole a listagem de classificações que lançou no Inovar e a PAUTA compara, aluno a aluno (pelo número, não pela ordem), com a classificação final que tem decidida. Mostra logo onde há diferenças, quem ficou por lançar e qualquer número que não corresponda a nenhum aluno da turma.',
   'Corrigido um erro de concordância: ao escrever o número de um aluno marcado como falta no campo de ir direto ao aluno, a mensagem dizia "está marcado" mesmo para nomes femininos. Passa a dizer "Há falta registada para…", sem esse erro.',
@@ -4979,7 +4985,7 @@ function moduleGrade(c, s, mid, moms = moduleMoments(c, mid)) {
   const parts = doms.map(d => ({ d, g: moduleDomainGrade(c, s.id, d.id, moms) }));
   const withG = parts.filter(p => p.g !== null); if (!withG.length) return null;
   const W = sum(withG.map(p => Number(p.d.weight)));
-  const pending = moms.some(m => !isAbsent(m, s.id) && momentPercent(c, m, s.id) === null);
+  const pending = moms.some(m => !isAbsent(m, s.id) && momentPercent(c, m, s.id) === null && !momentAllNA(c, m, s.id));
   return { v20: sum(withG.map(p => p.g * Number(p.d.weight))) / W, missing: parts.filter(p => p.g === null).map(p => p.d.name), pending, doms: parts };
 }
 const modMin = c => isNum(c.modMin) ? Number(c.modMin) : 10;
