@@ -2736,7 +2736,7 @@ function settingsHTML() {
   <section><h2>Licença</h2>${APP.license ? `<p>Licenciado a <b>${esc(APP.license.name)}</b>${APP.license.school ? ' · ' + esc(APP.license.school) : ''}. Este nome aparece em todas as impressões.</p>` : '<p class="hint">Sem licença (modo de experiência).</p>'}<button class="btn sm" data-change-license>${ic('lock')}${APP.license ? 'Mudar a chave de licença' : 'Ativar licença'}</button></section>
   <section><h2>Os meus dados</h2><p class="hint">Os dados ficam cifrados com a sua palavra-passe, neste computador e, se escolher, numa pen. Nada é enviado para a Internet.${LOCAL ? ' Todos os dias é feita uma cópia de segurança automática em Documentos › PAUTA - cópias de segurança (guarda as do último mês).' : ''} A chave de recuperação abre os dados se se esquecer da palavra-passe.</p>
     <div class="btnrow left">${hasFolderAPI() ? `<button class="btn" data-data="pen">${ic('usb')}${APP.folder ? 'Mudar de pen' : 'Guardar também numa pen'}</button>` : ''}${LOCAL ? `<button class="btn" data-instalar>${ic('save')}Pôr o ícone no Ambiente de Trabalho</button>` : ''}<button class="btn" data-rec>${ic('lock')}Criar chave de recuperação</button><button class="btn" data-data="backup">${ic('copy')}Guardar cópia de segurança</button><button class="btn" data-data="open">${ic('open')}Abrir dados (incluindo da PAUTA anterior)</button><button class="btn" data-data="password">${ic('lock')}Mudar palavra-passe</button></div></section>
-  ${hasRealFolderPicker() ? `<section><h2>Cópia automática na nuvem</h2><p class="hint">Escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalado neste computador (a pasta tem de aparecer no Explorador/Finder). Todos os dias, sem precisar de fazer nada, a PAUTA escreve aí uma cópia cifrada dos dados. Assim que essa pasta sincronizar, a cópia fica também na nuvem — protegida mesmo que perca o computador e a pen ao mesmo tempo.</p>
+  ${hasRealFolderPicker() ? `<section><h2>Cópia automática na nuvem</h2><p class="hint">Escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalado neste computador (a pasta tem de aparecer no Explorador/Finder). Sem precisar de fazer nada, a PAUTA escreve aí uma cópia cifrada dos dados sempre que houver alterações (no máximo a cada 10 minutos, e também sempre que fechar ou mudar de janela). Assim que essa pasta sincronizar, a cópia fica também na nuvem — protegida mesmo que perca o computador e a pen ao mesmo tempo.</p>
     <div id="cloudInfo" class="hint">A verificar…</div>
     <div class="btnrow left" id="cloudBtns"><button class="btn" data-cloud="choose">${ic('upload')}Escolher pasta da nuvem</button></div></section>` : ''}</section>`;
 }
@@ -3492,7 +3492,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.80';
+const PAUTA_VERSAO = '3.9.81';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3664,6 +3664,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigida a cópia automática numa pasta da nuvem (OneDrive/Google Drive/Dropbox): só escrevia uma vez por dia, por isso tudo o que mudasse depois da primeira cópia do dia só chegava lá no dia seguinte. Agora escreve a cada 10 minutos enquanto houver alterações, e também sempre que fecha ou muda de janela — já não fica trabalho do dia por sincronizar.',
   'Corrigido (de vez): no cronómetro da oralidade, um duplo clique sem querer no mesmo critério continuava, às vezes, a descontar a cotação duas vezes em vez de uma — agora o tempo de segurança entre dois cliques no mesmo critério é maior, e passa a contar por critério (clicar logo a seguir noutro critério não fica bloqueado).',
   'Corrigido: no cronómetro da oralidade, um clique rápido a mais no mesmo critério (por exemplo, um duplo clique acidental ou um rato com o botão a «saltar») já não desconta a cotação duas vezes — cliques repetidos no mesmo critério em menos de um instante contam como um só.',
   'Página inicial: cartões das turmas passam a usar a letra Georgia — a letra da turma e a disciplina em itálico normal, o nome da turma a negrito.',
@@ -3891,29 +3892,36 @@ async function cloudStatus() {
   let ultima = null; try { ultima = localStorage.getItem('pautaCopiaNuvemQuando'); } catch (e) { }
   return { name: cfg.dir.name, perm, ultima };
 }
-async function copiaNuvem(env) {
+async function copiaNuvem(env, force = false) {
   let cfg = null; try { cfg = await idbGet('cloudFolder'); } catch (e) { }
   if (!cfg?.dir) return;
-  const hoje = new Date().toISOString().slice(0, 10);
-  try { if (localStorage.getItem('pautaCopiaNuvem') === hoje) return; } catch (e) { }
+  // Antes só escrevia uma vez por dia (fica para o dia seguinte tudo o que mudasse depois da 1ª cópia).
+  // Agora escreve a cada 10 minutos, enquanto houver alterações, e também sempre que fecha a aba/o separador
+  // ou muda de janela (force=true), para o trabalho do dia não ficar por gravar até ao dia seguinte.
+  if (!force) { try { const last = Number(localStorage.getItem('pautaCopiaNuvemAt') || 0); if (Date.now() - last < 10 * 60 * 1000) return; } catch (e) { } }
   try {
     if (await cfg.dir.queryPermission({ mode: 'readwrite' }) !== 'granted') return;
     await writeFolderFile(cfg.dir, CLOUD_FILE, env);
-    try { localStorage.setItem('pautaCopiaNuvem', hoje); localStorage.setItem('pautaCopiaNuvemQuando', new Date().toISOString()); } catch (e) { }
+    try { localStorage.setItem('pautaCopiaNuvemAt', String(Date.now())); localStorage.setItem('pautaCopiaNuvemQuando', new Date().toISOString()); } catch (e) { }
   } catch (e) { }
 }
+// Ao esconder a aba (mudar de janela, fechar o separador, desligar o ecrã) força já a cópia na nuvem,
+// mesmo que ainda não tenham passado os 10 minutos — para não deixar o fim do dia de trabalho por gravar.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && APP.key && !APP.demo) { idbGet('vault').then(env => { if (env) copiaNuvem(env, true); }).catch(() => { }); }
+});
 async function chooseCloudFolder() {
   if (APP.demo) return demoBlocked();
   let dir; try { dir = await showDirectoryPicker({ id: 'pauta-nuvem', mode: 'readwrite' }); } catch (e) { return; }
   try { await idbPut('cloudFolder', { dir }); } catch (e) { return toast('Não foi possível guardar esta escolha.'); }
-  try { await writeFolderFile(dir, CLOUD_FILE, await idbGet('vault')); localStorage.setItem('pautaCopiaNuvem', new Date().toISOString().slice(0, 10)); localStorage.setItem('pautaCopiaNuvemQuando', new Date().toISOString()); }
+  try { await writeFolderFile(dir, CLOUD_FILE, await idbGet('vault')); localStorage.setItem('pautaCopiaNuvemAt', String(Date.now())); localStorage.setItem('pautaCopiaNuvemQuando', new Date().toISOString()); }
   catch (e) { return toast('Escolhida, mas não foi possível escrever nessa pasta. Escolha outra.'); }
-  toast(`Pronto: a PAUTA guarda agora, todos os dias, uma cópia em «${esc(dir.name)}». Se essa pasta sincronizar com o OneDrive ou o Google Drive, a cópia fica também na nuvem, automaticamente.`, 7000);
+  toast(`Pronto: a PAUTA guarda agora uma cópia em «${esc(dir.name)}» sempre que trabalhar (no máximo a cada 10 minutos, e também ao fechar ou mudar de janela). Se essa pasta sincronizar com o OneDrive ou o Google Drive, a cópia fica também na nuvem, automaticamente.`, 8000);
   render();
 }
 async function forgetCloudFolder() {
   try { await idbDel('cloudFolder'); } catch (e) { }
-  try { localStorage.removeItem('pautaCopiaNuvem'); localStorage.removeItem('pautaCopiaNuvemQuando'); } catch (e) { }
+  try { localStorage.removeItem('pautaCopiaNuvemAt'); localStorage.removeItem('pautaCopiaNuvemQuando'); } catch (e) { }
   toast('Deixou de guardar cópias automáticas nessa pasta.'); render();
 }
 // ---------------------------------------------------------------- passar as notas para o Inovar (ou outro programa da escola)
