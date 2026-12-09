@@ -1295,7 +1295,7 @@ function refreshSaveStatus() {
   const set = (state, text, where) => { st.dataset.state = state; $('#svText').textContent = text; $('#svWhere').textContent = where; };
   const act = $('#stAction'); act.hidden = true; act.onclick = null;
   $('#demobar').hidden = !APP.demo; document.body.classList.toggle('is-demo', APP.demo);
-  if (APP.demo) { set('warn', 'Modo de experiência', 'nada é guardado'); $('#dataMenu').hidden = true; $('#btnSync').hidden = true; $('#btnLockData').hidden = true; return; }
+  if (APP.demo) { set('warn', 'Modo de experiência', 'nada é guardado'); $('#dataMenu').hidden = true; $('#btnSync').hidden = true; $('#btnLockData').hidden = true; avisoPen(); return; }
   $('#dataMenu').hidden = false;
   $('#btnSync').hidden = false;
   $('#btnLockData').hidden = false;
@@ -1312,6 +1312,22 @@ function refreshSaveStatus() {
   else set('ok', 'Tudo guardado', 'neste computador');
   $('#penLabel').textContent = APP.folder || APP.remembered ? `Mudar de pen (agora: «${penName(APP.folder || APP.remembered)}»)` : 'Guardar também numa pen';
   $('[data-data="pen"]').hidden = !hasFolderAPI();
+  avisoPen();
+}
+// Aviso bem visível (não só o texto pequeno no topo) quando a pen deixa de estar autorizada a meio do
+// trabalho — por exemplo quando o navegador pede para confirmar outra vez o acesso a uma pasta que
+// sincroniza (como uma pasta da Drive usada como "pen"). Sem isto, o texto pequeno passava despercebido
+// e ficava tudo a gravar só neste computador, sem se dar conta, até voltar a abrir noutro lado.
+function avisoPen() {
+  const d0 = $('#penAviso');
+  if (APP.demo || APP.penIssue !== 'perm' || !APP.remembered) { if (d0) d0.remove(); return; }
+  if (d0) return;
+  const n = penName(APP.remembered);
+  const d = document.createElement('div'); d.id = 'penAviso';
+  d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147482998;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:12px;background:#7a3b14;color:#fff;box-shadow:0 10px 30px #2a150966;max-width:calc(100vw - 32px)';
+  d.innerHTML = `<span>A pen «${esc(n)}» precisa de autorização — o que fizer de agora em diante só fica guardado neste computador.</span><button class="btn sm" id="paGo" style="background:#ff6a1a;border-color:#ff6a1a;color:#fff">Autorizar agora</button>`;
+  document.body.appendChild(d);
+  $('#paGo').onclick = async () => { await reconnectPen(); if (APP.penIssue !== 'perm') d.remove(); };
 }
 
 // ---------------------------------------------------------------- navegação lateral
@@ -3492,7 +3508,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.81';
+const PAUTA_VERSAO = '3.9.82';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3664,6 +3680,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Novo aviso bem visível (uma faixa no fundo do ecrã, como já havia para a cópia na nuvem) para quando a pen deixa de estar autorizada a meio do trabalho — antes só havia um aviso pequeno lá no topo, fácil de não dar por ele, e o dia podia passar todo a gravar só neste computador sem se notar.',
   'Corrigida a cópia automática numa pasta da nuvem (OneDrive/Google Drive/Dropbox): só escrevia uma vez por dia, por isso tudo o que mudasse depois da primeira cópia do dia só chegava lá no dia seguinte. Agora escreve a cada 10 minutos enquanto houver alterações, e também sempre que fecha ou muda de janela — já não fica trabalho do dia por sincronizar.',
   'Corrigido (de vez): no cronómetro da oralidade, um duplo clique sem querer no mesmo critério continuava, às vezes, a descontar a cotação duas vezes em vez de uma — agora o tempo de segurança entre dois cliques no mesmo critério é maior, e passa a contar por critério (clicar logo a seguir noutro critério não fica bloqueado).',
   'Corrigido: no cronómetro da oralidade, um clique rápido a mais no mesmo critério (por exemplo, um duplo clique acidental ou um rato com o botão a «saltar») já não desconta a cotação duas vezes — cliques repetidos no mesmo critério em menos de um instante contam como um só.',
