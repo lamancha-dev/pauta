@@ -191,9 +191,6 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hctoprow{display:flex;align-items:center;gap:10px}
 .hcname2{flex:1;min-width:0;font:700 24px Georgia,var(--serif);color:var(--ink);letter-spacing:-.01em}
 .hchev2{flex:none;color:var(--ink3)}.hchev2 .ic{width:18px;height:18px}
-.hcedit{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--ink3);cursor:pointer}
-.hcedit:hover,.hcedit:focus-visible{background:#d7e2d5;color:var(--ink)}
-.hcedit .ic{width:17px;height:17px}
 .hcsub2{font:italic 400 16px Georgia,var(--serif);color:var(--ink3)}
 .hcmeta2{display:flex;align-items:center;gap:9px;margin-top:12px;font:600 13.5px var(--sans);color:var(--ink3)}
 .hcmeta2 span{display:flex;align-items:center;gap:6px}
@@ -1640,7 +1637,7 @@ function homeHTML() {
     return `<button class="ccard hcard2" data-open-class="${c.id}">
       <span class="hcletter">${esc(letter)}</span>
       <span class="hcbody2">
-        <span class="hctoprow"><b class="hcname2">${esc(c.name)}</b><span class="hcedit" data-edit-class="${c.id}" tabindex="0" role="button" title="Editar turma: nome, disciplina, nível, domínios e pesos">${ic('pen')}</span><span class="hchev2">${ic('chev')}</span></span>
+        <span class="hctoprow"><b class="hcname2">${esc(c.name)}</b><span class="hchev2">${ic('chev')}</span></span>
         <span class="hcsub2">${esc(c.subject)}</span>
         <span class="hcmeta2"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span class="hcdot">·</span><span>${ic('card')}${moms} momento${moms === 1 ? '' : 's'} de avaliação</span></span>
       </span></button>`;
@@ -1760,7 +1757,7 @@ function classHTML() {
   const tabs = [['momentos', 'Momentos de avaliação', 'test'], ...(prof ? [] : [['pauta', 'Pauta do período', 'grid']]),
     ...(prof ? [['grelha', 'Grelha final · Profissional', 'excel']] : isBasic(c) ? [['grelha', 'Grelha final · ' + cic(c), 'excel']] : []),
     ['sinteses', 'Sínteses', 'text'], ['balanco', 'Balanço', 'chart'], ['evolucao', 'Evolução', 'spark'],
-    ['alunos', 'Alunos', 'users'], ['config', 'Editar turma', 'pen']];
+    ['alunos', 'Alunos', 'users']];
   if ((view.tab === 'pauta' && prof) || (view.tab === 'grelha' && !prof && !isBasic(c))) view.tab = 'momentos';
   const n = activeStudents(c).length; const ws = weightSum(c);
   const warn = !n ? `<div class="alert">${ic('users')}<span><b>Falta a lista de alunos.</b> Cole os nomes ou importe um ficheiro Word, Excel ou PDF.</span><button class="btn primary sm" data-tab="alunos">Adicionar alunos</button></div>`
@@ -1775,7 +1772,7 @@ function classHTML() {
   else if (view.tab === 'alunos') body = studentsHTML(c);
   else body = configHTML(c);
   const modWarn = prof && n && !(c.modules || []).length ? `<div class="alert">${ic('sliders')}<span><b>Falta indicar os módulos/UFCD da disciplina.</b> Cada momento de avaliação pertence a um módulo ou UFCD.</span><button class="btn primary sm" data-tab="config">Indicar módulos/UFCD</button></div>` : '';
-  return `<section class="chead"><div class="cheadhero"><div><div class="ctitle"><h1>${esc(c.name)}</h1>${view.tab !== 'config' ? `<button class="btn sm" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button>` : ''}</div>
+  return `<section class="chead"><div class="cheadhero"><div><div class="ctitle"><h1>${esc(c.name)}</h1></div>
     <div class="cmeta" style="margin-top:10px"><span class="ctag">${esc(LEVEL_LABEL[c.level] || LEVEL_LABEL.secundario)}</span><span>${esc(c.subject)}</span><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span>${esc(c.year)}</span></div>
     <div class="herobar"></div></div>${HEROART}</div>
     ${view.tab === 'sinteses' || view.tab === 'balanco' ? termTabs(c) : prof ? (view.tab === 'momentos' ? modTabs(c) : '') : (view.tab === 'momentos' || view.tab === 'pauta' || view.tab === 'grelha') ? termTabs(c) : ''}</section>
@@ -1835,7 +1832,7 @@ function momentsHTML(c) {
   }).join('');
   const gridBtn = prof || isBasic(c) ? `<button class="btn" data-tab="grelha">${ic('excel')}Grelha final</button>` : '';
   return `<div class="phead"><div><h2>Momentos de avaliação · ${esc(T)}</h2><p>Testes, trabalhos, fichas, atitudes… ${scaleText(c)}</p></div>
-    <div class="btnrow">${gridBtn}<button class="btn primary" data-new-moment>${ic('plus')}Novo momento</button></div></div>
+    <div class="btnrow">${gridBtn}<button class="btn" data-tab="config" title="Corrigir o nome, a disciplina, o nível, os domínios e os pesos">${ic('pen')}Editar turma</button><button class="btn primary" data-new-moment>${ic('plus')}Novo momento</button></div></div>
     ${incomplete.length ? `<div class="alert soft">${ic('help')}<span><b>${incomplete.length} ${incomplete.length === 1 ? 'teste/trabalho ainda' : 'testes/trabalhos ainda'} por corrigir:</b> ${incomplete.map(x => `<button type="button" class="link" data-open-moment="${x.m.id}">${esc(shortName(x.m))}<small> (falta${x.p.total - x.p.done === 1 ? '' : 'm'} ${x.p.total - x.p.done})</small></button>`).join(' · ')}</span></div>` : ''}
     ${list.length ? `<div class="mtable">${rows}</div>` : `<div class="empty sm">${ic('test', 'big')}<h3>Ainda não há avaliações ${prof ? 'em ' : 'no '}${esc(T)}</h3><p>Crie um teste para corrigir pergunta a pergunta, ou lance só a nota de cada domínio se já corrigiu em papel.</p><button class="btn primary" data-new-moment>${ic('plus')}Novo momento de avaliação</button></div>`}`;
 }
@@ -3688,7 +3685,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
-  'Na página inicial, cada turma passa a ter um ícone de lápis junto ao nome — carregue nele para ir direto a «Editar turma», sem ter de abrir primeiro a turma e procurar lá dentro.',
+  '«Editar turma» deixa de estar lá em cima no cabeçalho e no separador: passa a ser um botão junto a «Novo momento», em «Momentos de avaliação» — junto da própria turma, onde já está a trabalhar.',
   'Grelha de correção de escrita: os botões «Anular» e «Refazer» passam a aparecer também ali dentro (não só lá em cima), para não ter de ir ao cabeçalho a meio da correção.',
   'Barra de topo mais simples: o botão «Fechar dados» foi retirado por repetir exatamente a opção «Bloquear a PAUTA» que já existia em «Os meus dados». O botão «Fechar» passou a chamar-se «Fechar Pauta».',
   'Novo aviso bem visível (uma faixa no fundo do ecrã, como já havia para a cópia na nuvem) para quando a pen deixa de estar autorizada a meio do trabalho — antes só havia um aviso pequeno lá no topo, fácil de não dar por ele, e o dia podia passar todo a gravar só neste computador sem se notar.',
@@ -4096,7 +4093,6 @@ function makeDemoClass() {
   return c;
 }
 
-document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-edit-class]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); } });
 // ---------------------------------------------------------------- eventos (delegação)
 document.addEventListener('click', async e => {
   const t = e.target;
@@ -4108,7 +4104,6 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-go]'))) return go(el.dataset.go);
   if (a('[data-new-class]')) return APP.demo ? demoBlocked() : newClassDialog();
   if ((el = a('[data-new-class-from]'))) return APP.demo ? demoBlocked() : newClassDialog(el.dataset.newClassFrom);
-  if ((el = a('[data-edit-class]'))) return go('class', { classId: el.dataset.editClass, tab: 'config' });
   if ((el = a('[data-open-class]'))) return go('class', { classId: el.dataset.openClass, tab: 'momentos', term: bestTerm(APP.state.classes.find(c => c.id === el.dataset.openClass)) });
   if ((el = a('[data-tab]'))) return go('class', { tab: el.dataset.tab });
   if ((el = a('[data-tab-go]'))) return go('class', { tab: el.dataset.tabGo });
