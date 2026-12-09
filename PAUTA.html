@@ -191,6 +191,9 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .hctoprow{display:flex;align-items:center;gap:10px}
 .hcname2{flex:1;min-width:0;font:700 24px Georgia,var(--serif);color:var(--ink);letter-spacing:-.01em}
 .hchev2{flex:none;color:var(--ink3)}.hchev2 .ic{width:18px;height:18px}
+.hcedit{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--ink3);cursor:pointer}
+.hcedit:hover,.hcedit:focus-visible{background:#d7e2d5;color:var(--ink)}
+.hcedit .ic{width:17px;height:17px}
 .hcsub2{font:italic 400 16px Georgia,var(--serif);color:var(--ink3)}
 .hcmeta2{display:flex;align-items:center;gap:9px;margin-top:12px;font:600 13.5px var(--sans);color:var(--ink3)}
 .hcmeta2 span{display:flex;align-items:center;gap:6px}
@@ -1637,7 +1640,7 @@ function homeHTML() {
     return `<button class="ccard hcard2" data-open-class="${c.id}">
       <span class="hcletter">${esc(letter)}</span>
       <span class="hcbody2">
-        <span class="hctoprow"><b class="hcname2">${esc(c.name)}</b><span class="hchev2">${ic('chev')}</span></span>
+        <span class="hctoprow"><b class="hcname2">${esc(c.name)}</b><span class="hcedit" data-edit-class="${c.id}" tabindex="0" role="button" title="Editar turma: nome, disciplina, nível, domínios e pesos">${ic('pen')}</span><span class="hchev2">${ic('chev')}</span></span>
         <span class="hcsub2">${esc(c.subject)}</span>
         <span class="hcmeta2"><span>${ic('users')}${n} aluno${n === 1 ? '' : 's'}</span><span class="hcdot">·</span><span>${ic('card')}${moms} momento${moms === 1 ? '' : 's'} de avaliação</span></span>
       </span></button>`;
@@ -3513,7 +3516,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.84';
+const PAUTA_VERSAO = '3.9.85';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3685,6 +3688,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Na página inicial, cada turma passa a ter um ícone de lápis junto ao nome — carregue nele para ir direto a «Editar turma», sem ter de abrir primeiro a turma e procurar lá dentro.',
   'Grelha de correção de escrita: os botões «Anular» e «Refazer» passam a aparecer também ali dentro (não só lá em cima), para não ter de ir ao cabeçalho a meio da correção.',
   'Barra de topo mais simples: o botão «Fechar dados» foi retirado por repetir exatamente a opção «Bloquear a PAUTA» que já existia em «Os meus dados». O botão «Fechar» passou a chamar-se «Fechar Pauta».',
   'Novo aviso bem visível (uma faixa no fundo do ecrã, como já havia para a cópia na nuvem) para quando a pen deixa de estar autorizada a meio do trabalho — antes só havia um aviso pequeno lá no topo, fácil de não dar por ele, e o dia podia passar todo a gravar só neste computador sem se notar.',
@@ -4092,6 +4096,7 @@ function makeDemoClass() {
   return c;
 }
 
+document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-edit-class]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); } });
 // ---------------------------------------------------------------- eventos (delegação)
 document.addEventListener('click', async e => {
   const t = e.target;
@@ -4103,6 +4108,7 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-go]'))) return go(el.dataset.go);
   if (a('[data-new-class]')) return APP.demo ? demoBlocked() : newClassDialog();
   if ((el = a('[data-new-class-from]'))) return APP.demo ? demoBlocked() : newClassDialog(el.dataset.newClassFrom);
+  if ((el = a('[data-edit-class]'))) return go('class', { classId: el.dataset.editClass, tab: 'config' });
   if ((el = a('[data-open-class]'))) return go('class', { classId: el.dataset.openClass, tab: 'momentos', term: bestTerm(APP.state.classes.find(c => c.id === el.dataset.openClass)) });
   if ((el = a('[data-tab]'))) return go('class', { tab: el.dataset.tab });
   if ((el = a('[data-tab-go]'))) return go('class', { tab: el.dataset.tabGo });
