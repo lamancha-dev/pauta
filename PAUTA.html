@@ -2382,10 +2382,10 @@ function openOralRubric(sid, did, max) {
         CRON.limit = Math.round(n * 60); try { localStorage.setItem('pautaCronLimite', String(n)); } catch (err) { }
         cronDraw(box);
       });
-      let lastErrClick = 0;
+      const lastErrClick = {};
       box.addEventListener('click', e => {
         const eb = e.target.closest('[data-err]');
-        if (eb) { const now = Date.now(); if (now - lastErrClick < 350) return; lastErrClick = now;
+        if (eb) { const now = Date.now(); const pid0 = eb.dataset.err; if (now - (lastErrClick[pid0] || 0) < 700) return; lastErrClick[pid0] = now;
           const p = R.params.find(x => x.id === eb.dataset.err); if (!p) return;
           if (!isNum(v[p.id])) v[p.id] = ns;
           v[p.id] = Math.max(0, round(v[p.id] - p.discount, 2));
@@ -3492,7 +3492,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.79';
+const PAUTA_VERSAO = '3.9.80';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3664,6 +3664,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido (de vez): no cronómetro da oralidade, um duplo clique sem querer no mesmo critério continuava, às vezes, a descontar a cotação duas vezes em vez de uma — agora o tempo de segurança entre dois cliques no mesmo critério é maior, e passa a contar por critério (clicar logo a seguir noutro critério não fica bloqueado).',
   'Corrigido: no cronómetro da oralidade, um clique rápido a mais no mesmo critério (por exemplo, um duplo clique acidental ou um rato com o botão a «saltar») já não desconta a cotação duas vezes — cliques repetidos no mesmo critério em menos de um instante contam como um só.',
   'Página inicial: cartões das turmas passam a usar a letra Georgia — a letra da turma e a disciplina em itálico normal, o nome da turma a negrito.',
   'Página inicial: cartões das turmas maiores e em grelha 2x2 (dois por linha, como no desenho), com a letra ainda maior e os cantos bem arredondados.',
