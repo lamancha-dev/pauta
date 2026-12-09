@@ -2115,7 +2115,12 @@ function jumpToCell(sid, key) {
 }
 // ---------------------------------------------------------------- ditado por voz (lançar notas a dizer em voz alta)
 const NUM_PT = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, três: 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10,
-  onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30, meio: 0.5, meia: 0.5 };
+  onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30,
+  quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, meio: 0.5, meia: 0.5 };
+// «15%», «15 por cento» ou «quinze por cento» contam como «15 pontos» (nos testes de 3.º ciclo/CEF as cotações são de 0 a 100, ou seja, em %).
+function normalizarPercentDitado(texto) {
+  return texto.replace(/(\d+(?:[.,]\d+)?)\s*%/g, '$1 pontos').replace(/\bpor\s*cento\b/gi, 'pontos').replace(/\bporcento\b/gi, 'pontos');
+}
 const ORDINAL_PT = { primeira: 1, primeiro: 1, segunda: 2, segundo: 2, terceira: 3, terceiro: 3, quarta: 4, quarto: 4, quinta: 5, quinto: 5, sexta: 6, sexto: 6, sétima: 7, setima: 7, sétimo: 7, setimo: 7, oitava: 8, oitavo: 8, nona: 9, nono: 9, décima: 10, decima: 10, décimo: 10, decimo: 10 };
 function pt2num(s) {
   if (s === undefined) return null;
@@ -2205,8 +2210,19 @@ function toggleDitado() {
       DICT.timer = setTimeout(() => { if (DICT.lastInterim) { const t = DICT.lastInterim; DICT.lastInterim = ''; processarDitado(t); ditarPanel('A ouvir…'); } }, 1200);
     }
   };
-  rec.onerror = ev => { if (ev.error === 'no-speech' || ev.error === 'aborted') return; toast('Ditado interrompido: ' + ev.error, 3500); };
-  rec.onend = () => { if (DICT.on) { try { rec.start(); } catch (e) { } } };
+  rec.onerror = ev => {
+    if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { DICT.on = false; ditarPanelOff(); toast('O Chrome bloqueou o microfone para este site. Autorize o microfone (ícone junto ao endereço) e carregue outra vez em «Ditar notas».', 6000); return; }
+    toast('Ditado interrompido (' + ev.error + ') — a tentar continuar sozinho…', 3000);
+  };
+  // Reiniciar com um pequeno atraso: a tentativa imediata, de seguida ao fim do reconhecimento anterior, é a causa mais comum do ditado «morrer» silenciosamente no Chrome.
+  rec.onend = () => {
+    if (!DICT.on) return;
+    setTimeout(() => {
+      if (!DICT.on) return;
+      try { rec.start(); } catch (e) { DICT.on = false; ditarPanelOff(); toast('O ditado parou e não foi possível retomar sozinho. Carregue outra vez em «Ditar notas».', 5500); }
+    }, 250);
+  };
   try { rec.start(); } catch (e) { DICT.on = false; ditarPanelOff(); toast('Não foi possível iniciar o ditado.', 4000); }
 }
 function ditadoSlots(c, m) {
@@ -2215,6 +2231,7 @@ function ditadoSlots(c, m) {
   return ids.map((id, i) => ({ id, label: String(i + 1), name: c.domains.find(d => d.id === id)?.name || '' }));
 }
 function processarDitado(texto) {
+  texto = normalizarPercentDitado(texto);
   const c = cur(), m = curMoment(); if (!m) return;
   if (DITROW.sid) {
     const low = normLabel(texto);
@@ -3344,7 +3361,7 @@ function helpHTML() {
   <p>Ao lançar notas, se escrever um valor muito diferente dos outros alunos nesse mesmo teste ou pergunta, a caixa fica destacada a amarelo com o aviso «Esta nota está muito diferente das dos outros alunos neste item». Não impede de gravar — é só um alerta para confirmar que não trocou os números (ex.: escreveu 18 em vez de 8). Se a nota estiver mesmo certa, não precisa de fazer nada; o destaque desaparece se a corrigir.</p>
   </div></details>
   <details class="helpacc" id="passo-ditado"><summary><b class="accnum">09</b><span class="acctitle">Lançar notas a ditar, por voz</span></summary><div class="accbody">
-  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (num teste com nota direta por domínio, «aluno número 1, domínio 1, 15 pontos»). Carregue de novo no botão para parar de ouvir.</p>
+  <p>Dentro de um momento de avaliação, o botão «Ditar notas» (só funciona no Google Chrome, com ligação à Internet) ouve o que disser e lança a nota sozinho — diga, por exemplo, «aluno número 1, questão 1, 8 pontos» (num teste com nota direta por domínio, «aluno número 1, domínio 1, 15 pontos»). Num teste cotado em percentagem (3.º ciclo/CEF), pode dizer «15%» ou «15 por cento» em vez de «15 pontos» — é a mesma coisa. Carregue de novo no botão para parar de ouvir.</p>
   <p>Na «Grelha completa» de um teste corrigido pergunta a pergunta, pode ditar a linha toda de cotações de uma só vez: «aluno número 1, oito, seis e meio, zero, em branco, quatro» preenche as cinco perguntas por ordem (diga «em branco» para deixar uma pergunta por corrigir). A PAUTA confirma o que lançou; se se enganou, diga «corrigir a segunda para sete», e quando estiver tudo certo diga «confirmar e avançar» para passar ao aluno seguinte.</p>
   <p>Para marcar que um aluno não fez mesmo uma pergunta (em vez de a ter feito e tirado zero), escreva <b>NF</b> na célula — conta 0 pontos, mas fica assinalada a vermelho, distinta de um zero normal.</p>
   </div></details>
@@ -3998,7 +4015,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.100';
+const PAUTA_VERSAO = '3.9.101';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4205,6 +4222,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Ditar notas: corrigido para funcionar bem em testes cotados em percentagem (3.º ciclo/CEF) — passa a aceitar dizer «15%» ou «15 por cento» (antes só reconhecia «15 pontos», pelo que a nota nunca era lançada). Os números por extenso passam também a ir até 100 (quarenta, cinquenta, …, cem), não só até trinta. Além disso, quando o reconhecimento de voz do Chrome se interrompe sozinho a meio (o que acontece de vez em quando, sobretudo em silêncios mais longos), a PAUTA agora tenta sempre retomar sozinha e avisa se não conseguir, em vez de ficar parada sem dizer nada.',
   'Corrigido: quando um aluno tinha TODOS os domínios de um teste marcados como «não se aplica», continuava a aparecer como «por corrigir» na contagem do teste e na lista de quem falta (mesmo com a correção já concluída). Agora um aluno nessas condições conta logo como corrigido.',
   'Marcar «não se aplica» (x) também nos testes de nota direta por domínio (sem perguntas): até agora só funcionava em testes pergunta a pergunta, mas agora, em qualquer teste, um aluno com «Medidas» (marque em «Alunos») pode ter um domínio inteiro — por exemplo, compreensão do oral para um aluno surdo — assinalado como não se aplica, sem contar como falta nem ficar por corrigir; a classificação do teste é calculada só com os restantes domínios.',
   'Novo botão «Conferir com o Inovar», na Pauta do período: cole a listagem de classificações que lançou no Inovar e a PAUTA compara, aluno a aluno (pelo número, não pela ordem), com a classificação final que tem decidida. Mostra logo onde há diferenças, quem ficou por lançar e qualquer número que não corresponda a nenhum aluno da turma.',
