@@ -385,6 +385,15 @@ textarea{width:100%;border:1px solid #cfdad5;border-radius:10px;padding:12px;res
 .gptable input{width:66px}
 .gptotals{list-style:none;margin:16px 0 0;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .gptotals li{padding:0}
+.msbtn{display:inline-flex;vertical-align:middle;margin-left:6px;opacity:.45;padding:2px}
+.msbtn:hover{opacity:1}
+.msbtn .ic{width:15px;height:15px}
+.msprev{margin-top:16px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.msrow{display:flex;flex-direction:column;gap:2px;flex:1;min-width:160px}
+.msrow small{color:var(--graph);font-weight:600;text-transform:uppercase;font-size:11px}
+.msrow span{font-size:13px;color:var(--ink2)}
+.msarrow{font-size:22px;color:var(--graph);flex:none}
+.msprev p.hint{flex-basis:100%}
 .noSpin::-webkit-outer-spin-button,.noSpin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .noSpin{-moz-appearance:textfield}
 .crono{margin-bottom:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--mark2)}
@@ -2027,7 +2036,7 @@ function momentHTML() {
         cells += `<td class="in wide" data-col="${id}"><div class="dcell">${rub ? oralCell(s.id, id, max) : `<input data-s="${s.id}" data-k="${id}" data-max="${max}" value="${scoreOf(m, s.id, id) ?? ''}" class="${scoreOf(m, s.id, id) === null ? 'unfilled' : ''}" inputmode="decimal" ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(id).name)}">`}${!rub && isPortuguese(c) && D(id).writing ? rubricCell(s.id, id, max) : ''}<small data-conv="${s.id}|${id}"></small></div></td>`;
       }
     }
-    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
+    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}<button type="button" class="link msbtn" data-move-scores="${s.id}" title="Mover ou trocar as classificações deste aluno neste momento com as de outro aluno">${ic('sync')}</button></td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
   }).join('');
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
@@ -2304,7 +2313,7 @@ function questionModeHTML(c, m, students) {
     const ab = isAbsent(m, s.id);
     const cell = q.rubric ? `<button class="rubbtn ${scoreOf(m, s.id, q.id) !== null ? 'has' : ''}" data-rubric="${s.id}|${q.id}|${q.max}" title="Corrigir com a rubrica de exame">${scoreOf(m, s.id, q.id) !== null ? fmt(scoreOf(m, s.id, q.id), 1) : 'Rubrica'}</button>`
       : `<input data-s="${s.id}" data-k="${q.id}" data-max="${q.max}" value="${isNA(m, s.id, q.id) ? 'x' : isNF(m, s.id, q.id) ? 'NF' : scoreOf(m, s.id, q.id) ?? ''}" class="${isNA(m, s.id, q.id) ? 'na' : isNF(m, s.id, q.id) ? 'nf' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} pergunta ${esc(q.label)}">`;
-    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td><td class="in wide">${cell}</td><td class="dt" data-dt="${s.id}|${q.domainId}"></td><td class="res" data-res="${s.id}"></td></tr>`;
+    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}<button type="button" class="link msbtn" data-move-scores="${s.id}" title="Mover ou trocar as classificações deste aluno neste momento com as de outro aluno">${ic('sync')}</button></td><td class="in wide">${cell}</td><td class="dt" data-dt="${s.id}|${q.domainId}"></td><td class="res" data-res="${s.id}"></td></tr>`;
   }).join('');
   return `<div class="panel" style="margin-bottom:14px">
     <div class="phead"><h2>${esc(D(q.domainId).name)}${q.sub ? ' · ' + esc(q.sub) : ''} · pergunta ${esc(q.label)}<small style="font-weight:500;color:var(--graph)"> (${fmtMax(q.max)} pontos)</small></h2>
@@ -2706,6 +2715,73 @@ function openDirectSub(sid, did) {
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(v)) delete v[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openDirectSub(next.id, did), 10); } }] : []),
       { label: 'Guardar', kind: 'primary', run: () => { save(); render(); } }],
+  });
+}
+
+// --- mover/trocar classificações entre alunos, dentro do mesmo momento (corrige um lançamento no aluno errado)
+function momentEntrySummary(c, m, sid) {
+  if (isAbsent(m, sid)) return 'marcado como falta neste momento';
+  if (m.mode === 'perguntas') {
+    const total = m.questions.length; let filled = 0; const parts = [];
+    for (const q of m.questions) {
+      if (isNA(m, sid, q.id)) { filled++; parts.push(`${q.label}=não se aplica`); continue; }
+      if (isNF(m, sid, q.id)) { filled++; parts.push(`${q.label}=NF`); continue; }
+      const v = scoreOf(m, sid, q.id); if (v !== null) { filled++; parts.push(`${q.label}=${fmt(v, 1)}`); }
+    }
+    return filled ? `${filled} de ${total} perguntas preenchidas: ${parts.join(', ')}` : 'sem nenhuma pergunta preenchida';
+  }
+  const ids = momentDomainIds(c, m); let filled = 0; const parts = [];
+  for (const id of ids) { const v = scoreOf(m, sid, id); if (v !== null) { filled++; parts.push(`${c.domains.find(d => d.id === id)?.name}=${fmt(v, 1)}`); } }
+  return filled ? `${filled} de ${ids.length} domínios preenchidos: ${parts.join(', ')}` : 'sem nenhum domínio preenchido';
+}
+function momentTemAlgo(c, m, sid) {
+  if (isAbsent(m, sid)) return true;
+  if (m.mode === 'perguntas') return m.questions.some(q => isNA(m, sid, q.id) || isNF(m, sid, q.id) || scoreOf(m, sid, q.id) !== null);
+  return momentDomainIds(c, m).some(id => scoreOf(m, sid, id) !== null);
+}
+function moveOrSwapMomentData(m, fromSid, toSid, swap) {
+  const keys = ['scores', 'rubrics', 'na', 'nf', 'oralScores', 'oralLogs'];
+  const snap = sid => Object.fromEntries(keys.map(k => [k, m[k]?.[sid] !== undefined ? JSON.parse(JSON.stringify(m[k][sid])) : undefined]));
+  const fromData = snap(fromSid), toData = swap ? snap(toSid) : null;
+  for (const k of keys) {
+    m[k] ||= {};
+    if (fromData[k] !== undefined) m[k][toSid] = fromData[k]; else delete m[k][toSid];
+    if (swap) { if (toData[k] !== undefined) m[k][fromSid] = toData[k]; else delete m[k][fromSid]; }
+    else delete m[k][fromSid];
+  }
+}
+function openMoveScores(sid) {
+  const c = cur(), m = curMoment(); const s = c.students.find(x => x.id === sid); if (!s || !m) return;
+  const others = activeStudents(c).filter(x => x.id !== sid);
+  if (!others.length) return toast('Não há outro aluno nesta turma.', 3500);
+  let targetId = others[0].id, modo = 'mover';
+  const draw = box => {
+    const t = c.students.find(x => x.id === targetId);
+    const perigo = modo === 'mover' && momentTemAlgo(c, m, targetId);
+    box.querySelector('#msPreview').innerHTML = `<div class="msrow"><b>${esc(s.name)}</b><small>origem</small><span>${esc(momentEntrySummary(c, m, sid))}</span></div>
+      <div class="msarrow">${modo === 'trocar' ? '⇄' : '→'}</div>
+      <div class="msrow"><b>${esc(t.name)}</b><small>destino</small><span>${esc(momentEntrySummary(c, m, targetId))}</span></div>
+      ${perigo ? `<p class="hint" style="color:var(--bad);margin-top:10px">${esc(t.name.split(' ')[0])} já tem classificações neste momento — ao mover, ficam substituídas e perdidas. Se trocou os testes dos dois alunos, escolha antes «Trocar classificações».</p>` : ''}`;
+  };
+  modal({
+    title: 'Mover ou trocar classificações', wide: true,
+    intro: `Classificações de ${esc(s.name)} em «${esc(m.name)}».`,
+    body: `<label class="f">Com qual aluno<select id="msTarget">${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></label>
+      <div class="f check" style="margin-top:10px"><label><input type="radio" name="msModo" value="mover" checked> Mover para este aluno<small>${esc(s.name.split(' ')[0])} fica sem classificações neste momento</small></label></div>
+      <div class="f check"><label><input type="radio" name="msModo" value="trocar"> Trocar classificações entre os dois<small>para quando trocou os testes de dois alunos entre si</small></label></div>
+      <div id="msPreview" class="msprev"></div>`,
+    onOpen: box => {
+      draw(box);
+      box.querySelector('#msTarget').addEventListener('change', e => { targetId = e.target.value; draw(box); });
+      box.querySelectorAll('input[name="msModo"]').forEach(r => r.addEventListener('change', e => { modo = e.target.value; draw(box); }));
+    },
+    actions: [{
+      label: 'Confirmar', kind: 'primary', run: () => {
+        moveOrSwapMomentData(m, sid, targetId, modo === 'trocar');
+        changed(); render();
+        toast(modo === 'trocar' ? 'Classificações trocadas.' : 'Classificações movidas.', 3000);
+      }
+    }],
   });
 }
 
@@ -3765,7 +3841,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.90';
+const PAUTA_VERSAO = '3.9.91';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3937,6 +4013,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Nova funcionalidade: ao lado do nome de cada aluno, na grelha de correção, o ícone ↻ abre «Mover ou trocar classificações» — lançou as notas no aluno errado? Escolha o aluno certo, veja a pré-visualização da origem e do destino, e mova (ou troque, se trocou dois testes entre si) todas as classificações desse momento de uma só vez.',
   'Página inicial: o botão «Nova turma» sai de cima da imagem verde e passa a ficar na zona clara, por cima do ano letivo (2026/2027), junto a «As minhas turmas».',
   'Ditar notas: na «Grelha completa» de um teste corrigido pergunta a pergunta, já pode ditar a linha toda de cotações de uma só vez — «aluno número 1, oito, seis e meio, zero, em branco, quatro» — em vez de questão a questão. Diga «em branco» para deixar uma pergunta por corrigir, «corrigir a segunda para sete» para emendar, e «confirmar e avançar» para passar ao aluno seguinte.',
   'Nova marca «NF» nas cotações: escreva NF numa célula para assinalar que o aluno não fez a pergunta (conta 0 pontos, mas fica distinta de um zero normal, a vermelho).',
@@ -4398,6 +4475,7 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-rubric]'))) { const [sid, key, max] = el.dataset.rubric.split('|'); if (isAbsent(curMoment(), sid)) return; return openRubric(sid, key, Number(max)); }
   if ((el = a('[data-oral]'))) { const [sid, did, max] = el.dataset.oral.split('|'); if (isAbsent(curMoment(), sid)) return; return openOralRubric(sid, did, Number(max)); }
   if ((el = a('[data-group-oral]'))) { const [did, max] = el.dataset.groupOral.split('|'); return openGroupPickDialog(did, Number(max)); }
+  if ((el = a('[data-move-scores]'))) return openMoveScores(el.dataset.moveScores);
   if ((el = a('[data-directsub]'))) { const [sid, did] = el.dataset.directsub.split('|'); return openDirectSub(sid, did); }
   if (a('[data-add-students]')) return addStudentsDialog(cur());
   if (a('[data-new-apoio]')) return APP.demo ? demoBlocked() : newApoioDialog();
