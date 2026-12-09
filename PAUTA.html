@@ -2344,7 +2344,7 @@ function afterMomentRender() {
       const st = activeStudents(c).find(s => Number(s.n) === n);
       if (!st) { if (info) { info.textContent = `Não há aluno n.º ${n}.`; info.className = 'has'; } return; }
       const qid = view.qid; const el = $(`#gradeTable input[data-s="${st.id}"][data-k="${qid}"]`);
-      if (!el || el.disabled) { if (info) { info.textContent = `${esc(st.name.split(' ')[0])} está marcado como falta.`; info.className = 'has'; } return; }
+      if (!el || el.disabled) { if (info) { info.textContent = `Há falta registada para ${esc(st.name.split(' ')[0])}.`; info.className = 'has'; } return; }
       const atual = el.value;
       if (info) { info.textContent = `${n} · ${st.name.split(' ')[0]}${atual ? ` (já tem ${atual})` : ''}`; info.className = atual ? 'has' : 'done'; }
       el.focus(); el.select(); el.classList.add('jumpflash'); setTimeout(() => el.classList.remove('jumpflash'), 1800);
@@ -2747,7 +2747,7 @@ function openDirectSub(sid, did) {
 
 // --- mover/trocar classificações entre alunos, dentro do mesmo momento (corrige um lançamento no aluno errado)
 function momentEntrySummary(c, m, sid) {
-  if (isAbsent(m, sid)) return 'marcado como falta neste momento';
+  if (isAbsent(m, sid)) return 'falta registada neste momento';
   if (m.mode === 'perguntas') {
     const total = m.questions.length; let filled = 0; const parts = [];
     for (const q of m.questions) {
@@ -3929,7 +3929,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.96';
+const PAUTA_VERSAO = '3.9.97';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4136,6 +4136,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Corrigido um erro de concordância: ao escrever o número de um aluno marcado como falta no campo de ir direto ao aluno, a mensagem dizia "está marcado" mesmo para nomes femininos. Passa a dizer "Há falta registada para…", sem esse erro.',
   'Nova forma de corrigir uma pilha de testes fora da ordem da lista: na vista «Por questão», escreva o número do aluno no campo acima da tabela e prima Enter para ir direto à célula certa — lança a cotação, prima Enter outra vez e fica pronto para o número do teste seguinte.',
   'Novo botão «Desfazer um preenchimento», no topo de cada teste corrigido pergunta a pergunta: mostra os preenchimentos em massa feitos nesse teste e permite desfazer só um deles, mesmo que já tenha corrigido mais testes entretanto — se alguma célula já tiver sido corrigida à mão depois do preenchimento, essa fica conservada.',
   'Nova forma de corrigir um desalinhamento de linha ou de coluna: na vista «Por questão», o botão ↓ ao lado do nome desce uma linha as cotações desse aluno em diante (para quando saltou um aluno e as notas ficaram todas uma linha acima); na «Grelha completa», o botão → dentro de cada célula avança uma coluna as perguntas seguintes desse aluno (para quando saltou uma pergunta). Em ambos os casos, mostra antes quem fica com o quê.',
