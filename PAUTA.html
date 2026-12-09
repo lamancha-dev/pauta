@@ -1272,7 +1272,7 @@ function shell() {
   <header class="top">
     <button class="brand" data-go="home" aria-label="Início">${LOGO}<span class="bt"><b>pauta<i>.</i></b><small>avaliação sem complicações</small></span></button>
     <div class="topright">
-      <div class="undobar"><button type="button" class="btn" id="btnUndo" title="Anular a última alteração (Ctrl+Z)" disabled>${ic('undo')}<span class="lbl">Anular</span></button><button type="button" class="btn icon" id="btnRedo" title="Refazer (Ctrl+Y)" aria-label="Refazer" disabled>${ic('redo')}</button></div>
+      <div class="undobar"><button type="button" class="btn jsUndo" id="btnUndo" title="Anular a última alteração (Ctrl+Z)" disabled>${ic('undo')}<span class="lbl">Anular</span></button><button type="button" class="btn icon jsRedo" id="btnRedo" title="Refazer (Ctrl+Y)" aria-label="Refazer" disabled>${ic('redo')}</button></div>
       <div class="status" id="status"><i></i><span><b id="svText"></b><small id="svWhere"></small></span></div>
       <button class="btn primary" id="stAction" hidden></button>
       <button class="btn" id="btnSync" title="Sincroniza com a pen e atualiza o ecrã">${ic('sync')}<span class="lbl">Atualizar</span></button>
@@ -2024,6 +2024,7 @@ function momentHTML() {
   <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : '<span></span>'}
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></div>
   ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}O ditado por voz («Ditar notas») só está disponível na vista «Por questão».</p>` : ''}
+  ${students.length ? `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="gridUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="gridRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div>` : ''}
   ${qMode ? questionModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${m.mode === 'perguntas' && students.some(s => s.medidas) ? ' Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> numa pergunta que não se aplica; a cotação do domínio ajusta-se.' : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
@@ -2344,7 +2345,7 @@ function openRubric(sid, key, max) {
   const redoHere = () => { closeModal(); redoDo(); setTimeout(() => openRubric(sid, key, max), 10); };
   modal({
     title: `Escrita · ${esc(s.name)}`, intro: `${R.name}. Clique no nível de cada parâmetro e escreva o número de erros. A PAUTA faz as contas e converte para a cotação (${fmtMax(max)} pontos).`, wide: true,
-    body: `<div class="rubundobar"><button type="button" class="btn sm" id="rubUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm" id="rubRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div><div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
+    body: `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="rubUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="rubRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div><div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
     onOpen: box => {
       draw(box);
       box.querySelector('#rubUndo').onclick = undoHere; box.querySelector('#rubRedo').onclick = redoHere;
@@ -2392,10 +2393,13 @@ function openOralRubric(sid, did, max) {
   };
   let limMin = 9; try { limMin = Number(localStorage.getItem('pautaCronLimite')) || 9; } catch (e) { }
   CRON = { sec: 0, timer: null, limit: Math.round(limMin * 60) };
+  const undoHereOr = () => { closeModal(); undoDo(); setTimeout(() => openOralRubric(sid, did, max), 10); };
+  const redoHereOr = () => { closeModal(); redoDo(); setTimeout(() => openOralRubric(sid, did, max), 10); };
   modal({
     title: `${esc(R.name)} · ${esc(s.name)}`, intro: `Escreva o valor de cada parâmetro, de 0 a ${ns}. A PAUTA pondera pelos pesos definidos em «Editar turma».`, wide: true,
-    body: `<div class="oraltimer"><span class="ot-time" id="otTime">0:00</span><div class="ot-btns"><button type="button" class="btn sm" id="otPlay">${ic('play')}Começar</button><button type="button" class="btn sm icon" id="otReset" title="Repor a zero">${ic('reset')}</button></div><label class="ot-lim">Avisar aos <input type="number" min="1" max="60" step="1" id="otLim" value="${limMin}"> min</label></div>${errParams.length ? `<div class="errbar"><div class="errhint">${ic('mic')}Clique no critério no instante em que ouvir o erro — a cotação desce sozinha.</div><div class="errbtns" id="errBtns"></div><div class="errlog" id="errLog"></div></div>` : ''}<div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
+    body: `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="orUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="orRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div><div class="oraltimer"><span class="ot-time" id="otTime">0:00</span><div class="ot-btns"><button type="button" class="btn sm" id="otPlay">${ic('play')}Começar</button><button type="button" class="btn sm icon" id="otReset" title="Repor a zero">${ic('reset')}</button></div><label class="ot-lim">Avisar aos <input type="number" min="1" max="60" step="1" id="otLim" value="${limMin}"> min</label></div>${errParams.length ? `<div class="errbar"><div class="errhint">${ic('mic')}Clique no critério no instante em que ouvir o erro — a cotação desce sozinha.</div><div class="errbtns" id="errBtns"></div><div class="errlog" id="errLog"></div></div>` : ''}<div id="orBody" class="fgrid"></div><div class="rtotal" id="orTotal"></div>`,
     onOpen: box => {
+      box.querySelector('#orUndo').onclick = undoHereOr; box.querySelector('#orRedo').onclick = redoHereOr;
       draw(box); cronDraw(box);
       box.querySelector('#otPlay').onclick = () => {
         if (CRON.timer) { cronStop(); } else { CRON.timer = setInterval(() => cronTick(box), 1000); }
@@ -2447,10 +2451,13 @@ function openDirectSub(sid, did) {
   };
   const students = activeStudents(c); const idx = students.findIndex(x => x.id === sid); const next = students[idx + 1];
   const save = () => { const sc = oralRubricScore({ params }, v, ns); row.directSub[did] = { ...v }; if (!sc || sc.value === null) delete row.direct[did]; else row.direct[did] = round(sc.value, isBasic(c) ? 0 : 1); changed(); };
+  const undoHereDs = () => { closeModal(); undoDo(); setTimeout(() => openDirectSub(sid, did), 10); };
+  const redoHereDs = () => { closeModal(); redoDo(); setTimeout(() => openDirectSub(sid, did), 10); };
   modal({
     title: `${esc(d.name)} · ${esc(s.name)}`, intro: `Escreva o valor de cada critério, de 0 a ${ns}${ns === 20 ? ' valores' : ' pontos (%)'}. A PAUTA pondera pelos pesos definidos em «Editar turma».`, wide: true,
-    body: `<div id="dsBody" class="fgrid"></div><div class="rtotal" id="dsTotal"></div>`,
+    body: `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="dsUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="dsRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div><div id="dsBody" class="fgrid"></div><div class="rtotal" id="dsTotal"></div>`,
     onOpen: box => {
+      box.querySelector('#dsUndo').onclick = undoHereDs; box.querySelector('#dsRedo').onclick = redoHereDs;
       draw(box);
       box.addEventListener('input', e => { const k = e.target.dataset.dsv; if (!k) return; const n = parseNum(e.target.value); if (n === null) delete v[k]; else if (Number.isFinite(n) && n >= 0 && n <= ns) v[k] = n;
         const sc = oralRubricScore({ params }, v, ns);
@@ -3517,7 +3524,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.86';
+const PAUTA_VERSAO = '3.9.87';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3689,6 +3696,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Os botões «Voltar atrás» e «Ir para a frente» passam a aparecer também na grelha de correção de qualquer teste (não só na de escrita) — por cima da tabela de notas — e nas grelhas de oralidade e de critérios próprios.',
   'Na grelha de correção de escrita, os botões «Voltar atrás» e «Ir para a frente» passam a ter texto e mais destaque (fundo próprio), em vez de ficarem quase invisíveis lá em cima, num ícone muito claro e sem nome ao lado.',
   '«Editar turma» deixa de estar lá em cima no cabeçalho e no separador: passa a ser um botão junto a «Novo momento», em «Momentos de avaliação» — junto da própria turma, onde já está a trabalhar.',
   'Grelha de correção de escrita: os botões «Anular» e «Refazer» passam a aparecer também ali dentro (não só lá em cima), para não ter de ir ao cabeçalho a meio da correção.',
@@ -5816,8 +5824,9 @@ function undoRecord() {
   undoButtons();
 }
 function undoButtons() {
-  const u = $('#btnUndo'), r = $('#btnRedo'); if (!u || !r) return;
-  u.disabled = !UNDO.stack.length; r.disabled = !UNDO.redo.length;
+  const dU = !UNDO.stack.length, dR = !UNDO.redo.length;
+  document.querySelectorAll('.jsUndo').forEach(b => b.disabled = dU);
+  document.querySelectorAll('.jsRedo').forEach(b => b.disabled = dR);
 }
 function undoRestore(json, msg) {
   const st = JSON.parse(json); APP.state = st; UNDO.owner = st; UNDO.base = json;
@@ -5840,7 +5849,7 @@ const _undoChanged = changed;
 changed = function () { undoRecord(); return _undoChanged.apply(this, arguments); };
 const _undoRender = render;
 render = function () { undoEnsureBase(); const r = _undoRender.apply(this, arguments); undoButtons(); return r; };
-document.addEventListener('click', e => { if (e.target.closest('#btnUndo')) undoDo(); else if (e.target.closest('#btnRedo')) redoDo(); });
+document.addEventListener('click', e => { if (e.target.closest('#btnUndo, #gridUndo')) undoDo(); else if (e.target.closest('#btnRedo, #gridRedo')) redoDo(); });
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
