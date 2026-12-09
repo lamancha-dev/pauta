@@ -3083,6 +3083,8 @@ function settingsHTML() {
   <section><h2>Licença</h2>${APP.license ? `<p>Licenciado a <b>${esc(APP.license.name)}</b>${APP.license.school ? ' · ' + esc(APP.license.school) : ''}. Este nome aparece em todas as impressões.</p>` : '<p class="hint">Sem licença (modo de experiência).</p>'}<button class="btn sm" data-change-license>${ic('lock')}${APP.license ? 'Mudar a chave de licença' : 'Ativar licença'}</button></section>
   <section><h2>Os meus dados</h2><p class="hint">Os dados ficam cifrados com a sua palavra-passe, neste computador e, se escolher, numa pen. Nada é enviado para a Internet.${LOCAL ? ' Todos os dias é feita uma cópia de segurança automática em Documentos › PAUTA - cópias de segurança (guarda as do último mês).' : ''} A chave de recuperação abre os dados se se esquecer da palavra-passe.</p>
     <div class="btnrow left">${hasFolderAPI() ? `<button class="btn" data-data="pen">${ic('usb')}${APP.folder ? 'Mudar de pen' : 'Guardar também numa pen'}</button>` : ''}${LOCAL ? `<button class="btn" data-instalar>${ic('save')}Pôr o ícone no Ambiente de Trabalho</button>` : ''}<button class="btn" data-rec>${ic('lock')}Criar chave de recuperação</button><button class="btn" data-data="backup">${ic('copy')}Guardar cópia de segurança</button><button class="btn" data-data="open">${ic('open')}Abrir dados (incluindo da PAUTA anterior)</button><button class="btn" data-data="password">${ic('lock')}Mudar palavra-passe</button></div></section>
+  <section><h2>Atualizações</h2><p class="hint">A versão instalada é a <b>${esc(PAUTA_VERSAO)}</b>. A PAUTA tenta verificar sozinha se há uma versão nova, mas em alguns computadores (sobretudo das escolas) isso pode falhar em silêncio. Use este botão para verificar agora e ver a razão exata, se falhar.</p>
+    <div class="btnrow left"><button class="btn" data-check-update>${ic('sync')}Verificar atualização agora</button></div></section>
   ${hasRealFolderPicker() ? `<section><h2>Cópia automática na nuvem</h2><p class="hint">Escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalado neste computador (a pasta tem de aparecer no Explorador/Finder). Sem precisar de fazer nada, a PAUTA escreve aí uma cópia cifrada dos dados sempre que houver alterações (no máximo a cada 10 minutos, e também sempre que fechar ou mudar de janela). Assim que essa pasta sincronizar, a cópia fica também na nuvem — protegida mesmo que perca o computador e a pen ao mesmo tempo.</p>
     <div id="cloudInfo" class="hint">A verificar…</div>
     <div class="btnrow left" id="cloudBtns"><button class="btn" data-cloud="choose">${ic('upload')}Escolher pasta da nuvem</button></div></section>` : ''}</section>`;
@@ -3841,7 +3843,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.92';
+const PAUTA_VERSAO = '3.9.93';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3935,6 +3937,34 @@ if (location.protocol === 'file:' || LOCAL) {
     } catch (e) { b.disabled = false; b.textContent = 'Atualizar a PAUTA da pen'; toast('Não foi possível atualizar agora (sem Internet?). Tente mais tarde.', 5000); }
   }
   setTimeout(avisoPen, 4000); setInterval(avisoPen, 30 * 60 * 1000); window.addEventListener('online', avisoPen);
+}
+// ---------------------------------------------------------------- verificação manual de atualização, com diagnóstico
+// (mostra a razão exata quando falha, em vez de ficar tudo em silêncio — útil em computadores onde a verificação automática não funciona)
+async function verificarAtualizacaoAgora() {
+  toast('A verificar se há uma versão nova…', 2500);
+  const online = /^https?:$/.test(location.protocol) && !LOCAL;
+  try {
+    let v;
+    if (online) {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('o site respondeu com um erro (HTTP ' + r.status + ')');
+      v = (await r.json()).versao;
+    } else {
+      v = await new Promise((resolve, reject) => {
+        if (window.PAUTA_LATEST) return resolve(window.PAUTA_LATEST.versao);
+        const s = document.createElement('script'); s.src = PAUTA_ONLINE + 'latest.js?t=' + Date.now();
+        const to = setTimeout(() => reject(new Error('demorou mais de 10 segundos a responder — provavelmente bloqueado pela rede, firewall ou antivírus deste computador')), 10000);
+        s.onload = () => { clearTimeout(to); window.PAUTA_LATEST ? resolve(window.PAUTA_LATEST.versao) : reject(new Error('o ficheiro chegou, mas veio vazio')); };
+        s.onerror = () => { clearTimeout(to); reject(new Error('não consegui sequer ligar a ' + PAUTA_ONLINE + ' — provavelmente bloqueado pela rede, firewall ou antivírus deste computador')); };
+        document.head.appendChild(s);
+      });
+    }
+    if (!v) return toast('Não consegui perceber qual é a versão mais recente (resposta sem dados).', 6000);
+    if (maisNova(v, PAUTA_VERSAO)) { toast(`Há uma versão nova (${v}) — esta é a ${PAUTA_VERSAO}.`, 6000); window.dispatchEvent(new Event('focus')); }
+    else toast(`Já está na versão mais recente (${PAUTA_VERSAO}).`, 4500);
+  } catch (e) {
+    toast('Não consegui verificar: ' + (e.message || String(e)), 9000);
+  }
   try { const antes = localStorage.getItem('pautaVersaoPen'); if (antes && antes !== PAUTA_VERSAO) setTimeout(() => toast(`A PAUTA da pen foi atualizada para a versão ${PAUTA_VERSAO}.`, 5000), 1500); localStorage.setItem('pautaVersaoPen', PAUTA_VERSAO); } catch (e) { }
 }
 setInterval(() => { if (APP.key && !APP.demo && !document.hidden && (APP.folder || (APP.remembered && APP.penIssue !== 'locked'))) syncPen(); }, 4000);
@@ -4016,6 +4046,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Novo botão em Definições › Atualizações: «Verificar atualização agora». Em vez de esperar em silêncio, verifica de imediato se há uma versão mais recente e explica porque falhou, se falhar (por exemplo, rede bloqueada pela escola), para ajudar a perceber porque é que a atualização automática por vezes não chega.',
   'Corrigido o aviso de nova versão na PAUTA aberta a partir do computador/pen: em alguns computadores, ficava à espera de uma confirmação de "ligado à Internet" que por vezes vinha errada, e o aviso nunca aparecia. Passa a tentar sempre verificar.',
   'Nova funcionalidade: ao lado do nome de cada aluno, na grelha de correção, o ícone ↻ abre «Mover ou trocar classificações» — lançou as notas no aluno errado? Escolha o aluno certo, veja a pré-visualização da origem e do destino, e mova (ou troque, se trocou dois testes entre si) todas as classificações desse momento de uma só vez.',
   'Página inicial: o botão «Nova turma» sai de cima da imagem verde e passa a ficar na zona clara, por cima do ano letivo (2026/2027), junto a «As minhas turmas».',
@@ -4522,6 +4553,7 @@ document.addEventListener('click', async e => {
   if (a('[data-instalar]')) { try { localStorage.removeItem('pautaNaoInstalar'); } catch (e) { } return localApi('/api/instalar', { method: 'POST' }).then(r => toast(r.ok ? 'Pronto: tem o ícone PAUTA no Ambiente de Trabalho.' : 'Só é possível com a PAUTA aberta pelo ícone da pen.', 6000)).catch(() => toast('Não foi possível pôr o ícone. Tente de novo.')); }
   if (t.closest('#btnSync')) return atualizar();
   if (a('[data-change-license]')) return licenseScreen(() => { closeGate(); render(); }, () => closeGate());
+  if (a('[data-check-update]')) return verificarAtualizacaoAgora();
   if ((el = a('[data-data]'))) {
     const k = el.dataset.data;
     if (APP.demo && k !== 'open') return demoBlocked();
