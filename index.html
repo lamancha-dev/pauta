@@ -695,7 +695,6 @@ textarea#licKey{font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-a
 .gigroup.off span{color:var(--graph);text-decoration:line-through}.gigroup i{color:var(--pen2)}
 .sidever{position:sticky;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin-top:-34px;padding:10px 14px;border:0;border-top:1px solid #ffffff22;background:var(--ink);color:#d7e5df;font:600 12px var(--sans);text-align:left;cursor:pointer}.sidever:hover{color:#fff}.sidever b{color:#fff;font-weight:700}
 .side nav{padding-bottom:64px}
-.undobar{display:flex;gap:4px;padding-right:12px;margin-right:2px;border-right:1px solid var(--line)}.undobar .btn:disabled{opacity:.35;cursor:default}
 .gimerge{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px;padding:10px 14px;border-radius:10px;background:var(--pen3);color:var(--ink);font-size:13.5px;max-width:720px}.gimerge .ic{flex:none;color:var(--pen2);margin-top:2px}
 .qmv{height:32px;max-width:220px;border:1px solid #cfdad5;border-radius:8px;padding:0 6px;font-size:12.5px;color:var(--ink2);background:#fff}
 .grade thead tr:nth-child(3) th{top:62px}.grade thead tr.subrow th{font-style:italic;font-weight:600;font-size:12px;background:#f7faf8;color:var(--ink2)}.grade thead tr.subrow th.dt{font-style:normal}.pt th.sub{font-style:italic;font-weight:600}
@@ -1304,7 +1303,6 @@ function shell() {
   <header class="top">
     <button class="brand" data-go="home" aria-label="Início">${LOGO}<span class="bt"><b>pauta<i>.</i></b><small>avaliação sem complicações</small></span></button>
     <div class="topright">
-      <div class="undobar"><button type="button" class="btn jsUndo" id="btnUndo" title="Anular a última alteração (Ctrl+Z)" disabled>${ic('undo')}<span class="lbl">Anular</span></button><button type="button" class="btn icon jsRedo" id="btnRedo" title="Refazer (Ctrl+Y)" aria-label="Refazer" disabled>${ic('redo')}</button></div>
       <div class="status" id="status"><i></i><span><b id="svText"></b><small id="svWhere"></small></span></div>
       <button class="btn primary" id="stAction" hidden></button>
       <button class="btn" id="btnSync" title="Sincroniza com a pen e atualiza o ecrã">${ic('sync')}<span class="lbl">Atualizar</span></button>
@@ -3845,7 +3843,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.94';
+const PAUTA_VERSAO = '3.9.95';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4052,6 +4050,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Retirados do cabeçalho os botões «Anular» e «Refazer» (as setas de voltar atrás/avançar): já não faziam falta ali, porque passaram a aparecer diretamente junto de cada grelha (teste, rubrica, oralidade), que é onde são usados.',
   'Novo botão, bem visível no topo do ecrã, que aparece a laranja e a piscar sempre que há uma versão nova: «Versão nova — atualizar». Um só clique atualiza a PAUTA de imediato, sem ter de ir às Definições nem a lado nenhum.',
   'Novo botão em Definições › Atualizações: «Verificar atualização agora». Em vez de esperar em silêncio, verifica de imediato se há uma versão mais recente e explica porque falhou, se falhar (por exemplo, rede bloqueada pela escola), para ajudar a perceber porque é que a atualização automática por vezes não chega.',
   'Corrigido o aviso de nova versão na PAUTA aberta a partir do computador/pen: em alguns computadores, ficava à espera de uma confirmação de "ligado à Internet" que por vezes vinha errada, e o aviso nunca aparecia. Passa a tentar sempre verificar.',
@@ -6217,7 +6216,7 @@ const _undoChanged = changed;
 changed = function () { undoRecord(); return _undoChanged.apply(this, arguments); };
 const _undoRender = render;
 render = function () { undoEnsureBase(); const r = _undoRender.apply(this, arguments); undoButtons(); return r; };
-document.addEventListener('click', e => { if (e.target.closest('#btnUndo, #gridUndo')) undoDo(); else if (e.target.closest('#btnRedo, #gridRedo')) redoDo(); });
+document.addEventListener('click', e => { if (e.target.closest('#gridUndo')) undoDo(); else if (e.target.closest('#gridRedo')) redoDo(); });
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
