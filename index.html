@@ -72,6 +72,7 @@ h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var
 .status[data-state=bad]{background:#fdeceb;border-color:#f0c4c0;box-shadow:var(--shadow-sm)}.status[data-state=bad]>i{background:var(--bad);box-shadow:0 0 0 4px #b4231822}
 @keyframes pulse{50%{opacity:.3}}
 #btnSync.spin .ic{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#btnSync[disabled]{opacity:.75;cursor:progress}
+#btnNovaVersao{background:#ff6a1a;border-color:#ff6a1a;color:#fff;animation:nvpulse 2.2s ease-in-out infinite}#btnNovaVersao[disabled]{animation:none;opacity:.8;cursor:progress}@keyframes nvpulse{0%,100%{box-shadow:0 0 0 0 #ff6a1a66}50%{box-shadow:0 0 0 6px #ff6a1a00}}
 .demobar{position:fixed;top:var(--top);left:var(--side);right:0;z-index:55;display:flex;align-items:center;gap:12px;padding:9px 24px;background:#e7f2ec;border-bottom:1px solid #c8e0d4;color:var(--ink);font-size:13.5px}.demobar span{flex:1}
 body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .side{position:fixed;top:var(--top);bottom:0;left:0;width:var(--side);background:linear-gradient(185deg,#1b4a3f 0%,var(--ink) 55%,#0d2821 100%);overflow-y:auto;z-index:50}
@@ -1307,6 +1308,7 @@ function shell() {
       <div class="status" id="status"><i></i><span><b id="svText"></b><small id="svWhere"></small></span></div>
       <button class="btn primary" id="stAction" hidden></button>
       <button class="btn" id="btnSync" title="Sincroniza com a pen e atualiza o ecrã">${ic('sync')}<span class="lbl">Atualizar</span></button>
+      <button class="btn" id="btnNovaVersao" hidden title="Há uma versão nova da PAUTA. Clique para atualizar.">${ic('sync')}<span class="lbl">Versão nova — atualizar</span></button>
       <div class="menu" id="dataMenu"><button class="btn" data-menu>${ic('save')}Os meus dados${ic('chev', 'sm')}</button>
         <div class="pop">
           <button data-data="pen">${ic('usb')}<span><span id="penLabel">Guardar também numa pen</span><small>Para usar a PAUTA noutro computador</small></span></button>
@@ -3083,7 +3085,7 @@ function settingsHTML() {
   <section><h2>Licença</h2>${APP.license ? `<p>Licenciado a <b>${esc(APP.license.name)}</b>${APP.license.school ? ' · ' + esc(APP.license.school) : ''}. Este nome aparece em todas as impressões.</p>` : '<p class="hint">Sem licença (modo de experiência).</p>'}<button class="btn sm" data-change-license>${ic('lock')}${APP.license ? 'Mudar a chave de licença' : 'Ativar licença'}</button></section>
   <section><h2>Os meus dados</h2><p class="hint">Os dados ficam cifrados com a sua palavra-passe, neste computador e, se escolher, numa pen. Nada é enviado para a Internet.${LOCAL ? ' Todos os dias é feita uma cópia de segurança automática em Documentos › PAUTA - cópias de segurança (guarda as do último mês).' : ''} A chave de recuperação abre os dados se se esquecer da palavra-passe.</p>
     <div class="btnrow left">${hasFolderAPI() ? `<button class="btn" data-data="pen">${ic('usb')}${APP.folder ? 'Mudar de pen' : 'Guardar também numa pen'}</button>` : ''}${LOCAL ? `<button class="btn" data-instalar>${ic('save')}Pôr o ícone no Ambiente de Trabalho</button>` : ''}<button class="btn" data-rec>${ic('lock')}Criar chave de recuperação</button><button class="btn" data-data="backup">${ic('copy')}Guardar cópia de segurança</button><button class="btn" data-data="open">${ic('open')}Abrir dados (incluindo da PAUTA anterior)</button><button class="btn" data-data="password">${ic('lock')}Mudar palavra-passe</button></div></section>
-  <section><h2>Atualizações</h2><p class="hint">A versão instalada é a <b>${esc(PAUTA_VERSAO)}</b>. A PAUTA tenta verificar sozinha se há uma versão nova, mas em alguns computadores (sobretudo das escolas) isso pode falhar em silêncio. Use este botão para verificar agora e ver a razão exata, se falhar.</p>
+  <section><h2>Atualizações</h2><p class="hint">A versão instalada é a <b>${esc(PAUTA_VERSAO)}</b>. Quando há uma versão nova, aparece no topo um botão laranja a piscar: «Versão nova — atualizar». Basta clicar nesse botão para atualizar, sem precisar de fazer mais nada. Este botão aqui só serve para forçar uma verificação imediata.</p>
     <div class="btnrow left"><button class="btn" data-check-update>${ic('sync')}Verificar atualização agora</button></div></section>
   ${hasRealFolderPicker() ? `<section><h2>Cópia automática na nuvem</h2><p class="hint">Escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalado neste computador (a pasta tem de aparecer no Explorador/Finder). Sem precisar de fazer nada, a PAUTA escreve aí uma cópia cifrada dos dados sempre que houver alterações (no máximo a cada 10 minutos, e também sempre que fechar ou mudar de janela). Assim que essa pasta sincronizar, a cópia fica também na nuvem — protegida mesmo que perca o computador e a pen ao mesmo tempo.</p>
     <div id="cloudInfo" class="hint">A verificar…</div>
@@ -3843,7 +3845,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.93';
+const PAUTA_VERSAO = '3.9.94';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -3852,11 +3854,13 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
     if ($('#novaVersao')) return;
     let v = null; try { v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).versao; } catch (e) { return; }
     if (!v || !maisNova(v, PAUTA_VERSAO)) return;
+    const atualizarAgora = async (btn) => { btn.disabled = true; btn.textContent = 'A atualizar…'; clearTimeout(saveTimer); try { await persist(); } catch (e) { } if (APP.key && !APP.demo) { try { await idbPut('pendingUnlock', { key: APP.key, exp: Date.now() + 20000 }); } catch (e) { } } try { sessionStorage.setItem('pautaAtualizando', '1'); } catch (e) { } location.reload(); };
     const d = document.createElement('div'); d.id = 'novaVersao';
     d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:12px;background:#163a32;color:#fff;box-shadow:0 10px 30px #17211d66;max-width:calc(100vw - 32px)';
     d.innerHTML = `<span><b>Há uma versão nova da PAUTA.</b> Os seus dados não mudam.</span><button class="btn sm" id="nvGo" style="background:#ff6a1a;border-color:#ff6a1a;color:#fff">Atualizar agora</button>`;
     document.body.appendChild(d);
-    $('#nvGo').onclick = async () => { $('#nvGo').disabled = true; $('#nvGo').textContent = 'A atualizar…'; clearTimeout(saveTimer); try { await persist(); } catch (e) { } if (APP.key && !APP.demo) { try { await idbPut('pendingUnlock', { key: APP.key, exp: Date.now() + 20000 }); } catch (e) { } } try { sessionStorage.setItem('pautaAtualizando', '1'); } catch (e) { } location.reload(); };
+    $('#nvGo').onclick = () => atualizarAgora($('#nvGo'));
+    const nb = $('#btnNovaVersao'); if (nb) { nb.hidden = false; nb.disabled = false; nb.onclick = () => atualizarAgora(nb); }
   };
   setTimeout(verNova, 5000); setInterval(verNova, 20 * 60 * 1000); window.addEventListener('focus', verNova);
 }
@@ -3911,9 +3915,11 @@ if (location.protocol === 'file:' || LOCAL) {
     d.innerHTML = `<span><b>Há uma versão nova da PAUTA (${esc(v)}).</b> Os seus dados não mudam.</span><button class="btn sm" id="nvGo" style="background:#ff6a1a;border-color:#ff6a1a;color:#fff">Atualizar a PAUTA da pen</button>`;
     document.body.appendChild(d);
     $('#nvGo').onclick = atualizarPen;
+    const nb = $('#btnNovaVersao'); if (nb) { nb.hidden = false; nb.disabled = false; nb.onclick = atualizarPen; }
   };
   async function atualizarPen() {
-    const b = $('#nvGo'); b.disabled = true; b.textContent = 'A descarregar…';
+    const b = this instanceof HTMLElement ? this : ($('#nvGo') || $('#btnNovaVersao'));
+    b.disabled = true; b.textContent = 'A descarregar…';
     try {
       const html = (await carregarLatest()).html;
       if (!html || html.length < 500000 || !html.includes('PAUTA_VERSAO')) throw new Error('download');
@@ -4046,6 +4052,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Novo botão, bem visível no topo do ecrã, que aparece a laranja e a piscar sempre que há uma versão nova: «Versão nova — atualizar». Um só clique atualiza a PAUTA de imediato, sem ter de ir às Definições nem a lado nenhum.',
   'Novo botão em Definições › Atualizações: «Verificar atualização agora». Em vez de esperar em silêncio, verifica de imediato se há uma versão mais recente e explica porque falhou, se falhar (por exemplo, rede bloqueada pela escola), para ajudar a perceber porque é que a atualização automática por vezes não chega.',
   'Corrigido o aviso de nova versão na PAUTA aberta a partir do computador/pen: em alguns computadores, ficava à espera de uma confirmação de "ligado à Internet" que por vezes vinha errada, e o aviso nunca aparecia. Passa a tentar sempre verificar.',
   'Nova funcionalidade: ao lado do nome de cada aluno, na grelha de correção, o ícone ↻ abre «Mover ou trocar classificações» — lançou as notas no aluno errado? Escolha o aluno certo, veja a pré-visualização da origem e do destino, e mova (ou troque, se trocou dois testes entre si) todas as classificações desse momento de uma só vez.',
