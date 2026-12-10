@@ -2132,6 +2132,7 @@ function momentHTML() {
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
   const dMode = students.length && ids.length > 1 && view.corrMode === 'dominio' && (m.mode === 'dominios' || m.mode === 'perguntas');
+  const sMode = m.mode === 'perguntas' && students.length && ids.length > 1 && view.corrMode === 'resumo';
   const canDictate = true;
   return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="herobar"></div></div>${HEROART}</div></section>
@@ -2145,12 +2146,12 @@ function momentHTML() {
         <button data-results="${m.id}">${ic('grid')}<span>Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</span></button>
       </div>
     </div></div>
-  <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode || dMode ? '12px' : '4px'}"><button class="${!qMode && !dMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button>${ids.length > 1 ? `<button class="${dMode ? 'on' : ''}" data-corr-mode="dominio" title="Mostra um domínio de cada vez, só com a nota desse domínio, todos os alunos à frente — sem ter de andar para os lados">${ic('users')}Por domínio</button>` : ''}</div>`
+  <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode || dMode || sMode ? '12px' : '4px'}"><button class="${!qMode && !dMode && !sMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button>${ids.length > 1 ? `<button class="${dMode ? 'on' : ''}" data-corr-mode="dominio" title="Mostra um domínio de cada vez, só com a nota desse domínio, todos os alunos à frente — sem ter de andar para os lados">${ic('users')}Por domínio</button><button class="${sMode ? 'on' : ''}" data-corr-mode="resumo" title="Mostra só a nota final de cada domínio, lado a lado, sem as perguntas — para caber tudo sem ter de deslocar a barra">${ic('grid')}Só domínios</button>` : ''}</div>`
     : m.mode === 'dominios' && students.length && ids.length > 1 ? `<div class="seg" style="margin-bottom:${dMode ? '12px' : '4px'}"><button class="${!dMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${dMode ? 'on' : ''}" data-corr-mode="dominio" title="Mostra um domínio de cada vez, com todos os alunos à frente — sem ter de andar para os lados">${ic('users')}Por domínio</button></div>` : '<span></span>'}
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></div>
   ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}Nesta vista («Grelha completa»), o ditado aceita uma linha inteira de cotações de seguida — diga «aluno número 1, oito, seis e meio, zero, em branco, quatro».</p>` : ''}
   ${students.length ? `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="gridUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="gridRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div>` : ''}
-  ${qMode ? questionModeHTML(c, m, students) : dMode ? domainModeHTML(c, m, students) : `
+  ${qMode ? questionModeHTML(c, m, students) : dMode ? domainModeHTML(c, m, students) : sMode ? domainsSummaryHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${students.some(s => s.medidas) ? ` Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> n${m.mode === 'perguntas' ? 'uma pergunta' : 'um domínio'} que não se aplica${m.mode === 'perguntas' ? '; a cotação do domínio ajusta-se' : ' a este aluno (ex.: compreensão do oral para um aluno surdo)'}.` : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
     : `<div class="empty sm">${ic('users', 'big')}<h3>A turma ainda não tem alunos</h3><button class="btn primary" data-tab-go="alunos">Adicionar alunos</button></div>`}`}`;
@@ -2466,6 +2467,21 @@ function domainModeHTML(c, m, students) {
     <div class="qchips">${chips}</div>
   </div>
   <div class="tablewrap"><table class="grade qmode" id="gradeTable"><thead><tr><th class="n">N.º</th><th class="nm">Aluno</th><th class="${perQ ? 'dt' : 'in'}">${esc(D(did).name)}<small>0 a ${max}${max === 20 ? ' valores' : ' pontos'}</small></th><th class="res">Resultado<small>% do teste</small></th><th class="abs">Faltou</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+/** Vista «Só domínios»: mostra, lado a lado, só a nota final de cada domínio (sem as perguntas),
+ * todos os alunos de uma vez — para testes por perguntas com vários domínios, sem ter de andar para os lados.
+ * As notas continuam a ser calculadas a partir das perguntas; não são editáveis aqui. */
+function domainsSummaryHTML(c, m, students) {
+  const D = id => c.domains.find(d => d.id === id);
+  const ids = momentDomainIds(c, m);
+  const head = ids.map(id => `<th class="dt">${esc(D(id).name)}<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th>`).join('');
+  const rows = students.map(s => {
+    const ab = isAbsent(m, s.id);
+    const cells = ids.map(id => `<td class="dt" data-dt="${s.id}|${id}"></td>`).join('');
+    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}</td>${cells}<td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
+  }).join('');
+  return `<p class="tiphint">${ic('check')}Esta vista mostra só a nota final de cada domínio, lado a lado, sem as perguntas. As notas são calculadas a partir das perguntas lançadas — para as alterar, corrija-as na «Grelha completa» ou em «Por questão».</p>
+  <div class="tablewrap"><table class="grade qmode" id="gradeTable"><thead><tr><th class="n">N.º</th><th class="nm">Aluno</th>${head}<th class="res">Resultado<small>% do teste</small></th><th class="abs">Faltou</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function afterMomentRender() {
   const c = cur(), m = curMoment(); if (!m) return; activeStudents(c).forEach(s => updateRow(c, m, s.id)); updateFoot(c, m);
