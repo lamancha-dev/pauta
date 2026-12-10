@@ -970,12 +970,25 @@ function ortografia91(n) { return n <= 4 ? 4 : n <= 10 ? 3 : n <= 16 ? 1 : 0; }
 
 const RUBRICS = {
   exame639: {
-    id: 'exame639', name: 'Exame Nacional 639 (secundário)', max: 44, words: [200, 350],
+    id: 'exame639', name: 'Exame Nacional 639 (secundário)', max: 44, words: [200, 350], extMax: 5,
     params: [
       { key: 'A', name: 'Género e formato', hint: 'Ponto de vista, 2 argumentos distintos, exemplos, conclusão', levels: [[4, 10], [3, 8], [2, 5], [1, 3], [0, 0]] },
       { key: 'B', name: 'Tema e pertinência', hint: 'Cumpre o tema, argumentos pertinentes, progressão, vocabulário', levels: [[4, 10], [3, 8], [2, 5], [1, 3], [0, 0]] },
       { key: 'C', name: 'Organização e coesão', hint: 'Parágrafos, conectores, referências, coerência', levels: [[4, 10], [3, 8], [2, 5], [1, 3], [0, 0]] },
     ],
+    // Hints alternativos por tipo de texto (texto de opinião vs. texto de apreciação crítica) — mesmos níveis e pontuações, só muda o que se avalia em cada parâmetro.
+    genreHints: {
+      opiniao: {
+        A: 'Ponto de vista, 2 argumentos distintos, exemplos, conclusão',
+        B: 'Cumpre o tema, argumentos pertinentes, progressão, vocabulário',
+        C: 'Parágrafos, conectores, referências, coerência',
+      },
+      apreciacao: {
+        A: 'Marcas do texto de apreciação crítica (não confundir com opinião/exposição); comentário sustentado em pelo menos 3 aspetos distintos do objeto/tema, com discurso valorativo; introdução, desenvolvimento crítico e conclusão',
+        B: 'Foco no tema e resposta direta ao pedido no enunciado, sem desvios nem generalizações vazias; informação e elementos pertinentes para sustentar a apreciação',
+        C: 'Progressão lógica entre parágrafos e frases, conectores/articuladores, pontuação e coesão lexical; sem contradições ou ruturas de sentido',
+      },
+    },
     errors: [
       { key: 'eA', name: 'Erros tipo A', hint: 'Pontuação, ortografia (acentos, maiúsculas), morfologia, citação' },
       { key: 'eB', name: 'Erros tipo B', hint: 'Sintaxe, impropriedade lexical' },
@@ -988,18 +1001,22 @@ const RUBRICS = {
       if (A === 0 || B === 0) { parts.A = 0; parts.B = 0; parts.C = 0; parts.CL = 0; }
       if ([parts.A, parts.B, parts.C, parts.CL].some(v => v === null)) return { parts, total: null };
       let total = parts.A + parts.B + parts.C + parts.CL, penalty = 0, note = '';
-      const w = isNum(r.words) ? Number(r.words) : null;
-      if (w !== null) {
-        const [lo, hi] = r.limits || this.words;
-        if (w < 80) { total = 0; note = 'Menos de 80 palavras: 0 pontos.'; }
-        else if (w < lo) penalty = Math.min(5, lo - w); else if (w > hi) penalty = Math.min(5, w - hi);
-        if (penalty) note = `Extensão: −${penalty} ponto${penalty > 1 ? 's' : ''}.`;
+      if (r.extMode === 'direct') {
+        if (isNum(r.extDirect)) { penalty = Math.max(0, Math.min(this.extMax, Math.round(Number(r.extDirect)))); if (penalty) note = `Extensão: −${penalty} ponto${penalty > 1 ? 's' : ''}.`; }
+      } else {
+        const w = isNum(r.words) ? Number(r.words) : null;
+        if (w !== null) {
+          const [lo, hi] = r.limits || this.words;
+          if (w < 80) { total = 0; note = 'Menos de 80 palavras: 0 pontos.'; }
+          else if (w < lo) penalty = Math.min(this.extMax, lo - w); else if (w > hi) penalty = Math.min(this.extMax, w - hi);
+          if (penalty) note = `Extensão: −${penalty} ponto${penalty > 1 ? 's' : ''}.`;
+        }
       }
       return { parts, total: Math.max(0, total - penalty), penalty, note };
     },
   },
   prova91: {
-    id: 'prova91', name: 'Prova Final 91 (9.º ano)', max: 20, words: [160, 260],
+    id: 'prova91', name: 'Prova Final 91 (9.º ano)', max: 20, words: [160, 260], extMax: 2,
     params: [
       { key: 'A', name: 'Género e formato', hint: 'Ponto de vista, 2 razões distintas, conclusão', levels: [[3, 4], [2, 3], [1, 1], [0, 0]] },
       { key: 'B', name: 'Tema e pertinência', hint: 'Cumpre o tema, informação pertinente, vocabulário, progressão', levels: [[3, 4], [2, 3], [1, 1], [0, 0]] },
@@ -1013,19 +1030,28 @@ const RUBRICS = {
       if (parts.A === 0 || parts.B === 0) { parts.A = 0; parts.B = 0; parts.C = 0; parts.D = 0; parts.E = 0; }
       if (Object.values(parts).some(v => v === null)) return { parts, total: null };
       let total = sum(Object.values(parts)), penalty = 0, note = '';
-      const w = isNum(r.words) ? Number(r.words) : null;
-      if (w !== null) {
-        const [lo, hi] = r.limits || this.words;
-        if (w < 55) { total = 0; note = 'Menos de 55 palavras: 0 pontos.'; }
-        else if (w < lo) penalty = w >= lo - 24 ? 1 : 2;
-        else if (w > hi) penalty = w <= hi + 24 ? 1 : 2;
-        if (penalty) note = `Extensão: −${penalty} ponto${penalty > 1 ? 's' : ''}.`;
+      if (r.extMode === 'direct') {
+        if (isNum(r.extDirect)) { penalty = Math.max(0, Math.min(this.extMax, Math.round(Number(r.extDirect)))); if (penalty) note = `Extensão: −${penalty} ponto${penalty > 1 ? 's' : ''}.`; }
+      } else {
+        const w = isNum(r.words) ? Number(r.words) : null;
+        if (w !== null) {
+          const [lo, hi] = r.limits || this.words;
+          if (w < 55) { total = 0; note = 'Menos de 55 palavras: 0 pontos.'; }
+          else if (w < lo) penalty = w >= lo - 24 ? 1 : 2;
+          else if (w > hi) penalty = w <= hi + 24 ? 1 : 2;
+          if (penalty) note = `Extensão: −${penalty} ponto${penalty > 1 ? 's' : ''}.`;
+        }
       }
       return { parts, total: Math.max(0, total - penalty), penalty, note };
     },
   },
 };
-const rubricFor = c => RUBRICS[c.writing?.model] || RUBRICS[c.level === 'basico' ? 'prova91' : 'exame639'];
+function rubricFor(c) {
+  const R = RUBRICS[c.writing?.model] || RUBRICS[c.level === 'basico' ? 'prova91' : 'exame639'];
+  if (!R.genreHints) return R;
+  const gh = R.genreHints[c.writing?.genre === 'apreciacao' ? 'apreciacao' : 'opiniao'];
+  return { ...R, params: R.params.map(p => gh[p.key] ? { ...p, hint: gh[p.key] } : p) };
+}
 /** Converte o resultado da rubrica na cotação do item/domínio (ex.: 44 → 200). */
 function rubricToPoints(c, rub, maxPoints) {
   const R = rubricFor(c); const s = R.score({ ...rub, limits: c.writing?.limits?.[R.id] });
@@ -2581,8 +2607,14 @@ function openRubric(sid, key, max) {
     const sc = R.score({ ...r, limits });
     box.querySelector('#rubBody').innerHTML = R.params.map(p => `<div class="rparam"><div><b>${p.key} · ${p.name}</b><small>${p.hint}</small></div>
         <div class="levels">${p.levels.map(([lv, pts]) => `<button type="button" class="${Number(r[p.key]) === pts && isNum(r[p.key]) ? 'on' : ''}" data-lv="${p.key}" data-pts="${pts}">${lv === 0 ? 'Não atinge' : 'Nível ' + lv}<b>${pts}</b></button>`).join('')}</div></div>`).join('') +
-      `<div class="rerrs">${R.errors.map(e => `<label class="f"><span><b>${e.name}</b><small>${e.hint}</small></span><input type="number" min="0" step="1" data-err="${e.key}" value="${isNum(r[e.key]) ? r[e.key] : ''}" placeholder="0"></label>`).join('')}
-        <label class="f"><span><b>N.º de palavras</b><small>Opcional. Pedido: ${limits[0]} a ${limits[1]} palavras</small></span><input type="number" min="0" step="1" data-err="words" value="${isNum(r.words) ? r.words : ''}" placeholder="—"></label></div>${R.id === 'exame639' ? cl639GridHTML(r) : ''}`;
+      (() => {
+        const extMode = r.extMode === 'direct' ? 'direct' : 'words';
+        const extField = extMode === 'direct'
+          ? `<label class="f"><span><b>Desconto de extensão</b><small>Escreva diretamente o desconto já decidido, de 0 a ${R.extMax} pontos</small></span><input type="number" min="0" max="${R.extMax}" step="1" data-err="extDirect" value="${isNum(r.extDirect) ? r.extDirect : ''}" placeholder="0"></label>`
+          : `<label class="f"><span><b>N.º de palavras</b><small>Opcional. Pedido: ${limits[0]} a ${limits[1]} palavras</small></span><input type="number" min="0" step="1" data-err="words" value="${isNum(r.words) ? r.words : ''}" placeholder="—"></label>`;
+        return `<div class="rerrs">${R.errors.map(e => `<label class="f"><span><b>${e.name}</b><small>${e.hint}</small></span><input type="number" min="0" step="1" data-err="${e.key}" value="${isNum(r[e.key]) ? r[e.key] : ''}" placeholder="0"></label>`).join('')}
+        ${extField}</div><p class="hint" style="margin:4px 0 0"><button type="button" class="link" data-extmode="${extMode === 'direct' ? 'words' : 'direct'}">${extMode === 'direct' ? `${ic('reset')}Prefere escrever o n.º de palavras?` : `${ic('pen')}Prefere escrever logo o desconto, sem contar palavras?`}</button></p>${R.id === 'exame639' ? cl639GridHTML(r) : ''}`;
+      })();
     const partsTxt = Object.entries(sc.parts).map(([k, v]) => `${k} ${v === null ? '·' : v}`).join(' + ');
     box.querySelector('#rubTotal').innerHTML = sc.total === null
       ? `<span class="mut">Escolha os níveis e indique o número de erros.</span><small>${partsTxt}</small>`
@@ -2604,7 +2636,8 @@ function openRubric(sid, key, max) {
       const refreshUndoBtns = () => { const ru = box.querySelector('#rubUndo'), rr = box.querySelector('#rubRedo'); if (ru && rr) { ru.disabled = !UNDO.stack.length; rr.disabled = !UNDO.redo.length; } };
       box.addEventListener('click', e => {
         const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); save(); draw(box); return; }
-        const cl = e.target.closest('[data-cl]'); if (cl) { const [a, bN] = cl.dataset.cl.split('|').map(Number); r.eA = a; r.eB = bN; save(); draw(box); }
+        const cl = e.target.closest('[data-cl]'); if (cl) { const [a, bN] = cl.dataset.cl.split('|').map(Number); r.eA = a; r.eB = bN; save(); draw(box); return; }
+        const em = e.target.closest('[data-extmode]'); if (em) { r.extMode = em.dataset.extmode; save(); draw(box); }
       });
       box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; if (R.id === 'exame639' && (k === 'eA' || k === 'eB')) { const gw = box.querySelector('.cl639wrap'); if (gw) gw.outerHTML = cl639GridHTML(r); } save(); refreshUndoBtns(); } });
     },
@@ -3328,6 +3361,7 @@ function configHTML(c) {
     <div class="btnrow left"><button class="btn sm primary" data-add-oralrub>${ic('plus')}Nova grelha de oralidade</button></div></section>
   ${isPortuguese(c) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
     <label class="f wide">Modelo<select data-cfg="writingModel"><option value="exame639" ${R.id === 'exame639' ? 'selected' : ''}>Exame Nacional 639 (secundário) — A, B, C + correção linguística · 44 pontos</option><option value="prova91" ${R.id === 'prova91' ? 'selected' : ''}>Prova Final 91 (9.º ano) — A, B, C, D, E · 20 pontos</option></select></label>
+    ${R.id === 'exame639' ? `<label class="f wide">Tipo de texto<select data-cfg="writingGenre"><option value="opiniao" ${(c.writing?.genre || 'opiniao') === 'opiniao' ? 'selected' : ''}>Texto de opinião</option><option value="apreciacao" ${c.writing?.genre === 'apreciacao' ? 'selected' : ''}>Texto de apreciação crítica</option></select></label>` : ''}
     <label class="f">Mínimo de palavras<input data-wlim="0" value="${lim[0]}" inputmode="numeric"></label><label class="f">Máximo de palavras<input data-wlim="1" value="${lim[1]}" inputmode="numeric"></label></div>
     <p class="hint">${R.id === 'exame639' ? 'Correção linguística pela tabela oficial de erros tipo A (pontuação, ortografia, morfologia, citação) e tipo B (sintaxe, impropriedade lexical). Fora dos limites: −1 por palavra (máx. −5); menos de 80 palavras: 0.' : 'Ortografia: 0–4 erros → 4 · 5–10 → 3 · 11–16 → 1. Extensão: até 24 palavras fora dos limites −1; mais −2; menos de 55 palavras: 0.'} Se A ou B tiver 0, todos os parâmetros ficam a 0.</p></section>` : ''}
   ${isProf(c) ? modulesCfgHTML(c) : ''}
@@ -4111,7 +4145,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.106';
+const PAUTA_VERSAO = '3.9.107';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4998,6 +5032,7 @@ document.addEventListener('change', async e => {
     const k = t.dataset.cfg;
     if (k === 'cumulative') c.cumulative = t.checked;
     else if (k === 'writingModel') c.writing = { ...(c.writing || {}), model: t.value };
+    else if (k === 'writingGenre') c.writing = { ...(c.writing || {}), genre: t.value };
     else if (k === 'regime') { if (t.value === 'semestres' && c.moments.some(m => m.term > 1)) { t.value = c.regime; return toast('Há momentos no 3.º período: mude-os de período antes.'); } c.regime = t.value; }
     else if (k === 'level') { const lv = t.value === 'basico2' ? 'basico' : t.value; c.ciclo = t.value === 'basico2' ? '2' : '3'; c.level = lv; c.writing = { ...(c.writing || {}), model: lv === 'basico' ? 'prova91' : 'exame639' }; if (t.value === 'profissional') { c.modules ||= []; if (!isNum(c.modMin)) c.modMin = 10; }
       toast(t.value === 'basico' ? 'Níveis 1–5, cotações de 0 a 100 pontos e rubrica da Prova Final 91. As notas já lançadas mantêm-se.' : t.value === 'profissional' ? 'Ensino profissional: módulos/UFCD de 0 a 20, cotações de 0 a 200. Indique os módulos/UFCD.' : 'Escala 0–20, cotações de 0 a 200 pontos e rubrica do Exame 639.', 5000); }
