@@ -2640,14 +2640,17 @@ function openRubric(sid, key, max) {
   // a correção deste aluno, para não ter de ir ao cabeçalho nem perder o sítio onde estava.
   const undoHere = () => { closeModal(); undoDo(); setTimeout(() => openRubric(sid, key, max), 10); };
   const redoHere = () => { closeModal(); redoDo(); setTimeout(() => openRubric(sid, key, max), 10); };
+  const genreNow = c.writing?.genre === 'apreciacao' ? 'apreciacao' : 'opiniao';
+  const genreBar = R.genreHints ? `<p class="hint" style="margin:0 0 10px"><b>Tipo de texto: ${genreNow === 'apreciacao' ? 'Apreciação crítica' : 'Texto de opinião'}.</b> <button type="button" class="link" data-genre-toggle>${ic('reset')}Trocar para ${genreNow === 'apreciacao' ? 'texto de opinião' : 'apreciação crítica'}</button></p>` : '';
   modal({
     title: `Escrita · ${esc(s.name)}`, intro: `${R.name}. Clique no nível de cada parâmetro e escreva o número de erros. A PAUTA faz as contas e converte para a cotação (${fmtMax(max)} pontos).`, wide: true,
-    body: `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="rubUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="rubRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div><div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
+    body: `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="rubUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="rubRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div>${genreBar}<div id="rubBody" class="rubric"></div><div class="rtotal" id="rubTotal"></div>`,
     onOpen: box => {
       draw(box);
       box.querySelector('#rubUndo').onclick = undoHere; box.querySelector('#rubRedo').onclick = redoHere;
       const refreshUndoBtns = () => { const ru = box.querySelector('#rubUndo'), rr = box.querySelector('#rubRedo'); if (ru && rr) { ru.disabled = !UNDO.stack.length; rr.disabled = !UNDO.redo.length; } };
       box.addEventListener('click', e => {
+        const gt = e.target.closest('[data-genre-toggle]'); if (gt) { c.writing = { ...(c.writing || {}), genre: genreNow === 'apreciacao' ? 'opiniao' : 'apreciacao' }; changed(); closeModal(); setTimeout(() => openRubric(sid, key, max), 10); return; }
         const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); save(); draw(box); return; }
         const cl = e.target.closest('[data-cl]'); if (cl) { const [a, bN] = cl.dataset.cl.split('|').map(Number); r.eA = a; r.eB = bN; save(); draw(box); return; }
         const em = e.target.closest('[data-extmode]'); if (em) { r.extMode = em.dataset.extmode; save(); draw(box); }
@@ -4158,7 +4161,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.108';
+const PAUTA_VERSAO = '4.0';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
