@@ -163,6 +163,14 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .podium .step.p1{height:150px;order:2;background:linear-gradient(180deg,#e8b64a,#c9922a)}
 .podium .step.p2{height:116px;order:1;background:linear-gradient(180deg,#b7c0c6,#8d99a1)}
 .podium .step.p3{height:92px;order:3;background:linear-gradient(180deg,#d99a63,#b06f3d)}
+.cl639wrap{margin-top:10px}
+table.cl639grid{border-collapse:collapse;font-size:12px}
+table.cl639grid th{background:var(--paper);color:var(--ink3);font-weight:600;padding:4px 2px;text-align:center;position:sticky;top:0}
+table.cl639grid th:first-child,table.cl639grid td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+table.cl639grid td{padding:2px;text-align:center}
+.cl639cell{width:30px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:600;color:var(--ink2);cursor:pointer}
+.cl639cell:hover{background:var(--mark2)}
+.cl639cell.on{background:var(--leaf);color:#fff;border-color:var(--leaf)}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px;box-shadow:var(--shadow-sm)}.empty.sm{padding:34px 20px;border-radius:12px}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
@@ -949,15 +957,15 @@ const domainSubWeightSum = d => round(sum((d.subParams || []).map(p => Number(p.
 //   A Género/formato · B Tema · C Organização e coesão · D Morfologia, sintaxe e pontuação: níveis 3,2,1 → 4, 3, 1
 //   E Ortografia por n.º de erros: 0–4 → 4 · 5–10 → 3 · 11–16 → 1 · mais → 0. A=0 ou B=0 → tudo 0.
 //   Extensão 160–260: 136–159 ou 261–284 → −1 · 55–135 ou mais de 284 → −2 · menos de 55 → 0.
-const CL639 = [ // linhas = erros tipo B (0..7); colunas = erros tipo A (0..14)
+const CL639 = [ // linhas = erros tipo B (0..7); colunas = erros tipo A (0..14, índice direto); omitido no fim = 0
   [14, 14, 14, 11, 11, 11, 8, 8, 8, 5, 5, 5, 2, 2, 2],
   [14, 11, 11, 11, 8, 8, 8, 5, 5, 5, 2, 2, 2],
-  [11, 11, 8, 8, 8, 5, 5, 5, 2, 2, 2],
+  [11, 11, 8, 8, 8, 5, 5, 2, 2, 2],
   [8, 8, 8, 5, 5, 5, 2, 2, 2],
   [8, 5, 5, 5, 2, 2, 2],
-  [5, 5, 2, 2, 2],
+  [5, 5, 2, 2],
   [2], [2]];
-function cl639(errA, errB) { const row = CL639[errB]; if (!row) return 0; const idx = errA - errB; if (idx < 0) return 0; const v = row[idx]; return v === undefined ? 0 : v; }
+function cl639(errA, errB) { const row = CL639[errB]; if (!row) return 0; const v = row[errA]; return v === undefined ? 0 : v; }
 function ortografia91(n) { return n <= 4 ? 4 : n <= 10 ? 3 : n <= 16 ? 1 : 0; }
 
 const RUBRICS = {
@@ -2551,6 +2559,19 @@ function periodRanking(c, t) {
     actions: [{ label: 'Fechar', kind: 'primary' }] });
 }
 
+/** Grelha clicável da tabela de Correção Linguística do exame 639 (erros Tipo A × Tipo B): clicar numa célula preenche os dois campos de uma vez. */
+function cl639GridHTML(r) {
+  const curA = isNum(r.eA) ? Number(r.eA) : null, curB = isNum(r.eB) ? Number(r.eB) : null;
+  const head = `<tr><th>B \\ A</th>${Array.from({ length: 15 }, (_, a) => `<th>${a}</th>`).join('')}</tr>`;
+  const rows = Array.from({ length: 8 }, (_, b) => {
+    const cells = Array.from({ length: 15 }, (_, a) => {
+      const on = curA === a && curB === b;
+      return `<td><button type="button" class="cl639cell ${on ? 'on' : ''}" data-cl="${a}|${b}" title="${a} erro(s) do Tipo A, ${b} erro(s) do Tipo B">${cl639(a, b)}</button></td>`;
+    }).join('');
+    return `<tr><th>${b}</th>${cells}</tr>`;
+  }).join('');
+  return `<div class="cl639wrap"><p class="hint" style="margin:8px 0 4px">Ou clique diretamente na tabela: colunas = erros do Tipo A, linhas = erros do Tipo B. Preenche os dois campos acima de uma vez.</p><div class="tablewrap"><table class="cl639grid">${head}${rows}</table></div></div>`;
+}
 // --- rubrica de escrita
 function openRubric(sid, key, max) {
   const c = cur(), m = curMoment(); const R = rubricFor(c); const s = c.students.find(x => x.id === sid);
@@ -2561,7 +2582,7 @@ function openRubric(sid, key, max) {
     box.querySelector('#rubBody').innerHTML = R.params.map(p => `<div class="rparam"><div><b>${p.key} · ${p.name}</b><small>${p.hint}</small></div>
         <div class="levels">${p.levels.map(([lv, pts]) => `<button type="button" class="${Number(r[p.key]) === pts && isNum(r[p.key]) ? 'on' : ''}" data-lv="${p.key}" data-pts="${pts}">${lv === 0 ? 'Não atinge' : 'Nível ' + lv}<b>${pts}</b></button>`).join('')}</div></div>`).join('') +
       `<div class="rerrs">${R.errors.map(e => `<label class="f"><span><b>${e.name}</b><small>${e.hint}</small></span><input type="number" min="0" step="1" data-err="${e.key}" value="${isNum(r[e.key]) ? r[e.key] : ''}" placeholder="0"></label>`).join('')}
-        <label class="f"><span><b>N.º de palavras</b><small>Opcional. Pedido: ${limits[0]} a ${limits[1]} palavras</small></span><input type="number" min="0" step="1" data-err="words" value="${isNum(r.words) ? r.words : ''}" placeholder="—"></label></div>`;
+        <label class="f"><span><b>N.º de palavras</b><small>Opcional. Pedido: ${limits[0]} a ${limits[1]} palavras</small></span><input type="number" min="0" step="1" data-err="words" value="${isNum(r.words) ? r.words : ''}" placeholder="—"></label></div>${R.id === 'exame639' ? cl639GridHTML(r) : ''}`;
     const partsTxt = Object.entries(sc.parts).map(([k, v]) => `${k} ${v === null ? '·' : v}`).join(' + ');
     box.querySelector('#rubTotal').innerHTML = sc.total === null
       ? `<span class="mut">Escolha os níveis e indique o número de erros.</span><small>${partsTxt}</small>`
@@ -2581,8 +2602,11 @@ function openRubric(sid, key, max) {
       draw(box);
       box.querySelector('#rubUndo').onclick = undoHere; box.querySelector('#rubRedo').onclick = redoHere;
       const refreshUndoBtns = () => { const ru = box.querySelector('#rubUndo'), rr = box.querySelector('#rubRedo'); if (ru && rr) { ru.disabled = !UNDO.stack.length; rr.disabled = !UNDO.redo.length; } };
-      box.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); save(); draw(box); } });
-      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; save(); refreshUndoBtns(); } });
+      box.addEventListener('click', e => {
+        const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); save(); draw(box); return; }
+        const cl = e.target.closest('[data-cl]'); if (cl) { const [a, bN] = cl.dataset.cl.split('|').map(Number); r.eA = a; r.eB = bN; save(); draw(box); }
+      });
+      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; if (R.id === 'exame639' && (k === 'eA' || k === 'eB')) { const gw = box.querySelector('.cl639wrap'); if (gw) gw.outerHTML = cl639GridHTML(r); } save(); refreshUndoBtns(); } });
     },
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(r)) delete r[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openRubric(next.id, key, max), 10); } }] : []),
@@ -4087,7 +4111,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.104';
+const PAUTA_VERSAO = '3.9.106';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
