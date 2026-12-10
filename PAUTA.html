@@ -143,6 +143,15 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn);background:#fdecc8;border-radius:50%;padding:5px;width:26px;height:26px;flex:none}.alert>span:first-child{flex:none}
 .alert.soft{background:var(--paper);border-color:var(--line)}.alert.soft .ic{color:var(--ink3);background:#e3e9e6}
 .negbox{margin:-6px 0 14px;font-size:13px;color:var(--ink3)}.negbox b{color:var(--ink);font-weight:600}.negbox .chips{margin-top:6px}
+.rankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:4px}
+.rankblock{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.rankblock.overall{border-color:var(--leaf);background:var(--mark)}
+.rankblock h3{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.ranklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ranklist li{display:flex;align-items:center;gap:8px;font-size:13px}
+.ranklist li .rpos{color:var(--ink3);min-width:26px;font-weight:600}
+.ranklist li .rname{flex:1}
+.ranklist li .rval{font-weight:600}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px;box-shadow:var(--shadow-sm)}.empty.sm{padding:34px 20px;border-radius:12px}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
@@ -2061,6 +2070,7 @@ function momentHTML() {
         <button data-excel-moment="${m.id}">${ic('excel')}<span>Excel</span></button>
         <button data-print-cards="${m.id}">${ic('card')}<span>Fichas dos alunos</span></button>
         <button data-results="${m.id}">${ic('grid')}<span>Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</span></button>
+        <button data-ranking="${m.id}">${ic('chart')}<span>Ranking (top 3)</span></button>
       </div>
     </div></div>
   <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : '<span></span>'}
@@ -2477,6 +2487,58 @@ function printResults(c, m, rows) {
   printDoc(`<div class="pdoc" style="--fs:10pt">${docHeader(c, 'Resultados ' + (perQ ? 'por pergunta' : 'por domínio') + ' — ' + m.name, momentWhen(c, m) + (m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''))}
     <table class="pt"><thead><tr><th class="nm">Domínio</th><th>${perQ ? 'Pergunta' : ''}</th><th>Cotação</th><th>Média</th><th>Acerto</th><th>Alunos</th><th>Com 0</th><th>Com a cotação toda</th></tr></thead><tbody>${body}</tbody></table>
     <footer class="pf"><span>Acerto = média da turma ÷ cotação. ▲ = menos de ${RES_LOW}% de acerto. Os alunos que faltaram não contam.${licenseLine() ? ' <b>' + esc(licenseLine()) + '.</b>' : ''}</span>${pautaMark()}</footer></div>`, { landscape: false, title: 'Resultados ' + m.name });
+}
+
+// --- ranking (top 3): por domínio e geral, dentro de um teste e no fecho do período. Só no ecrã, não entra em impressões.
+/** De uma lista {s, v} (v não nulo), devolve o top 3 por valor — mostrando todos os empatados no 3.º lugar. */
+function top3Rows(rows) {
+  const sorted = rows.filter(r => isNum(r.v)).sort((a, b) => b.v - a.v);
+  if (sorted.length <= 3) return sorted;
+  const cutoff = sorted[2].v;
+  return sorted.filter(r => r.v >= cutoff - 1e-9);
+}
+/** Atribui a posição (1.º, 2.º…) respeitando empates (quem empata fica na mesma posição; a seguinte salta). */
+function rankPositions(rows) {
+  let pos = 0, prev = null;
+  return rows.map((r, i) => { if (prev === null || Math.abs(r.v - prev) > 1e-9) pos = i + 1; prev = r.v; return { ...r, pos }; });
+}
+function rankListHTML(rows, fmtVal) {
+  if (!rows.length) return '<p class="mut" style="margin:0">Sem notas lançadas.</p>';
+  return `<ol class="ranklist">${rankPositions(rows).map(r => `<li><span class="rpos">${r.pos}.º</span><span class="rname">${esc(r.s.name)}</span><span class="rval stb ok">${fmtVal(r.v)}</span></li>`).join('')}</ol>`;
+}
+/** Ranking dentro de um teste: top 3 de cada domínio avaliado e top 3 no resultado geral do teste. */
+function momentRanking(c, m) {
+  const basic = isBasic(c);
+  const students = activeStudents(c).filter(s => !isAbsent(m, s.id));
+  const ids = momentDomainIds(c, m);
+  const fmtDom = v => basic ? fmt(v, 0) + '%' : fmt(v, 1);
+  const domBlocks = ids.map(id => {
+    const d = c.domains.find(x => x.id === id);
+    const rows = students.map(s => { const g = domainGrade(m, s.id, id); return { s, v: g === null ? null : gShow(c, g) }; }).filter(r => isNum(r.v));
+    return `<div class="rankblock"><h3>${esc(d ? d.name : 'Domínio')}</h3>${rankListHTML(top3Rows(rows), fmtDom)}</div>`;
+  }).join('');
+  const overallRows = students.map(s => ({ s, v: momentPercent(c, m, s.id) })).filter(r => isNum(r.v));
+  const overallBlock = `<div class="rankblock overall"><h3>Geral do teste</h3>${rankListHTML(top3Rows(overallRows), v => fmt(v, 0) + '%')}</div>`;
+  modal({ title: `Ranking · ${esc(m.name)}`, wide: true,
+    intro: 'Top 3 em cada domínio avaliado neste teste e no resultado geral (quem empata no 3.º lugar aparece todo). Só visível no ecrã — não entra nas impressões.',
+    body: !ids.length ? '<p class="hint">Este momento ainda não tem domínios avaliados.</p>' : `<div class="rankgrid">${domBlocks}${overallBlock}</div>`,
+    actions: [{ label: 'Fechar', kind: 'primary' }] });
+}
+/** Ranking do período: top 3 por domínio (acumulado do período) e top 3 na classificação geral. */
+function periodRanking(c, t) {
+  const basic = isBasic(c);
+  const students = activeStudents(c);
+  const domains = c.domains.filter(d => Number(d.weight) > 0);
+  const domBlocks = domains.map(d => {
+    const rows = students.map(s => { const g = domainTermGrade(c, s, d.id, t); return { s, v: g === null ? null : gShow(c, g) }; }).filter(r => isNum(r.v));
+    return `<div class="rankblock"><h3>${esc(d.name)}</h3>${rankListHTML(top3Rows(rows), v => basic ? fmt(v, 0) + '%' : fmt(v, 1))}</div>`;
+  }).join('');
+  const overallRows = students.map(s => { const fg = finalGrade(c, s, t); return { s, v: fg ? (basic ? fg.pct : fg.v20) : null }; }).filter(r => isNum(r.v));
+  const overallBlock = `<div class="rankblock overall"><h3>Geral do período</h3>${rankListHTML(top3Rows(overallRows), v => basic ? fmt(v, 0) + '%' : fmt(v, 1))}</div>`;
+  modal({ title: `Ranking · ${esc(terms(c)[t])}`, wide: true,
+    intro: 'Top 3 por domínio (acumulado do período) e top 3 na classificação geral — a proposta da PAUTA, ou a que já decidiu. Quem empata no 3.º lugar aparece todo. Só visível no ecrã — não entra nas impressões.',
+    body: !domains.length ? '<p class="hint">Esta turma ainda não tem domínios com peso definido.</p>' : `<div class="rankgrid">${domBlocks}${overallBlock}</div>`,
+    actions: [{ label: 'Fechar', kind: 'primary' }] });
 }
 
 // --- rubrica de escrita
@@ -3127,7 +3189,7 @@ function pautaScreenHTML(c) {
   const missing = new Map(); students.forEach(s => { const fg = finalGrade(c, s, t); (fg ? fg.missing : c.domains.filter(d => Number(d.weight) > 0).map(d => d.name)).forEach(x => { if (!missing.has(x)) missing.set(x, []); missing.get(x).push(s.name); }); });
   const poucaEvidencia = cols.filter(({ d, ms }) => !d.direct && Number(d.weight) > 0 && ms.length < 2).map(({ d, ms }) => ({ d, n: ms.length }));
   return `<div class="phead"><div><h2>Pauta do ${esc(T)}</h2><p>Por domínio: a nota de cada momento (${basic ? 'em %' : '0–20'}), a média e o valor ponderado pelo peso. A PAUTA calcula a proposta; à direita regista a autoavaliação, a classificação final que decide e observações.${c.cumulative && t > 0 ? ' Inclui os momentos dos períodos anteriores (avaliação contínua).' : ''}</p></div>
-    <div class="btnrow"><button class="btn primary" data-print-pauta>${ic('print')}Imprimir pauta (A4, 30 alunos)</button><button class="btn" data-excel-pauta>${ic('excel')}Excel</button><button class="btn" data-inovar>${ic('check')}Passar para o Inovar</button><button class="btn" data-check-inovar>${ic('search')}Conferir com o Inovar</button>${locked ? `<button class="btn" data-reabrir-periodo>${ic('lock')}Reabrir período</button>` : `<button class="btn" data-fechar-periodo>${ic('lock')}Fechar período</button>`}<button class="btn" data-historico>${ic('help')}Histórico</button></div></div>
+    <div class="btnrow"><button class="btn primary" data-print-pauta>${ic('print')}Imprimir pauta (A4, 30 alunos)</button><button class="btn" data-excel-pauta>${ic('excel')}Excel</button><button class="btn" data-inovar>${ic('check')}Passar para o Inovar</button><button class="btn" data-check-inovar>${ic('search')}Conferir com o Inovar</button>${locked ? `<button class="btn" data-reabrir-periodo>${ic('lock')}Reabrir período</button>` : `<button class="btn" data-fechar-periodo>${ic('lock')}Fechar período</button>`}<button class="btn" data-historico>${ic('help')}Histórico</button><button class="btn" data-period-ranking="${t}">${ic('chart')}Ranking (top 3)</button></div></div>
     ${locked ? `<div class="alert soft">${ic('lock')}<span><b>Período fechado</b> em ${esc(whenTxt(lockInfo.at))}. As notas e decisões ficam bloqueadas para não serem alteradas por engano. Se precisar de corrigir algo, use «Reabrir período» — fica registado no histórico.</span></div>` : ''}
     ${distributionHTML(c, t)}
     ${negativeNamesHTML(c, t)}
@@ -4677,6 +4739,8 @@ document.addEventListener('click', async e => {
   if ((el = a('[data-dictate]'))) return toggleDitado();
   if ((el = a('[data-print-blank]'))) return printBlank(cur(), cur().moments.find(m => m.id === el.dataset.printBlank));
   if ((el = a('[data-results]'))) return momentResults(cur(), cur().moments.find(m => m.id === el.dataset.results));
+  if ((el = a('[data-ranking]'))) return momentRanking(cur(), cur().moments.find(m => m.id === el.dataset.ranking));
+  if ((el = a('[data-period-ranking]'))) return periodRanking(cur(), Number(el.dataset.periodRanking));
   if ((el = a('[data-corr-mode]'))) {
     const novo = el.dataset.corrMode;
     if (novo === 'questao') {
