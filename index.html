@@ -143,15 +143,26 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .alert{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:14px;border-radius:10px;background:#fff8eb;border:1px solid #f1dcb4}.alert span{flex:1}.alert .ic{color:var(--warn);background:#fdecc8;border-radius:50%;padding:5px;width:26px;height:26px;flex:none}.alert>span:first-child{flex:none}
 .alert.soft{background:var(--paper);border-color:var(--line)}.alert.soft .ic{color:var(--ink3);background:#e3e9e6}
 .negbox{margin:-6px 0 14px;font-size:13px;color:var(--ink3)}.negbox b{color:var(--ink);font-weight:600}.negbox .chips{margin-top:6px}
-.rankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:4px}
+.rankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:4px}
 .rankblock{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.rankblock.overall{border-color:var(--leaf);background:var(--mark)}
-.rankblock h3{margin:0 0 8px;font-size:13px;color:var(--ink2)}
-.ranklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.ranklist li{display:flex;align-items:center;gap:8px;font-size:13px}
-.ranklist li .rpos{color:var(--ink3);min-width:26px;font-weight:600}
-.ranklist li .rname{flex:1}
-.ranklist li .rval{font-weight:600}
+.rankblock.overall{border:none;background:none;padding:18px 0 4px;margin:0}
+.rankblock h3{margin:0 0 10px;font-size:13px;color:var(--ink2);text-align:center}
+.rankblock:not(.overall) h3{text-align:left}
+.rankbars{display:flex;flex-direction:column;gap:7px}
+.rankbar{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.rankbar .rbpos{min-width:22px;color:var(--ink3);font-weight:600}
+.rankbar .rbname{width:30%;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankbar .rbtrack{flex:1;height:11px;background:var(--mark2);border-radius:999px;overflow:hidden}
+.rankbar .rbtrack i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),#2f8f6b);border-radius:999px}
+.rankbar .rbval{min-width:42px;text-align:right;font-weight:600}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;padding-top:10px}
+.podium .step{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;width:118px;border-radius:12px 12px 0 0;padding:10px 8px 12px;color:#fff;box-shadow:0 4px 14px #0002}
+.podium .step .pnames{font-size:12.5px;font-weight:700;text-align:center;line-height:1.25}
+.podium .step .pval{font-size:17px;font-weight:800}
+.podium .step .pnum{font-size:11px;opacity:.85}
+.podium .step.p1{height:150px;order:2;background:linear-gradient(180deg,#e8b64a,#c9922a)}
+.podium .step.p2{height:116px;order:1;background:linear-gradient(180deg,#b7c0c6,#8d99a1)}
+.podium .step.p3{height:92px;order:3;background:linear-gradient(180deg,#d99a63,#b06f3d)}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px;box-shadow:var(--shadow-sm)}.empty.sm{padding:34px 20px;border-radius:12px}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
@@ -2501,42 +2512,42 @@ function rankPositions(rows) {
   let pos = 0, prev = null;
   return rows.map((r, i) => { if (prev === null || Math.abs(r.v - prev) > 1e-9) pos = i + 1; prev = r.v; return { ...r, pos }; });
 }
-function rankListHTML(rows, fmtVal) {
+/** Barras horizontais (gráfico) para o top 3 de um domínio — largura proporcional ao valor. */
+function rankBarsHTML(rows, fmtVal, maxScale) {
   if (!rows.length) return '<p class="mut" style="margin:0">Sem notas lançadas.</p>';
-  return `<ol class="ranklist">${rankPositions(rows).map(r => `<li><span class="rpos">${r.pos}.º</span><span class="rname">${esc(r.s.name)}</span><span class="rval stb ok">${fmtVal(r.v)}</span></li>`).join('')}</ol>`;
+  return `<div class="rankbars">${rankPositions(rows).map(r => `<div class="rankbar"><span class="rbpos">${r.pos}.º</span><span class="rbname" title="${esc(r.s.name)}">${esc(r.s.name)}</span><span class="rbtrack"><i style="width:${Math.max(4, Math.min(100, r.v / maxScale * 100))}%"></i></span><span class="rbval">${fmtVal(r.v)}</span></div>`).join('')}</div>`;
 }
-/** Ranking dentro de um teste: top 3 de cada domínio avaliado e top 3 no resultado geral do teste. */
+/** Pódio (1.º ao centro, mais alto) para o top 3 geral — quem empata partilha o degrau. */
+function podiumHTML(rows, fmtVal) {
+  if (!rows.length) return '<p class="mut" style="margin:0">Sem notas lançadas.</p>';
+  const byPos = {}; rankPositions(rows).forEach(r => { (byPos[r.pos] ||= []).push(r); });
+  const step = (p, cls) => { const list = byPos[p]; if (!list) return ''; return `<div class="step ${cls}"><span class="pnames">${list.map(r => esc(r.s.name)).join(', ')}</span><span class="pval">${fmtVal(list[0].v)}</span><span class="pnum">${p}.º</span></div>`; };
+  return `<div class="podium">${step(2, 'p2')}${step(1, 'p1')}${step(3, 'p3')}</div>`;
+}
+/** Ranking dentro de um teste: só o top 3 no resultado geral do teste, em pódio. */
 function momentRanking(c, m) {
-  const basic = isBasic(c);
   const students = activeStudents(c).filter(s => !isAbsent(m, s.id));
-  const ids = momentDomainIds(c, m);
-  const fmtDom = v => basic ? fmt(v, 0) + '%' : fmt(v, 1);
-  const domBlocks = ids.map(id => {
-    const d = c.domains.find(x => x.id === id);
-    const rows = students.map(s => { const g = domainGrade(m, s.id, id); return { s, v: g === null ? null : gShow(c, g) }; }).filter(r => isNum(r.v));
-    return `<div class="rankblock"><h3>${esc(d ? d.name : 'Domínio')}</h3>${rankListHTML(top3Rows(rows), fmtDom)}</div>`;
-  }).join('');
   const overallRows = students.map(s => ({ s, v: momentPercent(c, m, s.id) })).filter(r => isNum(r.v));
-  const overallBlock = `<div class="rankblock overall"><h3>Geral do teste</h3>${rankListHTML(top3Rows(overallRows), v => fmt(v, 0) + '%')}</div>`;
-  modal({ title: `Top 3 · ${esc(m.name)}`, wide: true,
-    intro: 'Top 3 em cada domínio avaliado neste teste e no resultado geral (quem empata no 3.º lugar aparece todo). Só visível no ecrã — não entra nas impressões.',
-    body: !ids.length ? '<p class="hint">Este momento ainda não tem domínios avaliados.</p>' : `<div class="rankgrid">${domBlocks}${overallBlock}</div>`,
+  modal({ title: `Top 3 · ${esc(m.name)}`,
+    intro: 'Top 3 no resultado geral deste teste (quem empata no 3.º lugar partilha o degrau). Só visível no ecrã — não entra nas impressões.',
+    body: podiumHTML(top3Rows(overallRows), v => fmt(v, 0) + '%'),
     actions: [{ label: 'Fechar', kind: 'primary' }] });
 }
-/** Ranking do período: top 3 por domínio (acumulado do período) e top 3 na classificação geral. */
+/** Ranking do período: top 3 por domínio (gráfico de barras) e top 3 geral (pódio). */
 function periodRanking(c, t) {
   const basic = isBasic(c);
   const students = activeStudents(c);
   const domains = c.domains.filter(d => Number(d.weight) > 0);
+  const maxScale = basic ? 100 : 20;
   const domBlocks = domains.map(d => {
     const rows = students.map(s => { const g = domainTermGrade(c, s, d.id, t); return { s, v: g === null ? null : gShow(c, g) }; }).filter(r => isNum(r.v));
-    return `<div class="rankblock"><h3>${esc(d.name)}</h3>${rankListHTML(top3Rows(rows), v => basic ? fmt(v, 0) + '%' : fmt(v, 1))}</div>`;
+    return `<div class="rankblock"><h3>${esc(d.name)}</h3>${rankBarsHTML(top3Rows(rows), v => basic ? fmt(v, 0) + '%' : fmt(v, 1), maxScale)}</div>`;
   }).join('');
   const overallRows = students.map(s => { const fg = finalGrade(c, s, t); return { s, v: fg ? (basic ? fg.pct : fg.v20) : null }; }).filter(r => isNum(r.v));
-  const overallBlock = `<div class="rankblock overall"><h3>Geral do período</h3>${rankListHTML(top3Rows(overallRows), v => basic ? fmt(v, 0) + '%' : fmt(v, 1))}</div>`;
+  const overallBlock = `<div class="rankblock overall"><h3>Geral do período</h3>${podiumHTML(top3Rows(overallRows), v => basic ? fmt(v, 0) + '%' : fmt(v, 1))}</div>`;
   modal({ title: `Top 3 · ${esc(terms(c)[t])}`, wide: true,
-    intro: 'Top 3 por domínio (acumulado do período) e top 3 na classificação geral — a proposta da PAUTA, ou a que já decidiu. Quem empata no 3.º lugar aparece todo. Só visível no ecrã — não entra nas impressões.',
-    body: !domains.length ? '<p class="hint">Esta turma ainda não tem domínios com peso definido.</p>' : `<div class="rankgrid">${domBlocks}${overallBlock}</div>`,
+    intro: 'Top 3 por domínio (acumulado do período, em gráfico de barras) e top 3 geral (em pódio) — a proposta da PAUTA, ou a que já decidiu. Quem empata no 3.º lugar partilha o lugar. Só visível no ecrã — não entra nas impressões.',
+    body: !domains.length ? '<p class="hint">Esta turma ainda não tem domínios com peso definido.</p>' : `<div class="rankgrid">${domBlocks}</div>${overallBlock}`,
     actions: [{ label: 'Fechar', kind: 'primary' }] });
 }
 
@@ -4076,7 +4087,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.103';
+const PAUTA_VERSAO = '3.9.104';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
