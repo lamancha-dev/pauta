@@ -164,13 +164,18 @@ body.is-demo #main{padding-top:calc(var(--top) + 70px)}
 .podium .step.p2{height:116px;order:1;background:linear-gradient(180deg,#b7c0c6,#8d99a1)}
 .podium .step.p3{height:92px;order:3;background:linear-gradient(180deg,#d99a63,#b06f3d)}
 .cl639wrap{margin-top:10px}
-table.cl639grid{border-collapse:collapse;font-size:12px}
+.cl639wrap .tablewrap{display:flex;justify-content:center}
+table.cl639grid{border-collapse:collapse;font-size:12px;margin:0 auto}
 table.cl639grid th{background:var(--paper);color:var(--ink3);font-weight:600;padding:4px 2px;text-align:center;position:sticky;top:0}
 table.cl639grid th:first-child,table.cl639grid td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
 table.cl639grid td{padding:2px;text-align:center}
 .cl639cell{width:30px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:600;color:var(--ink2);cursor:pointer}
 .cl639cell:hover{background:var(--mark2)}
 .cl639cell.on{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.wordsest{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px}
+.westrow{display:flex;gap:10px;flex-wrap:wrap}
+.westrow .f.sm{min-width:120px}
+.westrow .f.sm input{width:100%}
 .hint{color:var(--graph);font-size:13px;margin:6px 0}.mut{color:#98a8a1}
 .empty{text-align:center;padding:52px 20px;background:#fff;border:1.5px dashed #c3d1ca;border-radius:16px;box-shadow:var(--shadow-sm)}.empty.sm{padding:34px 20px;border-radius:12px}
 .empty h2,.empty h3{margin:12px 0 6px}.empty h2{font-size:24px}.empty p{color:var(--graph);margin:0 auto 18px;max-width:52ch}
@@ -2611,6 +2616,24 @@ function cl639GridHTML(r) {
   }).join('');
   return `<div class="cl639wrap"><p class="hint" style="margin:8px 0 4px">Ou clique diretamente na tabela: colunas = erros do Tipo A, linhas = erros do Tipo B. Preenche os dois campos acima de uma vez.</p><div class="tablewrap"><table class="cl639grid">${head}${rows}</table></div></div>`;
 }
+
+/** Estimativa aproximada do n.º de palavras a partir do n.º de linhas escritas pelo aluno (útil quando não se quer contar palavra a palavra). */
+function wordsEstText(r) {
+  const lines = isNum(r.lines) ? Number(r.lines) : null, wpl = isNum(r.wpl) ? Number(r.wpl) : 9;
+  const est = lines !== null ? Math.round(lines * wpl) : null;
+  return est === null ? '<span class="mut">Preencha o n.º de linhas para ver a estimativa.</span>'
+    : `≈ <b>${est}</b> palavras (${lines} linhas × ${wpl} palavras/linha). <button type="button" class="link" data-use-est="${est}">${ic('check')}Usar esta estimativa</button>`;
+}
+function wordsEstHTML(r) {
+  const lines = isNum(r.lines) ? Number(r.lines) : '', wpl = isNum(r.wpl) ? Number(r.wpl) : 9;
+  return `<div class="wordsest"><p class="hint" style="margin:6px 0 2px">Não sabe o n.º de palavras? Estime pelo n.º de linhas escritas:</p>
+    <div class="westrow">
+      <label class="f sm"><span>N.º de linhas</span><input type="number" min="0" step="1" data-err="lines" value="${lines}" placeholder="—"></label>
+      <label class="f sm"><span>Palavras por linha</span><input type="number" min="1" step="1" data-err="wpl" value="${wpl}" placeholder="9"></label>
+    </div>
+    <p class="hint" id="wordsEstText" style="margin:4px 0 0">${wordsEstText(r)}</p>
+  </div>`;
+}
 // --- rubrica de escrita
 function openRubric(sid, key, max) {
   const c = cur(), m = curMoment(); const R = rubricFor(c); const s = c.students.find(x => x.id === sid);
@@ -2624,7 +2647,7 @@ function openRubric(sid, key, max) {
         const extMode = r.extMode === 'direct' ? 'direct' : 'words';
         const extField = extMode === 'direct'
           ? `<label class="f"><span><b>Desconto de extensão</b><small>Escreva diretamente o desconto já decidido, de 0 a ${R.extMax} pontos</small></span><input type="number" min="0" max="${R.extMax}" step="1" data-err="extDirect" value="${isNum(r.extDirect) ? r.extDirect : ''}" placeholder="0"></label>`
-          : `<label class="f"><span><b>N.º de palavras</b><small>Opcional. Pedido: ${limits[0]} a ${limits[1]} palavras</small></span><input type="number" min="0" step="1" data-err="words" value="${isNum(r.words) ? r.words : ''}" placeholder="—"></label>`;
+          : `<label class="f"><span><b>N.º de palavras</b><small>Opcional. Pedido: ${limits[0]} a ${limits[1]} palavras</small></span><input type="number" min="0" step="1" data-err="words" value="${isNum(r.words) ? r.words : ''}" placeholder="—"></label>${wordsEstHTML(r)}`;
         return `<div class="rerrs">${R.errors.map(e => `<label class="f"><span><b>${e.name}</b><small>${e.hint}</small></span><input type="number" min="0" step="1" data-err="${e.key}" value="${isNum(r[e.key]) ? r[e.key] : ''}" placeholder="0"></label>`).join('')}
         ${extField}</div><p class="hint" style="margin:4px 0 0"><button type="button" class="link" data-extmode="${extMode === 'direct' ? 'words' : 'direct'}">${extMode === 'direct' ? `${ic('reset')}Prefere escrever o n.º de palavras?` : `${ic('pen')}Prefere escrever logo o desconto, sem contar palavras?`}</button></p>${R.id === 'exame639' ? cl639GridHTML(r) : ''}`;
       })();
@@ -2654,8 +2677,9 @@ function openRubric(sid, key, max) {
         const b = e.target.closest('[data-lv]'); if (b) { r[b.dataset.lv] = Number(b.dataset.pts); save(); draw(box); return; }
         const cl = e.target.closest('[data-cl]'); if (cl) { const [a, bN] = cl.dataset.cl.split('|').map(Number); r.eA = a; r.eB = bN; save(); draw(box); return; }
         const em = e.target.closest('[data-extmode]'); if (em) { r.extMode = em.dataset.extmode; save(); draw(box); }
+        const ue = e.target.closest('[data-use-est]'); if (ue) { r.words = Number(ue.dataset.useEst); save(); draw(box); return; }
       });
-      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; if (R.id === 'exame639' && (k === 'eA' || k === 'eB')) { const gw = box.querySelector('.cl639wrap'); if (gw) gw.outerHTML = cl639GridHTML(r); } save(); refreshUndoBtns(); } });
+      box.addEventListener('input', e => { const k = e.target.dataset.err; if (k) { const v = parseNum(e.target.value); if (v === null) delete r[k]; else if (Number.isFinite(v) && v >= 0) r[k] = Math.floor(v); const sc = R.score({ ...r, limits }); box.querySelector('#rubTotal').innerHTML = sc.total === null ? '<span class="mut">Escolha os níveis e indique o número de erros.</span>' : `<b>${fmtMax(sc.total)} / ${R.max}</b><span>= <b>${fmt(sc.total / R.max * max, 1)}</b> de ${fmtMax(max)} pontos (${isBasic(c) ? fmt(sc.total / R.max * 100, 0) + '%' : fmt(sc.total / R.max * 20, 1) + ' valores'})</span><small>${sc.note || ''}</small>`; if (R.id === 'exame639' && (k === 'eA' || k === 'eB')) { const gw = box.querySelector('.cl639wrap'); if (gw) gw.outerHTML = cl639GridHTML(r); } if (k === 'lines' || k === 'wpl') { const wt = box.querySelector('#wordsEstText'); if (wt) wt.innerHTML = wordsEstText(r); } save(); refreshUndoBtns(); } });
     },
     actions: [{ label: 'Limpar', run: () => { for (const k of Object.keys(r)) delete r[k]; save(); render(); } },
       ...(next ? [{ label: `Guardar e seguinte (${esc(next.name.split(' ')[0])})`, run: () => { save(); render(); setTimeout(() => openRubric(next.id, key, max), 10); } }] : []),
@@ -4161,7 +4185,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '4.0';
+const PAUTA_VERSAO = '4.1';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
