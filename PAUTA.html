@@ -1023,6 +1023,19 @@ const RUBRICS = {
       { key: 'C', name: 'Organização e coesão', hint: 'Parágrafos, conectores, cadeias de referência', levels: [[3, 4], [2, 3], [1, 1], [0, 0]] },
       { key: 'D', name: 'Morfologia, sintaxe e pontuação', hint: 'Concordâncias, flexão, regências, pontuação', levels: [[3, 4], [2, 3], [1, 1], [0, 0]] },
     ],
+    // Hints alternativos por tipo de texto (texto de opinião vs. texto de apreciação crítica) — D (morfologia/sintaxe/pontuação) não depende do género.
+    genreHints: {
+      opiniao: {
+        A: 'Ponto de vista, 2 razões distintas, conclusão',
+        B: 'Cumpre o tema, informação pertinente, vocabulário, progressão',
+        C: 'Parágrafos, conectores, cadeias de referência',
+      },
+      apreciacao: {
+        A: 'Marcas do texto de apreciação crítica (não confundir com opinião/exposição); comentário sustentado em pelo menos 3 aspetos distintos do objeto/tema, com discurso valorativo; introdução, desenvolvimento crítico e conclusão',
+        B: 'Foco no tema e resposta direta ao pedido no enunciado, sem desvios nem generalizações vazias; informação pertinente para sustentar a apreciação',
+        C: 'Progressão lógica entre parágrafos e frases, conectores, cadeias de referência; sem contradições ou ruturas de sentido',
+      },
+    },
     errors: [{ key: 'eO', name: 'Erros de ortografia', hint: '0–4 → 4 · 5–10 → 3 · 11–16 → 1 · mais de 16 → 0' }],
     score(r) {
       const p = k => isNum(r[k]) ? Number(r[k]) : null;
@@ -3361,7 +3374,7 @@ function configHTML(c) {
     <div class="btnrow left"><button class="btn sm primary" data-add-oralrub>${ic('plus')}Nova grelha de oralidade</button></div></section>
   ${isPortuguese(c) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
     <label class="f wide">Modelo<select data-cfg="writingModel"><option value="exame639" ${R.id === 'exame639' ? 'selected' : ''}>Exame Nacional 639 (secundário) — A, B, C + correção linguística · 44 pontos</option><option value="prova91" ${R.id === 'prova91' ? 'selected' : ''}>Prova Final 91 (9.º ano) — A, B, C, D, E · 20 pontos</option></select></label>
-    ${R.id === 'exame639' ? `<label class="f wide">Tipo de texto<select data-cfg="writingGenre"><option value="opiniao" ${(c.writing?.genre || 'opiniao') === 'opiniao' ? 'selected' : ''}>Texto de opinião</option><option value="apreciacao" ${c.writing?.genre === 'apreciacao' ? 'selected' : ''}>Texto de apreciação crítica</option></select></label>` : ''}
+    ${R.genreHints ? `<label class="f wide">Tipo de texto<select data-cfg="writingGenre"><option value="opiniao" ${(c.writing?.genre || 'opiniao') === 'opiniao' ? 'selected' : ''}>Texto de opinião</option><option value="apreciacao" ${c.writing?.genre === 'apreciacao' ? 'selected' : ''}>Texto de apreciação crítica</option></select></label>` : ''}
     <label class="f">Mínimo de palavras<input data-wlim="0" value="${lim[0]}" inputmode="numeric"></label><label class="f">Máximo de palavras<input data-wlim="1" value="${lim[1]}" inputmode="numeric"></label></div>
     <p class="hint">${R.id === 'exame639' ? 'Correção linguística pela tabela oficial de erros tipo A (pontuação, ortografia, morfologia, citação) e tipo B (sintaxe, impropriedade lexical). Fora dos limites: −1 por palavra (máx. −5); menos de 80 palavras: 0.' : 'Ortografia: 0–4 erros → 4 · 5–10 → 3 · 11–16 → 1. Extensão: até 24 palavras fora dos limites −1; mais −2; menos de 55 palavras: 0.'} Se A ou B tiver 0, todos os parâmetros ficam a 0.</p></section>` : ''}
   ${isProf(c) ? modulesCfgHTML(c) : ''}
@@ -4145,7 +4158,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '3.9.107';
+const PAUTA_VERSAO = '3.9.108';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
