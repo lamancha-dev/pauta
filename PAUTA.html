@@ -4244,7 +4244,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '4.4';
+const PAUTA_VERSAO = '4.5';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4451,6 +4451,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Nova vista «Só domínios», na correção de testes por perguntas com mais de um domínio (ex.: Leitura, Gramática e Educação Literária): mostra só a nota final de cada domínio, lado a lado, sem as perguntas — todos os alunos de uma vez, sem ter de deslocar a barra.',
   'Ditar notas: corrigido para funcionar bem em testes cotados em percentagem (3.º ciclo/CEF) — passa a aceitar dizer «15%» ou «15 por cento» (antes só reconhecia «15 pontos», pelo que a nota nunca era lançada). Os números por extenso passam também a ir até 100 (quarenta, cinquenta, …, cem), não só até trinta. Além disso, quando o reconhecimento de voz do Chrome se interrompe sozinho a meio (o que acontece de vez em quando, sobretudo em silêncios mais longos), a PAUTA agora tenta sempre retomar sozinha e avisa se não conseguir, em vez de ficar parada sem dizer nada.',
   'Corrigido: quando um aluno tinha TODOS os domínios de um teste marcados como «não se aplica», continuava a aparecer como «por corrigir» na contagem do teste e na lista de quem falta (mesmo com a correção já concluída). Agora um aluno nessas condições conta logo como corrigido.',
   'Marcar «não se aplica» (x) também nos testes de nota direta por domínio (sem perguntas): até agora só funcionava em testes pergunta a pergunta, mas agora, em qualquer teste, um aluno com «Medidas» (marque em «Alunos») pode ter um domínio inteiro — por exemplo, compreensão do oral para um aluno surdo — assinalado como não se aplica, sem contar como falta nem ficar por corrigir; a classificação do teste é calculada só com os restantes domínios.',
