@@ -2131,6 +2131,7 @@ function momentHTML() {
   }).join('');
   const prog = momentProgress(c, m);
   const qMode = m.mode === 'perguntas' && students.length && view.corrMode === 'questao';
+  const dMode = m.mode === 'dominios' && students.length && ids.length > 1 && view.corrMode === 'dominio';
   const canDictate = true;
   return `<section class="chead"><div class="cheadhero"><div><div class="crumbs crumbshero"><button class="link" data-back-class>${ic('back')}${esc(c.name)} · Momentos de avaliação</button></div><h1>${esc(m.name)}</h1><p>${isProf(c) ? modTxt.slice(3) : esc(terms(c)[m.term])}${m.date ? ' · ' + new Date(m.date + 'T12:00').toLocaleDateString('pt-PT') : ''} · ${m.mode === 'perguntas' ? 'correção pergunta a pergunta' : 'nota final de cada domínio'} · <span id="progTxt">${prog.done} de ${prog.total} corrigidos</span>${m.concluido ? ' · <b style="color:var(--ok)">Correção concluída</b>' : ''}</p>
     <div class="herobar"></div></div>${HEROART}</div></section>
@@ -2144,11 +2145,12 @@ function momentHTML() {
         <button data-results="${m.id}">${ic('grid')}<span>Resultados ${m.mode === 'perguntas' ? 'por pergunta' : 'por domínio'}</span></button>
       </div>
     </div></div>
-  <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>` : '<span></span>'}
+  <div class="segrow">${m.mode === 'perguntas' && students.length ? `<div class="seg" style="margin-bottom:${qMode ? '12px' : '4px'}"><button class="${!qMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${qMode ? 'on' : ''}" data-corr-mode="questao">${ic('test')}Por questão</button></div>`
+    : m.mode === 'dominios' && students.length && ids.length > 1 ? `<div class="seg" style="margin-bottom:${dMode ? '12px' : '4px'}"><button class="${!dMode ? 'on' : ''}" data-corr-mode="grelha">${ic('grid')}Grelha completa</button><button class="${dMode ? 'on' : ''}" data-corr-mode="dominio" title="Mostra um domínio de cada vez, com todos os alunos à frente — sem ter de andar para os lados">${ic('test')}Por domínio</button></div>` : '<span></span>'}
     <div class="btnrow">${m.concluido ? `<button class="btn" data-reopen-moment="${m.id}">${ic('back')}Reabrir correção</button>` : `<button class="btn primary" data-conclude-moment="${m.id}">${ic('check')}Concluir correção</button>`}<button class="btn" data-edit-moment="${m.id}">${ic('sliders')}Editar</button></div></div>
   ${m.mode === 'perguntas' && students.length && !qMode ? `<p class="tiphint" style="margin:0 0 12px">${ic('mic')}Nesta vista («Grelha completa»), o ditado aceita uma linha inteira de cotações de seguida — diga «aluno número 1, oito, seis e meio, zero, em branco, quatro».</p>` : ''}
   ${students.length ? `<div class="rubundobar"><button type="button" class="btn sm jsUndo" id="gridUndo" title="Anula a última alteração (Ctrl+Z)">${ic('undo')}Voltar atrás</button><button type="button" class="btn sm jsRedo" id="gridRedo" title="Refaz a alteração anulada (Ctrl+Y)">${ic('redo')}Ir para a frente</button></div>` : ''}
-  ${qMode ? questionModeHTML(c, m, students) : `
+  ${qMode ? questionModeHTML(c, m, students) : dMode ? domainModeHTML(c, m, students) : `
   <p class="tiphint">${ic('check')}Ande com <kbd>Enter</kbd> e as setas <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>. Escreva <kbd>+</kbd> para dar a cotação total. «Preencher» dá a mesma pontuação a todos. Caixa vazia = por corrigir, nunca zero.${students.some(s => s.medidas) ? ` Alunos com medidas (<span class="medb">A</span>): escreva <kbd>x</kbd> n${m.mode === 'perguntas' ? 'uma pergunta' : 'um domínio'} que não se aplica${m.mode === 'perguntas' ? '; a cotação do domínio ajusta-se' : ' a este aluno (ex.: compreensão do oral para um aluno surdo)'}.` : ''}</p>
   ${students.length ? `<div class="tablewrap"><table class="grade" id="gradeTable"><thead><tr>${head1}</tr>${headS ? `<tr class="subrow">${headS}</tr>` : ''}${head2 ? `<tr>${head2}</tr>` : ''}</thead><tbody>${rows}</tbody><tfoot id="gradeFoot"></tfoot></table></div>`
     : `<div class="empty sm">${ic('users', 'big')}<h3>A turma ainda não tem alunos</h3><button class="btn primary" data-tab-go="alunos">Adicionar alunos</button></div>`}`}`;
@@ -2434,6 +2436,32 @@ function questionModeHTML(c, m, students) {
   </div>
   <p class="tiphint">${ic('check')}Corrija a pilha de testes pela ordem em que os tem na mão: escreva o número do aluno no campo acima e prima <kbd>Enter</kbd> para ir diretamente a essa célula, sem ter de o procurar na lista. Depois, ande com <kbd>Enter</kbd> ou as setas <kbd>↑</kbd><kbd>↓</kbd> para corrigir este aluno a seguir, sem sair desta questão. Escreva <kbd>+</kbd> para dar a cotação total.</p>
   <div class="tablewrap"><table class="grade qmode" id="gradeTable"><thead><tr><th class="n">N.º</th><th class="nm">Aluno</th><th class="in">Pergunta ${esc(q.label)}<small>${fmtMax(q.max)}</small></th><th class="dt">Domínio<small>${isBasic(c) ? '/100 · %' : '/200 · /20'}</small></th><th class="res">Resultado<small>% do teste</small></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+/** Vista «Por domínio»: para testes com nota direta por domínio (sem perguntas), mostra um domínio de cada vez com todos os alunos à frente, em vez da grelha larga com todos os domínios lado a lado. */
+function domainModeHTML(c, m, students) {
+  const D = id => c.domains.find(d => d.id === id);
+  const ids = momentDomainIds(c, m);
+  let did = view.did; if (!did || !ids.includes(did)) did = ids[0];
+  const idx = ids.indexOf(did);
+  const max = m.scale || 200;
+  const orId = m.oralRubric?.[did]; const rub = orId && oralRubrics(c).find(r => r.id === orId);
+  const rubricCell = (sid, key) => { const v = scoreOf(m, sid, key); return `<button class="rubbtn ${v !== null ? 'has' : ''}" data-rubric="${sid}|${key}|${max}" title="Corrigir com a rubrica de exame">${v !== null ? fmt(v, 1) : 'Rubrica'}</button>`; };
+  const oralCell = (sid, key) => { const v = scoreOf(m, sid, key); return `<button class="rubbtn ${v !== null ? 'has' : ''}" data-oral="${sid}|${key}|${max}" title="Classificar com a grelha de oralidade">${v !== null ? fmt(v, 1) : 'Grelha'}</button>`; };
+  const done = students.filter(s => !isAbsent(m, s.id) && scoreOf(m, s.id, did) !== null).length;
+  const activeN = students.filter(s => !isAbsent(m, s.id)).length;
+  const chips = ids.map(i => `<button class="qchip ${i === did ? 'on' : ''}" data-djump="${i}">${esc(D(i).name)}</button>`).join('');
+  const rows = students.map(s => {
+    const ab = isAbsent(m, s.id);
+    const cell = rub ? oralCell(s.id, did) : `<input data-s="${s.id}" data-k="${did}" data-max="${max}" value="${isNA(m, s.id, did) ? 'x' : scoreOf(m, s.id, did) ?? ''}" class="${isNA(m, s.id, did) ? 'na' : scoreOf(m, s.id, did) === null ? 'unfilled' : ''}" ${s.medidas ? '' : 'inputmode="decimal"'} ${ab ? 'disabled' : ''} aria-label="${esc(s.name)} ${esc(D(did).name)}">`;
+    return `<tr class="${ab ? 'absent' : ''}" data-row="${s.id}"><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}${medBadge(s)}<button type="button" class="link msbtn" data-move-scores="${s.id}" title="Mover ou trocar as classificações deste aluno neste momento com as de outro aluno">${ic('sync')}</button></td><td class="in wide">${cell}${!rub && isPortuguese(c) && D(did).writing ? rubricCell(s.id, did) : ''}<small data-conv="${s.id}|${did}"></small></td><td class="res" data-res="${s.id}"></td><td class="abs"><input type="checkbox" data-absent="${s.id}" ${ab ? 'checked' : ''} aria-label="${esc(s.name)} faltou"></td></tr>`;
+  }).join('');
+  return `<div class="panel" style="margin-bottom:14px">
+    <div class="phead"><h2>${esc(D(did).name)}<small style="font-weight:500;color:var(--graph)"> (0 a ${max}${max === 20 ? ' valores' : ' pontos'})</small></h2>
+    <div class="btnrow"><button class="btn sm" data-dnav="prev" ${idx === 0 ? 'disabled' : ''}>${ic('back')}Anterior</button>${rub ? '' : `<button class="btn sm" data-fill="${did}|${max}|${esc(D(did).name)}">${ic('pen')}Preencher todos</button>`}<button class="btn sm" data-dnav="next" ${idx === ids.length - 1 ? 'disabled' : ''}>Seguinte${ic('chev')}</button></div></div>
+    <p class="hint">Domínio ${idx + 1} de ${ids.length} · ${done} de ${activeN} alunos corrigidos neste domínio.</p>
+    <div class="qchips">${chips}</div>
+  </div>
+  <div class="tablewrap"><table class="grade qmode" id="gradeTable"><thead><tr><th class="n">N.º</th><th class="nm">Aluno</th><th class="in">${esc(D(did).name)}<small>0 a ${max}${max === 20 ? ' valores' : ' pontos'}</small></th><th class="res">Resultado<small>% do teste</small></th><th class="abs">Faltou</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function afterMomentRender() {
   const c = cur(), m = curMoment(); if (!m) return; activeStudents(c).forEach(s => updateRow(c, m, s.id)); updateFoot(c, m);
@@ -4196,7 +4224,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '4.2';
+const PAUTA_VERSAO = '4.3';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4867,10 +4895,16 @@ document.addEventListener('click', async e => {
       if (LAST_K && m?.questions?.some(q => q.id === LAST_K)) view.qid = LAST_K;   // vai para a pergunta onde estava o cursor na grelha completa
       else if (!view.qid || !m?.questions?.some(q => q.id === view.qid)) view.qid = m?.questions?.[0]?.id;
     }
+    if (novo === 'dominio') {
+      const m = curMoment(); const ids = momentDomainIds(cur(), m);
+      if (!view.did || !ids.includes(view.did)) view.did = ids[0];
+    }
     view.corrMode = novo; return render();
   }
   if ((el = a('[data-qnav]'))) { const m = curMoment(); const idx = m.questions.findIndex(q => q.id === view.qid); const ni = el.dataset.qnav === 'prev' ? idx - 1 : idx + 1; if (m.questions[ni]) view.qid = m.questions[ni].id; return render(); }
   if ((el = a('[data-qjump]'))) { view.qid = el.dataset.qjump; return render(); }
+  if ((el = a('[data-dnav]'))) { const m = curMoment(); const ids = momentDomainIds(cur(), m); const idx = ids.indexOf(view.did); const ni = el.dataset.dnav === 'prev' ? idx - 1 : idx + 1; if (ids[ni]) view.did = ids[ni]; return render(); }
+  if ((el = a('[data-djump]'))) { view.did = el.dataset.djump; return render(); }
   if ((el = a('[data-print-cards]'))) return printCards(cur(), cur().moments.find(m => m.id === el.dataset.printCards));
   if ((el = a('[data-excel-moment]'))) return excelMoment(cur(), cur().moments.find(m => m.id === el.dataset.excelMoment)).catch(err => toast('Não foi possível criar o Excel: ' + err.message));
   if (a('[data-toggle-compact]')) { view.pautaCompact = !view.pautaCompact; return render(); }
