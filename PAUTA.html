@@ -1654,7 +1654,7 @@ function estudoKeyName(key, est, classes) {
 }
 function estudoHTML() {
   const est = estudoOf(); const date = view.estudoDate || todayISO();
-  const classes = APP.state.classes.filter(c => c.level !== 'basico');
+  const classes = APP.state.classes;
   const presentSet = new Set((est.sessoes[date] && est.sessoes[date].presentes) || []);
   const dates = Object.keys(est.sessoes).sort();
   const datesByKey = {};
@@ -4288,7 +4288,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '4.47';
+const PAUTA_VERSAO = '4.48';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -4500,6 +4500,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Sala de estudo: voltam a aparecer automaticamente as turmas do 2.º/3.º ciclo (básico), tal como já acontecia com o secundário e o profissional.',
   'Nova imagem no cabeçalho das turmas (canto do livro verde com o logótipo PAUTA e a fita), substituindo a dos três livros empilhados.',
   'A base do terceiro livro, no cabeçalho das turmas, fica agora exatamente na linha da faixa verde — só a fita continua a cair sobre o fundo claro.',
   'Corrigido: a nova imagem do cabeçalho das turmas afetava, por engano, também o Início, as Definições e a Ajuda. Essas páginas voltam a ter a fotografia de sempre; só as turmas têm a nova imagem, agora reduzida para caber dentro da faixa verde do cabeçalho.',
