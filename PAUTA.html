@@ -2101,6 +2101,14 @@ function eliminarApoioDireto(id) {
   changed(); go('apoios');
 }
 window.eliminarApoioDireto = eliminarApoioDireto;
+function abrirApoioDireto(id) { const ap = (APP.state.apoios || []).find(x => x.id === id); if (!ap) { alert('Não encontrei este apoio.'); return; } go('apoio', { apoioId: id, apoioTab: 'presencas' }); }
+function editarApoioDireto(id) { const ap = (APP.state.apoios || []).find(x => x.id === id); if (ap) renameApoioDialog(ap); }
+function gerirAlunosApoioDireto(id) { const ap = (APP.state.apoios || []).find(x => x.id === id); if (ap) go('apoio', { apoioId: id, apoioTab: 'alunos' }); }
+function duplicarApoioDireto(id) { const ap = (APP.state.apoios || []).find(x => x.id === id); if (!ap) return; const b = apoioDuplicar(ap); (APP.state.apoios ||= []).push(b); changed(); toast('Apoio duplicado (sem presenças).'); render(); }
+function arquivarApoioDireto(id) { const ap = (APP.state.apoios || []).find(x => x.id === id); if (!ap) return; apoioArquivar(ap); changed(); render(); toast('Apoio arquivado.'); }
+function restaurarApoioDireto(id) { const ap = (APP.state.apoios || []).find(x => x.id === id); if (!ap) return; apoioRestaurar(ap); changed(); render(); toast('Apoio restaurado.'); }
+window.abrirApoioDireto = abrirApoioDireto; window.editarApoioDireto = editarApoioDireto; window.gerirAlunosApoioDireto = gerirAlunosApoioDireto;
+window.duplicarApoioDireto = duplicarApoioDireto; window.arquivarApoioDireto = arquivarApoioDireto; window.restaurarApoioDireto = restaurarApoioDireto;
 function apoioDuplicar(a) {
   return { id: uid(), name: a.name + ' (cópia)', archived: false, archivedEm: null,
     students: apoioStudentsAtivos(a).map(s => ({ id: uid(), name: s.name, turmaId: s.turmaId, entrada: null, saida: null })), sessoes: [] };
@@ -2148,25 +2156,24 @@ function apoiosHTML() {
   return intro + `<div class="homenewrow"><button class="btn primary lg" data-new-apoio>${ic('plus')}Novo apoio</button></div>
   <div class="cards">${list.map(apoioCardHTML).join('')}</div>
   ${arqList.length ? `<button type="button" class="link" style="margin-top:22px" data-apoios-arq-toggle>${ic('chev')}Apoios arquivados (${arqList.length})</button>
-  ${arqAberto ? `<div class="cards" style="margin-top:12px">${arqList.map(a => `<div class="ccard apoiocard archived"><button class="cardopen" data-open-apoio="${a.id}"><span class="chead2">${classHeaderHTML(a.name, `${apoioStudentsAtivos(a).length} aluno${apoioStudentsAtivos(a).length === 1 ? '' : 's'}`)}</span><span class="cbody"><span class="cmeta"><span class="mut">Arquivado em ${a.archivedEm ? fmtDateShort(a.archivedEm) : '—'}</span></span></span></button>
-    <div class="menu cardmenu" data-menu><button class="btn xs icon" aria-label="Mais opções">${ic('more')}</button><div class="pop"><button data-apoio-restaurar="${a.id}">${ic('open')}<span>Restaurar</span></button><button data-apoio-eliminar="${a.id}">${ic('trash')}<span>Eliminar definitivamente</span></button></div></div></div>`).join('')}</div>` : ''}` : ''}`;
+  ${arqAberto ? `<div class="cards" style="margin-top:12px">${arqList.map(a => `<div class="ccard apoiocard archived"><button type="button" class="cardopen" onclick="abrirApoioDireto('${a.id}')"><span class="chead2">${classHeaderHTML(a.name, `${apoioStudentsAtivos(a).length} aluno${apoioStudentsAtivos(a).length === 1 ? '' : 's'}`)}</span><span class="cbody"><span class="cmeta"><span class="mut">Arquivado em ${a.archivedEm ? fmtDateShort(a.archivedEm) : '—'}</span></span></span></button>
+    <div class="menu cardmenu" data-menu><button class="btn xs icon" aria-label="Mais opções">${ic('more')}</button><div class="pop"><button type="button" onclick="restaurarApoioDireto('${a.id}')">${ic('open')}<span>Restaurar</span></button><button type="button" class="danger" onclick="eliminarApoioDireto('${a.id}')">${ic('trash')}<span>Eliminar definitivamente</span></button></div></div></div>`).join('')}</div>` : ''}` : ''}`;
 }
 function apoioCardHTML(a) {
   const ativos = apoioStudentsAtivos(a).length;
   const est = apoioEstatisticas(a);
   return `<div class="ccard apoiocard">
-    <button class="cardopen" data-open-apoio="${a.id}">
+    <button type="button" class="cardopen" onclick="abrirApoioDireto('${a.id}')">
       <span class="chead2">${classHeaderHTML(a.name, `${ativos} aluno${ativos === 1 ? '' : 's'}`)}</span>
-      <span class="cbody"><span class="cmeta"><span>${ic('check')}${est.sessoesRealizadas} ${est.sessoesRealizadas === 1 ? 'sessão realizada' : 'sessões realizadas'}</span>${est.ultima ? `<span>${ic('calendar')}Última: ${fmtDateShort(est.ultima)}</span>` : ''}</span>
-      <button type="button" class="btn xs danger" style="margin-top:8px" onclick="event.stopPropagation(); eliminarApoioDireto('${a.id}')">${ic('trash')}Eliminar</button></span>
+      <span class="cbody"><span class="cmeta"><span>${ic('check')}${est.sessoesRealizadas} ${est.sessoesRealizadas === 1 ? 'sessão realizada' : 'sessões realizadas'}</span>${est.ultima ? `<span>${ic('calendar')}Última: ${fmtDateShort(est.ultima)}</span>` : ''}</span></span>
     </button>
     <div class="menu cardmenu" data-menu><button class="btn xs icon" aria-label="Mais opções do apoio «${esc(a.name)}»">${ic('more')}</button>
       <div class="pop">
-        <button data-apoio-editar="${a.id}">${ic('pen')}<span>Editar apoio</span></button>
-        <button data-apoio-gerir-alunos="${a.id}">${ic('users')}<span>Gerir alunos</span></button>
-        <button data-apoio-duplicar="${a.id}">${ic('copy')}<span>Duplicar (sem presenças)</span></button><hr>
-        <button data-apoio-arquivar="${a.id}">${ic('open')}<span>Arquivar</span></button>
-        <button data-apoio-eliminar="${a.id}">${ic('trash')}<span>Eliminar definitivamente</span></button>
+        <button type="button" onclick="editarApoioDireto('${a.id}')">${ic('pen')}<span>Editar apoio</span></button>
+        <button type="button" onclick="gerirAlunosApoioDireto('${a.id}')">${ic('users')}<span>Gerir alunos</span></button>
+        <button type="button" onclick="duplicarApoioDireto('${a.id}')">${ic('copy')}<span>Duplicar (sem presenças)</span></button><hr>
+        <button type="button" onclick="arquivarApoioDireto('${a.id}')">${ic('open')}<span>Arquivar</span></button>
+        <button type="button" class="danger" onclick="eliminarApoioDireto('${a.id}')">${ic('trash')}<span>Eliminar definitivamente</span></button>
       </div></div>
   </div>`;
 }
@@ -2189,7 +2196,7 @@ function apoioHTML() {
     : view.apoioTab === 'estatisticas' ? apoioEstatisticasTabHTML(a)
     : apoioPresencasTabHTML(a);
   return `<section class="chead herohome herobook heroapoios hbook3head"><div><button class="link" data-go="apoios">${ic('back')}Apoios</button><h1>${esc(a.name)}</h1><p>${ativos} aluno${ativos === 1 ? '' : 's'} · ${est.sessoesRealizadas} ${est.sessoesRealizadas === 1 ? 'sessão realizada' : 'sessões realizadas'}</p>
-  <div class="btnrow" style="margin-top:4px"><button class="btn sm" data-apoio-editar="${a.id}">${ic('pen')}Editar apoio</button><button class="btn sm danger" data-apoio-eliminar="${a.id}">${ic('trash')}Eliminar apoio</button><button type="button" class="btn sm danger" onclick="eliminarApoioDireto('${a.id}')">${ic('trash')}Eliminar apoio (alternativa)</button></div>
+  <div class="btnrow" style="margin-top:4px"><button type="button" class="btn sm" onclick="editarApoioDireto('${a.id}')">${ic('pen')}Editar apoio</button><button type="button" class="btn sm danger" onclick="eliminarApoioDireto('${a.id}')">${ic('trash')}Eliminar apoio</button></div>
   <div class="herobar"></div></div></section>
   ${relatoriosBarraHTML('apoio', a)}
   ${apoioTabsHTML(a)}
@@ -7386,7 +7393,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.40';
+const PAUTA_VERSAO = '5.41';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7667,6 +7674,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.41): Apoios — corrigido por completo: abrir um apoio (clicar no cartão) nunca tinha sido ligado a nada, e o menu ⋯ (editar, gerir alunos, duplicar, arquivar, eliminar) deixou de depender do sistema que não estava a responder nalguns computadores. Removido o botão «Eliminar» avulso da fase anterior.',
   'Última atualização desta fase (5.40): Apoios — acrescentado um botão «Eliminar» extra em cada cartão e dentro do próprio apoio, que usa a caixa de confirmação do próprio browser em vez do menu da PAUTA, para os casos em que o menu ⋯ não estava a responder.',
   'Última atualização desta fase (5.39): corrigido um apoio que ficava sem reagir a nenhuma opção do menu (editar, arquivar, eliminar, etc.) — a causa era a falta de um identificador interno válido nesse apoio; a PAUTA passa a detetar e corrigir isso sozinha ao abrir.',
   'Última atualização desta fase (5.38): na PDA, nova coluna «Tempos nesse dia» — por omissão, calculada automaticamente a partir do Horário semanal da turma (em Carga horária), para turmas com números de tempos diferentes em dias diferentes (ex.: 2 tempos à 2.ª feira, 1 à 3.ª feira). Pode sempre corrigir o valor à mão, mesmo sem ter o horário preenchido.',
