@@ -1733,7 +1733,11 @@ const view = { name: 'home', classId: null, tab: 'momentos', momentId: null, ter
 const cur = () => APP.state?.classes.find(c => c.id === view.classId) || null;
 const testesCur = () => view.name === 'testes' ? (APP.state?.classes.find(c => c.id === view.testesClassId) || null) : cur();
 const curMoment = () => cur()?.moments.find(m => m.id === view.momentId) || null;
-const apoiosOf = () => { const list = (APP.state.apoios ||= []); list.forEach(migrarApoio); return list; };
+const apoiosOf = () => {
+  const list = (APP.state.apoios ||= []); list.forEach(migrarApoio);
+  const vistos = new Set(); list.forEach(a => { if (vistos.has(a.id)) a.id = uid(); vistos.add(a.id); });
+  return list;
+};
 const curApoio = () => apoiosOf().find(a => a.id === view.apoioId) || null;
 const estudoOf = () => { const est = (APP.state.estudo ||= { externos: [], sessoes: [] }); migrarEstudo(est); return est; };
 const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -2052,6 +2056,7 @@ function openHelp(id) {
 
 // ---------------------------------------------------------------- Etapa 10.2 — Apoios e Sala de estudo (modelo e lógica)
 function migrarApoio(a) {
+  if (!a.id) a.id = uid();
   if (a.archived === undefined) a.archived = false;
   if (a.archivedEm === undefined) a.archivedEm = null;
   if (!Array.isArray(a.students)) a.students = [];
@@ -7370,7 +7375,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.38';
+const PAUTA_VERSAO = '5.39';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7651,6 +7656,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.39): corrigido um apoio que ficava sem reagir a nenhuma opção do menu (editar, arquivar, eliminar, etc.) — a causa era a falta de um identificador interno válido nesse apoio; a PAUTA passa a detetar e corrigir isso sozinha ao abrir.',
   'Última atualização desta fase (5.38): na PDA, nova coluna «Tempos nesse dia» — por omissão, calculada automaticamente a partir do Horário semanal da turma (em Carga horária), para turmas com números de tempos diferentes em dias diferentes (ex.: 2 tempos à 2.ª feira, 1 à 3.ª feira). Pode sempre corrigir o valor à mão, mesmo sem ter o horário preenchido.',
   'Última atualização desta fase (5.37): na pauta do período, o botão «Ver só as notas de domínio» passa a guardar a escolha por período — pode ter o 1.º período em modo compacto e o 2.º período com todos os momentos à vista, por exemplo, sem ter de andar a trocar sempre que muda de separador.',
   'Última atualização desta fase (5.36): em «Editar turma», novo botão «Converter notas diretas em momentos» — transforma as notas já escritas diretamente em domínios «Sem testes» num momento de avaliação «Só a nota de cada domínio», um por período, com os mesmos valores, e desliga «Sem testes» nesses domínios. Útil para quem começou a avaliar um domínio (ex.: um projeto) escrevendo a nota direto na pauta e quer passar a usar critérios sem perder as notas já lançadas.',
