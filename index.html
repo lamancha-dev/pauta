@@ -4714,20 +4714,31 @@ function aulasContagemPorDia(a) {
   while (d <= fim) { const ds = d.toISOString().slice(0, 10); if (!feriadoNome(ds)) out[d.getDay()]++; d.setDate(d.getDate() + 1); }
   return out;
 }
-function aulasCounts(a) {
+function temposPorDiaDeHorario(c, dataRef) {
+  const t = {};
+  horarioBlocosOf(c).filter(b => blocoVigente(b, dataRef)).forEach(b => { t[b.dia] = (t[b.dia] || 0) + (b.quinzenal ? 0.5 : 1); });
+  return t;
+}
+function temposEfetivos(c, a, dataRef) {
+  const auto = temposPorDiaDeHorario(c, dataRef || a.inicio || todayISO());
+  return d => isNum(a.tempos?.[d]) ? Number(a.tempos[d]) : (auto[d] || 1);
+}
+function aulasCounts(a, tf = () => 1) {
   const porDia = aulasContagemPorDia(a); const dias = new Set(a.dias || []);
-  let previstas = 0; dias.forEach(d => previstas += porDia[d]);
+  let previstas = 0; dias.forEach(d => previstas += porDia[d] * tf(d));
   let faltas = 0;
-  Object.entries(a.marcas || {}).forEach(([ds, m]) => { const dw = new Date(ds + 'T12:00').getDay(); if (!dias.has(dw)) return; if (m) faltas++; });
-  return { previstas, faltas, dadas: Math.max(0, previstas - faltas), porDia };
+  Object.entries(a.marcas || {}).forEach(([ds, m]) => { const dw = new Date(ds + 'T12:00').getDay(); if (!dias.has(dw)) return; if (m) faltas += tf(dw); });
+  return { previstas: round(previstas, 1), faltas: round(faltas, 1), dadas: round(Math.max(0, previstas - faltas), 1), porDia };
 }
 function diaFeiraLabel(d) { return d === 0 ? 'domingo' : d === 6 ? 'sábado' : DIA_LABEL[d] + '-feira'; }
 function diaPT(ds) { const d = new Date(ds + 'T12:00'); return `${esc(d.toLocaleDateString('pt-PT'))} (${diaFeiraLabel(d.getDay())})`; }
 function aulasHTML(c) {
-  const a = aulasOf(c); const cnt = aulasCounts(a); const diasSel = new Set(a.dias);
+  const a = aulasOf(c); const diasSel = new Set(a.dias);
+  const tf = temposEfetivos(c, a); const auto = temposPorDiaDeHorario(c, a.inicio || todayISO());
+  const cnt = aulasCounts(a, tf);
   const weekBtns = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="${diasSel.has(d) ? 'on' : ''}" data-aula-dia-toggle="${d}">${DIA_LABEL[d]}</button>`).join('');
   const temIntervalo = a.inicio && a.fim && new Date(a.inicio + 'T12:00') <= new Date(a.fim + 'T12:00') && (new Date(a.fim + 'T12:00') - new Date(a.inicio + 'T12:00')) / 86400000 <= 1830;
-  const tabela = temIntervalo ? `<table class="aulatabela"><thead><tr><th>Dia da semana</th><th>Quantos há</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 0].filter(d => diasSel.has(d)).map(d => `<tr><td>${diaFeiraLabel(d)}</td><td><b>${cnt.porDia[d]}</b></td></tr>`).join('')}${diasSel.size > 1 ? `<tr class="tot"><td>Total previstas</td><td><b>${cnt.previstas}</b></td></tr>` : ''}</tbody></table>` : '';
+  const tabela = temIntervalo ? `<table class="aulatabela"><thead><tr><th>Dia da semana</th><th>Quantos há</th><th>Tempos nesse dia</th><th>Total previstas</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 0].filter(d => diasSel.has(d)).map(d => `<tr><td>${diaFeiraLabel(d)}</td><td><b>${cnt.porDia[d]}</b></td><td><input type="number" min="0" step="0.5" style="width:64px" data-aula-tempos="${d}" value="${tf(d)}" title="${auto[d] ? 'Calculado a partir do seu Horário semanal: ' + fmtMax(auto[d]) + ' bloco(s) à ' + diaFeiraLabel(d) + '. Pode corrigir à mão.' : 'Sem blocos no Horário semanal para este dia — a contar como 1. Pode corrigir à mão.'}"></td><td><b>${fmtMax(round(cnt.porDia[d] * tf(d), 1))}</b></td></tr>`).join('')}${diasSel.size > 1 ? `<tr class="tot"><td colspan="3">Total previstas</td><td><b>${cnt.previstas}</b></td></tr>` : ''}</tbody></table><p class="hint">«Tempos nesse dia» é, por omissão, calculado a partir do seu <b>Horário semanal</b> desta turma (em «Carga horária»): conta quantos blocos tem nesse dia da semana. Se ainda não tiver o horário preenchido, ou quiser um valor diferente, pode escrever aqui o número de tempos à mão.</p>` : '';
   const resumo = temIntervalo ? `<div class="qchips"><span class="chip mut">Previstas <b>${cnt.previstas}</b></span><span class="chip good">Dadas <b>${cnt.dadas}</b></span><span class="chip bad">Sem aula (greves, faltas, etc.) <b>${cnt.faltas}</b></span></div>` : '';
   const excRows = Object.entries(a.marcas || {}).sort(([x], [y]) => x < y ? -1 : 1)
     .map(([ds, m]) => `<div class="aulaexc"><span>${diaPT(ds)}</span><span class="chip">${esc(m)}</span><button type="button" class="btn xs icon" data-aula-rm-exc="${ds}" aria-label="Remover">${ic('trash')}</button></div>`).join('');
@@ -7359,7 +7370,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.37';
+const PAUTA_VERSAO = '5.38';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7640,6 +7651,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.38): na PDA, nova coluna «Tempos nesse dia» — por omissão, calculada automaticamente a partir do Horário semanal da turma (em Carga horária), para turmas com números de tempos diferentes em dias diferentes (ex.: 2 tempos à 2.ª feira, 1 à 3.ª feira). Pode sempre corrigir o valor à mão, mesmo sem ter o horário preenchido.',
   'Última atualização desta fase (5.37): na pauta do período, o botão «Ver só as notas de domínio» passa a guardar a escolha por período — pode ter o 1.º período em modo compacto e o 2.º período com todos os momentos à vista, por exemplo, sem ter de andar a trocar sempre que muda de separador.',
   'Última atualização desta fase (5.36): em «Editar turma», novo botão «Converter notas diretas em momentos» — transforma as notas já escritas diretamente em domínios «Sem testes» num momento de avaliação «Só a nota de cada domínio», um por período, com os mesmos valores, e desliga «Sem testes» nesses domínios. Útil para quem começou a avaliar um domínio (ex.: um projeto) escrevendo a nota direto na pauta e quer passar a usar critérios sem perder as notas já lançadas.',
   'Última atualização desta fase (5.35): no momento de avaliação, o modo «Pergunta a pergunta» passa a chamar-se «Pergunta a pergunta / Critério a critério», para deixar claro que serve também para projetos e trabalhos, não só testes.',
@@ -8644,6 +8656,12 @@ document.addEventListener('change', async e => {
     const v = t.value || ''; const ano = Number(v.slice(0, 4));
     if (v && (ano < 2015 || ano > 2100)) { toast('Ano inválido (' + ano + ') — escreva o ano com 4 algarismos, ex.: 2026.'); t.value = ''; return; }
     const a2 = aulasOf(c); if (t.dataset.aulaInicio !== undefined) a2.inicio = v; else a2.fim = v;
+    changed(); return render();
+  }
+  if (t.dataset.aulaTempos !== undefined) {
+    const d = Number(t.dataset.aulaTempos); const a2 = aulasOf(c); a2.tempos ||= {};
+    const v = t.value.trim().replace(',', '.');
+    if (v === '') delete a2.tempos[d]; else { const n = Number(v); if (!isNum(n) || n < 0) { toast('Valor inválido.'); return; } a2.tempos[d] = n; }
     changed(); return render();
   }
   if (t.dataset.tn) { const [sid, k] = t.dataset.tn.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); const v = t.value.trim(); const before = row[k];
