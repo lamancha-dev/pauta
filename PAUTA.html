@@ -1679,6 +1679,7 @@ function licenseScreen(then, back) {
   const g = gate(`<h1>Ative a sua PAUTA</h1><p>Cole aqui a chave de licença que recebeu (começa por <b>PAUTA1.</b>). Só é pedida uma vez em cada computador.</p>
     <label class="f">Chave de licença<textarea id="licKey" rows="4" placeholder="PAUTA1.…" spellcheck="false"></textarea></label>
     <div class="gerr" id="gerr"></div><button class="btn primary lg" id="lgo">Ativar</button>
+    <p class="hint">Ainda não tem uma licença? <a href="https://aminhapauta.pt" target="_blank" rel="noopener">Veja como comprar em aminhapauta.pt</a> — ou experimente primeiro, sem comprar, com uma turma fictícia.</p>
     <div class="glinks"><button class="link" id="lback">Voltar</button><button class="link" id="ldemo">Experimentar primeiro (turma fictícia)</button></div>`);
   $('#lback').onclick = () => (back || boot)();
   $('#ldemo').onclick = startDemo;
@@ -7398,7 +7399,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.45';
+const PAUTA_VERSAO = '5.46';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7679,6 +7680,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.46): testes reais de utilização (não só leitura de código) revelaram uma inconsistência no início de utilização — ao sair do modo de experiência clicando «Começar a sério» sem ainda ter licença, o texto prometia «crie a sua palavra-passe» mas o ecrã seguinte pedia antes uma chave de licença, sem aviso; o texto agora avisa corretamente, e o ecrã da licença passa a explicar onde comprar uma, para quem ainda não tem.',
   'Última atualização desta fase (5.45): pequena auditoria de acessibilidade — botão de remover linha (simulador de reposições) ganhou título/rótulo, que faltava.',
   'Última atualização desta fase (5.44): o botão «Guardar também numa pen» passa a chamar-se «Sincronizar com outro computador» e deixa claro que, além de uma pen USB, também pode escolher uma pasta OneDrive/Google Drive/Dropbox — já com aviso automático sempre que houver versões diferentes nos dois computadores, para quem corrige em casa e na escola nunca perder ou duplicar notas. A «Cópia automática na nuvem» (que é só uma cópia de segurança, sem sincronizar) passa a explicar claramente essa diferença.',
   'Última atualização desta fase (5.43): em «Editar turma», a secção «Escrita — critérios de exame» só aparece quando algum domínio tiver «Escrita (rubrica)» ligado — deixa de aparecer sem necessidade a quem usa uma grelha própria para a Escrita.',
@@ -8628,7 +8630,7 @@ async function closeApp() {
   APP.demo = false; $('#reopen').onclick = boot;
   setTimeout(() => { try { window.close(); } catch (e) { } }, 400);
 }
-function demoBlocked() { modal({ title: 'Está no modo de experiência', intro: 'Aqui nada é guardado. Para usar a PAUTA a sério, crie a sua palavra-passe: começa com os dados vazios.', actions: [{ label: 'Continuar a experimentar' }, { label: 'Começar a sério', kind: 'primary', run: () => needLicense(createPassword, () => closeGate()) }] }); }
+function demoBlocked() { modal({ title: 'Está no modo de experiência', intro: APP.license ? 'Aqui nada é guardado. Para usar a PAUTA a sério, crie a sua palavra-passe: começa com os dados vazios.' : 'Aqui nada é guardado. Para usar a PAUTA a sério é preciso uma licença — se ainda não tiver uma, o próximo ecrã explica como comprar.', actions: [{ label: 'Continuar a experimentar' }, { label: 'Começar a sério', kind: 'primary', run: () => needLicense(createPassword, () => closeGate()) }] }); }
 function bestTerm(c) { if (!c) return 0; const used = c.moments.map(m => m.term); return used.length ? Math.max(...used) : 0; }
 function duplicateMoment(c, m) {
   const others = APP.state.classes;
