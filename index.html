@@ -1812,7 +1812,7 @@ function shell() {
       <button class="btn" id="btnNovaVersao" hidden title="Há uma versão nova da PAUTA. Clique para atualizar.">${ic('sync')}<span class="lbl">Versão nova — atualizar</span></button>
       <div class="menu" id="dataMenu"><button class="btn" data-menu>${ic('save')}Os meus dados${ic('chev', 'sm')}</button>
         <div class="pop">
-          <button data-data="pen">${ic('usb')}<span><span id="penLabel">Guardar também numa pen</span><small>Para usar a PAUTA noutro computador</small></span></button>
+          <button data-data="pen">${ic('usb')}<span><span id="penLabel">Guardar também numa pen ou pasta da nuvem</span><small>Para usar a PAUTA noutro computador (casa/escola) — pode escolher uma pen USB ou uma pasta OneDrive/Google Drive/Dropbox já instalada</small></span></button>
           <button data-data="open">${ic('open')}<span>Abrir os meus dados<small>De uma pen, pasta ou ficheiro .pauta</small></span></button>
           <button data-data="backup">${ic('copy')}<span>Guardar cópia de segurança<small>Ficheiro .pauta cifrado (mesma palavra-passe)</small></span></button>
           <hr>
@@ -1847,7 +1847,7 @@ function refreshSaveStatus() {
     else set('warn', 'Guardado neste computador', `ligue a pen «${n}»: sincroniza sozinha`);
   }
   else set('ok', 'Tudo guardado', 'neste computador');
-  $('#penLabel').textContent = APP.folder || APP.remembered ? `Mudar de pen (agora: «${penName(APP.folder || APP.remembered)}»)` : 'Guardar também numa pen';
+  $('#penLabel').textContent = APP.folder || APP.remembered ? `Mudar de pen/pasta (agora: «${penName(APP.folder || APP.remembered)}»)` : 'Guardar também numa pen ou pasta da nuvem';
   $('[data-data="pen"]').hidden = !hasFolderAPI();
   avisoPen();
 }
@@ -6473,11 +6473,12 @@ function settingsHTML() {
     </div><p class="hint">Aparecem no cabeçalho de todas as impressões (pauta, grelha em branco), junto com o logótipo da PAUTA. Todas as impressões são em A4.</p></section>
   <section><h2>Aparência</h2><p class="hint">Escolha a cor da PAUTA — muda o ecrã todo, incluindo a capa do livro no cabeçalho. Não entra nas impressões.</p>${temaSwatchesHTML()}</section>
   <section><h2>Licença</h2>${APP.license ? `<p>Licenciado a <b>${esc(APP.license.name)}</b>${APP.license.school ? ' · ' + esc(APP.license.school) : ''}. Este nome aparece em todas as impressões.</p>` : '<p class="hint">Sem licença (modo de experiência).</p>'}<button class="btn sm" data-change-license>${ic('lock')}${APP.license ? 'Mudar a chave de licença' : 'Ativar licença'}</button></section>
-  <section><h2>Os meus dados</h2><p class="hint">Os dados ficam cifrados com a sua palavra-passe, neste computador e, se escolher, numa pen. Nada é enviado para a Internet.${LOCAL ? ' Todos os dias é feita uma cópia de segurança automática em Documentos › PAUTA - cópias de segurança (guarda as do último mês).' : ''} A chave de recuperação abre os dados se se esquecer da palavra-passe.</p>
-    <div class="btnrow left">${hasFolderAPI() ? `<button class="btn" data-data="pen">${ic('usb')}${APP.folder ? 'Mudar de pen' : 'Guardar também numa pen'}</button>` : ''}${LOCAL ? `<button class="btn" data-instalar>${ic('save')}Pôr o ícone no Ambiente de Trabalho</button>` : ''}<button class="btn" data-rec>${ic('lock')}Criar chave de recuperação</button><button class="btn" data-data="backup">${ic('copy')}Guardar cópia de segurança</button><button class="btn" data-data="open">${ic('open')}Abrir dados (incluindo da PAUTA anterior)</button><button class="btn" data-data="password">${ic('lock')}Mudar palavra-passe</button></div></section>
+  <section><h2>Os meus dados</h2><p class="hint">Os dados ficam cifrados com a sua palavra-passe, neste computador e, se escolher, numa pen ou pasta da nuvem. Nada é enviado para a Internet.${LOCAL ? ' Todos os dias é feita uma cópia de segurança automática em Documentos › PAUTA - cópias de segurança (guarda as do último mês).' : ''} A chave de recuperação abre os dados se se esquecer da palavra-passe.</p>
+    ${hasFolderAPI() ? `<p class="hint">${APP.folder || APP.remembered ? `A sincronizar com «${esc(penName(APP.folder || APP.remembered))}».` : 'Corrige em casa e na escola? Ligue os dois computadores por uma pen USB ou por uma pasta OneDrive/Google Drive/Dropbox — a PAUTA passa a avisar sempre que houver versões diferentes nos dois lados, para nunca trabalhar por cima de notas já lançadas noutro computador.'}</p>` : ''}
+    <div class="btnrow left">${hasFolderAPI() ? `<button class="btn" data-data="pen">${ic('usb')}${APP.folder || APP.remembered ? 'Mudar de pen/pasta' : 'Sincronizar com outro computador'}</button>` : ''}${LOCAL ? `<button class="btn" data-instalar>${ic('save')}Pôr o ícone no Ambiente de Trabalho</button>` : ''}<button class="btn" data-rec>${ic('lock')}Criar chave de recuperação</button><button class="btn" data-data="backup">${ic('copy')}Guardar cópia de segurança</button><button class="btn" data-data="open">${ic('open')}Abrir dados (incluindo da PAUTA anterior)</button><button class="btn" data-data="password">${ic('lock')}Mudar palavra-passe</button></div></section>
   <section><h2>Atualizações</h2><p class="hint">A versão instalada é a <b>${esc(PAUTA_VERSAO)}</b>. Quando há uma versão nova, aparece no topo um botão laranja a piscar: «Versão nova — atualizar». Basta clicar nesse botão para atualizar, sem precisar de fazer mais nada. Este botão aqui só serve para forçar uma verificação imediata.</p>
     <div class="btnrow left"><button class="btn" data-check-update>${ic('sync')}Verificar atualização agora</button></div></section>
-  ${hasRealFolderPicker() ? `<section><h2>Cópia automática na nuvem</h2><p class="hint">Escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalado neste computador (a pasta tem de aparecer no Explorador/Finder). Sem precisar de fazer nada, a PAUTA escreve aí uma cópia cifrada dos dados sempre que houver alterações (no máximo a cada 10 minutos, e também sempre que fechar ou mudar de janela). Assim que essa pasta sincronizar, a cópia fica também na nuvem — protegida mesmo que perca o computador e a pen ao mesmo tempo.</p>
+  ${hasRealFolderPicker() ? `<section><h2>Cópia automática na nuvem <small style="font-weight:500;color:var(--graph)">(só para segurança — não substitui a opção acima)</small></h2><p class="hint">Escolha uma pasta do OneDrive, Google Drive ou Dropbox já instalado neste computador (a pasta tem de aparecer no Explorador/Finder). Sem precisar de fazer nada, a PAUTA escreve aí uma cópia cifrada dos dados sempre que houver alterações (no máximo a cada 10 minutos, e também sempre que fechar ou mudar de janela). Assim que essa pasta sincronizar, a cópia fica também na nuvem — protegida mesmo que perca o computador e a pen ao mesmo tempo. <b>Atenção:</b> isto é só para segurança — a PAUTA nunca lê esta cópia de volta nem avisa de conflitos. Para trabalhar em dois computadores, use antes «Os meus dados → Sincronizar com outro computador» (acima), que já avisa quando há versões diferentes.</p>
     <div id="cloudInfo" class="hint">A verificar…</div>
     <div class="btnrow left" id="cloudBtns"><button class="btn" data-cloud="choose">${ic('upload')}Escolher pasta da nuvem</button></div></section>` : ''}</section>`;
 }
@@ -6645,7 +6646,7 @@ function helpHTML() {
   <p>O botão «Anular», no topo, desfaz a última alteração (também com Ctrl+Z). Pode carregar várias vezes seguidas. «Refazer» (Ctrl+Y) volta a pôr o que anulou. Dentro de um campo de texto, o Ctrl+Z desfaz só o que escreveu nesse campo.</p>
   </div></details>
   <details class="helpacc" id="passo-pen"><summary><b class="accnum">21</b><span class="acctitle">Guardar e levar para outro computador</span></summary><div class="accbody">
-  <p>Tudo fica guardado automaticamente, cifrado com a sua palavra-passe, neste computador. Para usar noutro computador: «Os meus dados → Guardar também numa pen». Noutro computador abra o PAUTA.html da pen e escolha «Abrir os meus dados». Daí em diante a pen sincroniza sozinha: ao abrir a PAUTA com a pen ligada, ou quando a ligar mais tarde, fica tudo igual nos dois sítios. O botão «Atualizar» (no topo) sincroniza na hora. Sem a palavra-passe ninguém consegue ler os dados — nem a própria PAUTA consegue recuperá-la.</p>
+  <p>Tudo fica guardado automaticamente, cifrado com a sua palavra-passe, neste computador. Para usar noutro computador (por exemplo, casa e escola): «Os meus dados → Sincronizar com outro computador» e escolha uma pen USB <b>ou uma pasta OneDrive/Google Drive/Dropbox já instalada</b> — não precisa de ser uma pen física. Noutro computador, abra o PAUTA.html dessa pen/pasta e escolha «Abrir os meus dados». Daí em diante sincroniza sozinho: ao abrir a PAUTA com a pen ligada (ou a pasta acessível), ou quando ligar/sincronizar mais tarde, fica tudo igual nos dois sítios — e se tiver trabalhado nos dois entretanto, a PAUTA avisa e deixa escolher qual versão manter, sem perder a outra. O botão «Atualizar» (no topo) sincroniza na hora. Sem a palavra-passe ninguém consegue ler os dados — nem a própria PAUTA consegue recuperá-la.</p>
   </div></details>
   <details class="helpacc" id="passo-apoios"><summary><b class="accnum">22</b><span class="acctitle">Apoios (frequência obrigatória)</span></summary><div class="accbody">
   <ol class="steps">
@@ -7169,10 +7170,10 @@ async function openMyData0() {
     if (!files.length) {
       const wasOpen = !!APP.state && !APP.demo;
       gate(`<h1>Não encontrei os seus dados em «${esc(dir.name || 'pen')}».</h1>
-        <p>Os dados da PAUTA estão num ficheiro chamado <b>PAUTA_dados.pauta</b>. Esse ficheiro só existe na pen se, na PAUTA antiga, tiver usado «Os meus dados → Guardar também numa pen».</p>
+        <p>Os dados da PAUTA estão num ficheiro chamado <b>PAUTA_dados.pauta</b>. Esse ficheiro só existe na pen/pasta se, na PAUTA antiga, tiver usado «Os meus dados → Sincronizar com outro computador».</p>
         <p><b>Se nunca o fez</b>, os seus dados estão guardados dentro da PAUTA antiga, neste computador:</p>
         <ol style="text-align:left;line-height:1.6"><li>Abra a PAUTA antiga (o ficheiro PAUTA.html da pen ou o ícone antigo) e entre com a palavra-passe.</li>
-        <li>Carregue em «Os meus dados → Guardar também numa pen» e escolha a pasta da pen.</li>
+        <li>Carregue em «Os meus dados → Sincronizar com outro computador» e escolha a pen ou a pasta.</li>
         <li>Volte aqui, carregue em «Abrir os meus dados» e escolha essa mesma pasta.</li></ol>
         <button class="btn primary lg" id="gTry">Escolher outra pasta</button><button class="btn lg" id="gFile" style="margin-top:8px">Escolher o ficheiro PAUTA_dados</button><button class="link" id="gBack">Voltar</button>`);
       $('#gTry').onclick = openMyData; $('#gFile').onclick = escolherFicheiroDados; $('#gBack').onclick = () => wasOpen ? closeGate() : boot();
@@ -7397,7 +7398,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.43';
+const PAUTA_VERSAO = '5.44';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7678,6 +7679,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.44): o botão «Guardar também numa pen» passa a chamar-se «Sincronizar com outro computador» e deixa claro que, além de uma pen USB, também pode escolher uma pasta OneDrive/Google Drive/Dropbox — já com aviso automático sempre que houver versões diferentes nos dois computadores, para quem corrige em casa e na escola nunca perder ou duplicar notas. A «Cópia automática na nuvem» (que é só uma cópia de segurança, sem sincronizar) passa a explicar claramente essa diferença.',
   'Última atualização desta fase (5.43): em «Editar turma», a secção «Escrita — critérios de exame» só aparece quando algum domínio tiver «Escrita (rubrica)» ligado — deixa de aparecer sem necessidade a quem usa uma grelha própria para a Escrita.',
   'Última atualização desta fase (5.42): em «Editar turma», novo botão «Importar notas de um período anterior» — para um professor que já tinha notas lançadas na sua própria grelha (Excel/CSV, qualquer formato de colunas) antes de começar a usar a PAUTA, por exemplo por ter comprado a licença a meio do ano. Basta dizer o que é cada coluna (nome, domínios, classificação final); a PAUTA lança as notas aluno a aluno nesse período e pode criar automaticamente quem ainda não estiver na turma.',
   'Última atualização desta fase (5.41): Apoios — corrigido por completo: abrir um apoio (clicar no cartão) nunca tinha sido ligado a nada, e o menu ⋯ (editar, gerir alunos, duplicar, arquivar, eliminar) deixou de depender do sistema que não estava a responder nalguns computadores. Removido o botão «Eliminar» avulso da fase anterior.',
