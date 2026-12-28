@@ -3967,7 +3967,7 @@ function simuladorReposicaoDialog(c) {
   const deficeMin = Math.max(0, -p.saldoMin);
   const SIM = { sessoes: [{ n: 1, duracaoMin: 90 }] };
   const m = $('#modal');
-  const linhaHTML = (s, i) => `<div class="row" style="gap:8px;align-items:center"><input type="number" min="1" data-sim-n="${i}" value="${s.n}" style="width:60px"><span>sessões de</span><input type="number" min="1" data-sim-dur="${i}" value="${s.duracaoMin}" style="width:70px"><span>minutos</span><button type="button" class="btn icon xs" data-sim-del="${i}">${ic('x')}</button></div>`;
+  const linhaHTML = (s, i) => `<div class="row" style="gap:8px;align-items:center"><input type="number" min="1" data-sim-n="${i}" value="${s.n}" style="width:60px"><span>sessões de</span><input type="number" min="1" data-sim-dur="${i}" value="${s.duracaoMin}" style="width:70px"><span>minutos</span><button type="button" class="btn icon xs" data-sim-del="${i}" title="Remover esta linha" aria-label="Remover esta linha">${ic('x')}</button></div>`;
   const resultadoHTML = () => { const r = simularCobertura(deficeMin, SIM.sessoes); return r.cumprimento === 'integral' ? `<p><b style="color:var(--ok)">Cumprimento integral</b>${r.excedenteMin ? ` (excedente de ${esc(horasTxtDeMinutos(r.excedenteMin))})` : ''}.</p>` : `<p><b style="color:var(--bad)">Faltam ${esc(horasTxtDeMinutos(r.faltamMin))}</b>.</p>`; };
   const body = () => `<p class="hint">Défice atual previsto: <b>${esc(horasTxtDeMinutos(deficeMin))}</b>. Experimente diferentes números e durações de sessões — nada aqui altera o horário, as aulas ou as reposições reais.</p>
     <div id="simLinhas" class="dlist">${SIM.sessoes.map(linhaHTML).join('')}</div>
@@ -7398,7 +7398,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.44';
+const PAUTA_VERSAO = '5.45';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7679,6 +7679,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.45): pequena auditoria de acessibilidade — botão de remover linha (simulador de reposições) ganhou título/rótulo, que faltava.',
   'Última atualização desta fase (5.44): o botão «Guardar também numa pen» passa a chamar-se «Sincronizar com outro computador» e deixa claro que, além de uma pen USB, também pode escolher uma pasta OneDrive/Google Drive/Dropbox — já com aviso automático sempre que houver versões diferentes nos dois computadores, para quem corrige em casa e na escola nunca perder ou duplicar notas. A «Cópia automática na nuvem» (que é só uma cópia de segurança, sem sincronizar) passa a explicar claramente essa diferença.',
   'Última atualização desta fase (5.43): em «Editar turma», a secção «Escrita — critérios de exame» só aparece quando algum domínio tiver «Escrita (rubrica)» ligado — deixa de aparecer sem necessidade a quem usa uma grelha própria para a Escrita.',
   'Última atualização desta fase (5.42): em «Editar turma», novo botão «Importar notas de um período anterior» — para um professor que já tinha notas lançadas na sua própria grelha (Excel/CSV, qualquer formato de colunas) antes de começar a usar a PAUTA, por exemplo por ter comprado a licença a meio do ano. Basta dizer o que é cada coluna (nome, domínios, classificação final); a PAUTA lança as notas aluno a aluno nesse período e pode criar automaticamente quem ainda não estiver na turma.',
