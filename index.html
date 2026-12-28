@@ -6425,7 +6425,7 @@ function configHTML(c) {
       <div class="dlist">${(r.params || []).map(p => `<div class="drow"><input data-orpname="${r.id}|${p.id}" value="${esc(p.name)}" aria-label="Parâmetro"><span class="wbox"><input data-orpweight="${r.id}|${p.id}" value="${fmtMax(p.weight)}" inputmode="decimal" aria-label="Peso"><span>%</span></span><span class="wbox" title="Ao corrigir ao vivo com o cronómetro, cada clique neste critério desconta este valor (opcional)"><input data-orpdisc="${r.id}|${p.id}" value="${p.discount ? fmtMax(p.discount) : ''}" inputmode="decimal" placeholder="—" aria-label="Desconto por clique"><span>desc./clique</span></span><label class="orpshared" title="Numa apresentação em grupo, este critério recebe uma única nota para todo o grupo em vez de uma nota por aluno"><input type="checkbox" data-orpshared="${r.id}|${p.id}" ${p.shared ? 'checked' : ''}><span>comum ao grupo</span></label><button class="btn xs icon" data-del-orparam="${r.id}|${p.id}" aria-label="Apagar parâmetro">${ic('trash')}</button></div>`).join('')}</div>
       <div class="btnrow left"><button class="btn sm" data-add-orparam="${r.id}">${ic('plus')}Acrescentar parâmetro</button></div></div>`; }).join('')}
     <div class="btnrow left"><button class="btn sm primary" data-add-oralrub>${ic('plus')}Nova grelha de oralidade</button></div></section>
-  ${isPortuguese(c) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
+  ${isPortuguese(c) && c.domains.some(d => d.writing) ? `<section><h2>Escrita — critérios de exame</h2><div class="fgrid">
     <label class="f wide">Modelo<select data-cfg="writingModel"><option value="exame639" ${R.id === 'exame639' ? 'selected' : ''}>Exame Nacional 639 (secundário) — A, B, C + correção linguística · 44 pontos</option><option value="prova91" ${R.id === 'prova91' ? 'selected' : ''}>Prova Final 91 (9.º ano) — A, B, C, D, E · 20 pontos</option></select></label>
     ${R.genreHints ? `<label class="f wide">Tipo de texto<select data-cfg="writingGenre"><option value="opiniao" ${(c.writing?.genre || 'opiniao') === 'opiniao' ? 'selected' : ''}>Texto de opinião</option><option value="apreciacao" ${c.writing?.genre === 'apreciacao' ? 'selected' : ''}>Texto de apreciação crítica</option></select></label>` : ''}
     <label class="f">Mínimo de palavras<input data-wlim="0" value="${lim[0]}" inputmode="numeric"></label><label class="f">Máximo de palavras<input data-wlim="1" value="${lim[1]}" inputmode="numeric"></label></div>
@@ -7397,7 +7397,7 @@ if (/^https?:$/.test(location.protocol) && !LOCAL) {
   }
 }
 // ---------------------------------------------------------------- aviso de versão nova (só na versão online)
-const PAUTA_VERSAO = '5.42';
+const PAUTA_VERSAO = '5.43';
 const PAUTA_ONLINE = 'https://lamancha-dev.github.io/pauta/';
 const maisNova = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 if (/^https?:$/.test(location.protocol) && !LOCAL) {
@@ -7678,6 +7678,7 @@ function recuperar() {
 // ---------------------------------------------------------------- novidades (aparecem uma vez depois de cada atualização)
 const NOVIDADES_VISIVEIS = 3;
 const NOVIDADES = [
+  'Última atualização desta fase (5.43): em «Editar turma», a secção «Escrita — critérios de exame» só aparece quando algum domínio tiver «Escrita (rubrica)» ligado — deixa de aparecer sem necessidade a quem usa uma grelha própria para a Escrita.',
   'Última atualização desta fase (5.42): em «Editar turma», novo botão «Importar notas de um período anterior» — para um professor que já tinha notas lançadas na sua própria grelha (Excel/CSV, qualquer formato de colunas) antes de começar a usar a PAUTA, por exemplo por ter comprado a licença a meio do ano. Basta dizer o que é cada coluna (nome, domínios, classificação final); a PAUTA lança as notas aluno a aluno nesse período e pode criar automaticamente quem ainda não estiver na turma.',
   'Última atualização desta fase (5.41): Apoios — corrigido por completo: abrir um apoio (clicar no cartão) nunca tinha sido ligado a nada, e o menu ⋯ (editar, gerir alunos, duplicar, arquivar, eliminar) deixou de depender do sistema que não estava a responder nalguns computadores. Removido o botão «Eliminar» avulso da fase anterior.',
   'Última atualização desta fase (5.40): Apoios — acrescentado um botão «Eliminar» extra em cada cartão e dentro do próprio apoio, que usa a caixa de confirmação do próprio browser em vez do menu da PAUTA, para os casos em que o menu ⋯ não estava a responder.',
