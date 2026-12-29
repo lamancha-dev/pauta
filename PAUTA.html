@@ -9732,23 +9732,27 @@ async function excelGridBasic(c, t) {
   const { T, moms, cols, rows } = basicExportData(c, t); const tch = APP.state.teacher;
   const h1 = [{ v: 'N.º', s: 3 }, { v: 'Nome', s: 3 }], h2 = [{ v: '', s: 3 }, { v: '', s: 3 }]; const merges = [{ s: { r: 4, c: 0 }, e: { r: 5, c: 0 } }, { s: { r: 4, c: 1 }, e: { r: 5, c: 1 } }];
   for (const { d, ms } of cols) { merges.push({ s: { r: 4, c: h1.length }, e: { r: 4, c: h1.length + ms.length } }); h1.push({ v: `${d.name} (${fmtMax(d.weight)}%)`, s: 3 }); for (let i = 0; i < ms.length; i++) h1.push({ v: '', s: 3 }); ms.forEach(m => h2.push({ v: shortName(m), s: 3 })); h2.push({ v: 'Domínio %', s: 3 }); }
-  const fc = h1.length; merges.push({ s: { r: 4, c: fc }, e: { r: 4, c: fc + 1 } }, { s: { r: 4, c: fc + 2 }, e: { r: 4, c: fc + 3 } }, { s: { r: 4, c: fc + 4 }, e: { r: 4, c: fc + 3 + T.length } });
-  h1.push({ v: 'Proposta', s: 12 }, { v: '', s: 12 }, { v: 'Decisão do professor', s: 12 }, { v: '', s: 12 }, { v: 'Evolução (nível)', s: 3 }, ...T.slice(1).map(() => ({ v: '', s: 3 })), { v: 'Registo de alterações', s: 3 });
-  h2.push({ v: 'Global %', s: 12 }, { v: 'Nível', s: 12 }, { v: 'Nível final', s: 12 }, { v: 'Estado', s: 12 }, ...T.map((x, i) => ({ v: `${i + 1}.º ${T.length === 2 ? 'sem.' : 'per.'}`, s: 3 })), { v: '', s: 3 });
+  // "Proposta" passa a ter 3 colunas (Global %, Obs., Nível) em vez de 2 — as restantes merges
+  // deslocam-se uma coluna para a direita.
+  const fc = h1.length; merges.push({ s: { r: 4, c: fc }, e: { r: 4, c: fc + 2 } }, { s: { r: 4, c: fc + 3 }, e: { r: 4, c: fc + 4 } }, { s: { r: 4, c: fc + 5 }, e: { r: 4, c: fc + 4 + T.length } });
+  h1.push({ v: 'Proposta', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: 'Decisão do professor', s: 12 }, { v: '', s: 12 }, { v: 'Evolução (nível)', s: 3 }, ...T.slice(1).map(() => ({ v: '', s: 3 })), { v: 'Registo de alterações', s: 3 });
+  h2.push({ v: 'Global %', s: 12 }, { v: 'Obs.', s: 12 }, { v: 'Nível', s: 12 }, { v: 'Nível final', s: 12 }, { v: 'Estado', s: 12 }, ...T.map((x, i) => ({ v: `${i + 1}.º ${T.length === 2 ? 'sem.' : 'per.'}`, s: 3 })), { v: '', s: 3 });
   merges.push({ s: { r: 4, c: h1.length - 1 }, e: { r: 5, c: h1.length - 1 } });
   const data = [[{ v: `Grelha final de avaliação — ${cic(c)} — ${T[t]}${t === T.length - 1 ? ' (final do ano)' : ''}`, s: 1 }], [{ v: `${c.subject} · Turma ${c.name} · Ano letivo ${c.year}${tch.school ? ' · ' + tch.school : ''}${tch.name ? ' · Prof. ' + tch.name : ''}`, s: 2 }], [{ v: `Níveis: 2 ≥ ${c.levelCuts[0]}% · 3 ≥ ${c.levelCuts[1]}% · 4 ≥ ${c.levelCuts[2]}% · 5 ≥ ${c.levelCuts[3]}%. Resultados em % (0 a 100).`, s: 11 }], [], h1, h2];
   for (const r of rows) {
     const line = [{ v: r.s.n || '', s: 4 }, { v: r.s.name, s: 5 }];
     cols.forEach(({ d, ms }, k) => { ms.forEach(m => line.push(isAbsent(m, r.s.id) ? { v: 'F', s: 4 } : { v: n1(gShow(c, domainGrade(m, r.s.id, d.id))), s: 6 })); line.push({ v: n1(gShow(c, r.doms[k].g)), s: 14 }); });
-    line.push({ v: r.fg ? round(r.fg.pct, 1) : '', s: 13 }, { v: r.prop ?? '', s: 7 }, { v: r.fin ?? '', s: r.fin !== null ? 8 : 4 }, { v: r.st === 'val' ? 'Validado' : r.st === 'adj' ? `Ajustado (proposta ${r.prop})` : r.st === 'prop' ? 'Por validar' : '', s: r.st === 'val' ? 8 : r.st === 'adj' ? 10 : 4 });
+    // Obs.: mantém o valor de "Global %" como número verdadeiro (para fórmulas/ordenação) e passa a
+    // informação do asterisco do PDF (falta a nota de algum domínio) para uma coluna própria, em texto.
+    line.push({ v: r.fg ? round(r.fg.pct, 1) : '', s: 13 }, { v: r.fg && r.fg.missing.length ? 'Falta nota de domínio' : '', s: 4 }, { v: r.prop ?? '', s: 7 }, { v: r.fin ?? '', s: r.fin !== null ? 8 : 4 }, { v: r.st === 'val' ? 'Validado' : r.st === 'adj' ? `Ajustado (proposta ${r.prop})` : r.st === 'prop' ? 'Por validar' : '', s: r.st === 'val' ? 8 : r.st === 'adj' ? 10 : 4 });
     r.evo.forEach(e => line.push(e ? { v: e.v, s: e.dec ? 4 : 15 } : { v: '', s: 4 })); line.push({ v: logText(r.nt.log).replace(/\n/g, ' | '), s: 16 });
     data.push(line);
   }
   const d = termDistribution(c, t);
   data.push([], [{ v: 'Legenda: ' + moms.map(m => `${shortName(m)} = ${m.name}${m.term !== t ? ' (' + T[m.term] + ')' : ''}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · '), s: 11 }]);
   if (d.n) data.push([{ v: distributionLine(c, t), s: 11 }]);
-  data.push([{ v: 'Global = soma de (resultado do domínio × peso). Evolução a itálico: proposta ainda não decidida.', s: 11 }], [], [{ v: 'O(A) professor(a): ______________________________     Data: ____/____/______', s: 0 }]);
-  const widths = [5, 30, ...h2.slice(2, -1).map(() => 9), 40];
+  data.push([{ v: 'Global = soma de (resultado do domínio × peso). Obs. = "Falta nota de domínio" quando algum domínio ainda não tem nota e os pesos dos restantes foram redistribuídos. Evolução a itálico: proposta ainda não decidida.', s: 11 }], [], [{ v: 'O(A) professor(a): ______________________________     Data: ____/____/______', s: 0 }]);
+  const widths = [5, 30, ...h2.slice(2, -1).map(x => x.v === 'Obs.' ? 22 : 9), 40];
   await saveStyled(`PAUTA_Grelha_final_${safeName(c.name)}_${safeName(T[t])}.xlsx`, [{ name: 'Grelha final', rows: data, widths, merges, freeze: { r: 6, c: 2 } }]);
   toast('Excel da grelha final guardado nas Transferências.');
 }
