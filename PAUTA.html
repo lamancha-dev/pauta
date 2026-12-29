@@ -9873,13 +9873,18 @@ async function excelGridProf(c) {
     const moms = moduleMoments(c, md.id); const cols = c.domains.filter(d => moms.some(m => momentDomainIds(c, m).includes(d.id))).map(d => ({ d, ms: moms.filter(m => momentDomainIds(c, m).includes(d.id)) }));
     const h1 = [{ v: 'N.º', s: 3 }, { v: 'Nome', s: 3 }], h2 = [{ v: '', s: 3 }, { v: '', s: 3 }]; const merges = [{ s: { r: 4, c: 0 }, e: { r: 5, c: 0 } }, { s: { r: 4, c: 1 }, e: { r: 5, c: 1 } }];
     for (const { d, ms } of cols) { merges.push({ s: { r: 4, c: h1.length }, e: { r: 4, c: h1.length + ms.length } }); h1.push({ v: `${d.name} (${fmtMax(d.weight)}%)`, s: 3 }); ms.forEach(() => h1.push({ v: '', s: 3 })); ms.forEach(m => h2.push({ v: shortName(m), s: 3 })); h2.push({ v: 'Média', s: 3 }); }
-    merges.push({ s: { r: 4, c: h1.length }, e: { r: 4, c: h1.length + 3 } }); h1.push({ v: 'Classificação', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: 'Registo', s: 3 }); h2.push({ v: 'Calculada', s: 12 }, { v: 'Proposta', s: 12 }, { v: 'Validada', s: 12 }, { v: 'Estado', s: 12 }, { v: '', s: 3 });
+    // "Classificação" passa a ter 5 colunas (Calculada, Obs., Proposta, Validada, Estado) em vez de 4 —
+    // mesma lógica da folha do Básico/Secundário, adaptada a esta estrutura (coluna "Registo" desloca-se 1).
+    merges.push({ s: { r: 4, c: h1.length }, e: { r: 4, c: h1.length + 4 } }); h1.push({ v: 'Classificação', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: 'Registo', s: 3 }); h2.push({ v: 'Calculada', s: 12 }, { v: 'Obs.', s: 12 }, { v: 'Proposta', s: 12 }, { v: 'Validada', s: 12 }, { v: 'Estado', s: 12 }, { v: '', s: 3 });
     const data = [[{ v: `${modName(md)}${md.hours ? ' · ' + md.hours + ' h' : ''}`, s: 1 }], [{ v: `${c.subject} · Turma ${c.name} · Ano letivo ${c.year}`, s: 2 }], [{ v: moms.map(m => `${shortName(m)} = ${m.name}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ') || 'Sem momentos de avaliação.', s: 11 }], [], h1, h2];
     for (const s of activeStudents(c)) { const r = modStatus(c, s, md.id, moms); const line = [{ v: s.n || '', s: 4 }, { v: s.name, s: 5 }];
       for (const { d, ms } of cols) { ms.forEach(m => line.push(isAbsent(m, s.id) ? { v: 'F', s: 4 } : { v: n1(domainGrade(m, s.id, d.id)), s: 6 })); line.push({ v: n1(r.g?.doms.find(p => p.d.id === d.id)?.g ?? null), s: 14 }); }
-      line.push({ v: r.g ? round(r.g.v20, 2) : '', s: 13 }, { v: r.prop ?? '', s: 7 }, { v: r.v ?? '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 4 }, { v: r.g || r.val ? ST_LABEL[r.st] : '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 10 }, { v: logText(r.val?.log).replace(/\n/g, ' | '), s: 16 }); data.push(line); }
+      // Obs.: mesma informação que o ecrã mostra com "*" junto da classificação calculada (falta a nota de
+      // algum domínio, pesos redistribuídos); a classificação em si mantém-se número verdadeiro.
+      line.push({ v: r.g ? round(r.g.v20, 2) : '', s: 13 }, { v: r.g && r.g.missing.length ? 'Falta nota de domínio' : '', s: 4 }, { v: r.prop ?? '', s: 7 }, { v: r.v ?? '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 4 }, { v: r.g || r.val ? ST_LABEL[r.st] : '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 10 }, { v: logText(r.val?.log).replace(/\n/g, ' | '), s: 16 }); data.push(line); }
+    data.push([], [{ v: 'Obs. = "Falta nota de domínio" quando algum domínio ainda não tem nota e os pesos dos restantes foram redistribuídos.', s: 11 }]);
     let nm = (modShort(md) || 'Módulo').replace(/[\\/?*[\]:]/g, ' ').slice(0, 28); while (used.has(nm)) nm = nm.slice(0, 26) + '_' + used.size; used.add(nm);
-    sheets.push({ name: nm, rows: data, widths: [5, 30, ...h2.slice(2, -1).map(() => 10), 40], merges, freeze: { r: 6, c: 2 } });
+    sheets.push({ name: nm, rows: data, widths: [5, 30, ...h2.slice(2, -1).map(x => x.v === 'Obs.' ? 22 : 10), 40], merges, freeze: { r: 6, c: 2 } });
   }
   await saveStyled(`PAUTA_Grelha_final_${safeName(c.name)}_${safeName(c.subject)}_profissional.xlsx`, sheets);
   toast('Excel guardado nas Transferências (grelha global e uma folha por módulo/UFCD).', 5000);
