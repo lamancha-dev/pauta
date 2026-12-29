@@ -9240,7 +9240,9 @@ function previsualizarColarModulos(c, texto) {
     actions: [{ label: 'Voltar', run: () => { colarModulosAnterioresDialog(c, texto); return false; } }, { label: 'Gravar selecionadas', kind: 'primary', run: () => {
       let n = 0; c.modDebitos ||= [];
       linhas.forEach((x, i) => { if (x.ambiguo || !x.s) return; const chk = document.querySelector(`[data-colarmod="${i}"]`); if (!chk?.checked) return;
-        c.modDebitos.push({ id: uid(), studentId: x.s.id, moduloCodigo: x.modulo || '', moduloNome: x.modulo || '', turmaOrigemNome: x.turmaOrigem || '', anoLetivoOrigem: x.turmaOrigem || '', concluido: !!x.classif, classificacaoConhecida: x.classif, semNotaConhecida: !x.classif }); n++; });
+        // semNotaConhecida distingue "nunca se soube a nota" de "a nota é 0": usa isNum (não truthiness),
+        // tal como já se faz nos outros dois pontos do código que gravam este mesmo tipo de registo.
+        c.modDebitos.push({ id: uid(), studentId: x.s.id, moduloCodigo: x.modulo || '', moduloNome: x.modulo || '', turmaOrigemNome: x.turmaOrigem || '', anoLetivoOrigem: x.turmaOrigem || '', concluido: !!x.classif, classificacaoConhecida: x.classif, semNotaConhecida: !isNum(x.classif) }); n++; });
       changed(); render(); toast(n ? `Importados ${n} registo(s).` : 'Nada selecionado.');
     } }] });
 }
