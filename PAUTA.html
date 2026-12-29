@@ -8711,7 +8711,7 @@ document.addEventListener('change', async e => {
   }
   if (t.dataset.tn) { const [sid, k] = t.dataset.tn.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); const v = t.value.trim(); const before = row[k];
     if (v === '') delete row[k]; else row[k] = k === 'obs' ? v : Number(v.replace(',', '.'));
-    if (k === 'final' && before !== row[k]) { const prop = proposalOf(c, c.students.find(x => x.id === sid), tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste'); }
+    if (k === 'final' && before !== row[k]) { const al = c.students.find(x => x.id === sid); const prop = proposalOf(c, al, tt); const fg = finalGrade(c, al, tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste', fg ? fg.pct : null); }
     changed(); if (view.tab === 'grelha') return render(); if (k === 'final') refreshDistBoxes(c, tt); return; }
   if (t.dataset.direct) { const [sid, did] = t.dataset.direct.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); row.direct ||= {};
     const v = t.value.trim(); const max = isBasic(c) ? 100 : 20;
@@ -8936,7 +8936,7 @@ const modMin = c => isNum(c.modMin) ? Number(c.modMin) : 10;
 function modStatus(c, s, mid, moms) {
   const val = c.modFinals?.[mid]?.[s.id];
   const g = moduleGrade(c, s, mid, moms); const prop = g ? Math.round(g.v20) : null;
-  if (val && isNum(val.v)) { const last = (val.log || []).at(-1); return { st: Number(val.v) >= modMin(c) - 1e-9 ? 'ok' : 'nok', v: Number(val.v), prop, g, val, stale: !!last && last.proposta !== prop }; }
+  if (val && isNum(val.v)) { const last = (val.log || []).at(-1); return { st: Number(val.v) >= modMin(c) - 1e-9 ? 'ok' : 'nok', v: Number(val.v), prop, g, val, stale: decisaoDesatualizada(last, prop, g ? g.v20 : null) }; }
   return { st: 'eval', v: null, prop, g, val: val || null };
 }
 const ST_LABEL = { ok: 'Concluído', nok: 'Não concluído', eval: 'Em avaliação' };
@@ -9629,8 +9629,16 @@ function recuperacoesAgendadasHTML() {
 }
 
 // ---------------------------------------------------------------- registo das decisões do professor
-function logFinal(row, from, to, prop, how = '') {
-  row.log = (row.log || []).concat({ at: new Date().toISOString(), de: isNum(from) ? Number(from) : null, para: isNum(to) ? Number(to) : null, proposta: isNum(prop) ? Number(prop) : null, how }).slice(-30);
+function logFinal(row, from, to, prop, how = '', base = null) {
+  row.log = (row.log || []).concat({ at: new Date().toISOString(), de: isNum(from) ? Number(from) : null, para: isNum(to) ? Number(to) : null, proposta: isNum(prop) ? Number(prop) : null, base: isNum(base) ? round(base, 2) : null, how }).slice(-30);
+}
+/** Compara o valor de origem (Global % ou v20) que sustentou a última decisão com o valor atual, com tolerância a
+ * arredondamentos. Logs antigos (sem "base" gravado) recaem no critério anterior — comparar apenas a proposta —
+ * para não alterar o estado de pautas já fechadas antes desta correção. */
+function decisaoDesatualizada(lastLog, prop, baseAtual) {
+  if (!lastLog) return false;
+  if (lastLog.base != null) return baseAtual == null || Math.abs(round(baseAtual, 2) - lastLog.base) > 0.005;
+  return lastLog.proposta !== prop;
 }
 function proposalOf(c, s, t) { if (!s) return null; const fg = finalGrade(c, s, t); return fg ? (isBasic(c) ? basicLevel(c, fg.pct) : Math.round(fg.v20)) : null; }
 const fmtWhen = iso => { try { return new Date(iso).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
@@ -9644,7 +9652,7 @@ function basicRow(c, s, t) {
   const fg = finalGrade(c, s, t); const nt = c.termNotes?.[t]?.[s.id] || {};
   const prop = fg ? basicLevel(c, fg.pct) : null; const fin = isNum(nt.final) ? Number(nt.final) : null;
   const st = fin === null ? (prop === null ? 'none' : 'prop') : fin === prop ? 'val' : 'adj';
-  const lastLog = (nt.log || []).at(-1); const stale = fin !== null && !!lastLog && lastLog.proposta !== prop;   // a proposta mudou depois da decisão (alguma avaliação foi alterada)
+  const lastLog = (nt.log || []).at(-1); const stale = fin !== null && decisaoDesatualizada(lastLog, prop, fg ? fg.pct : null);   // os dados de origem mudaram depois da decisão (mesmo que o nível se mantenha)
   return { s, fg, prop, fin, st, stale, nt, doms: c.domains.map(d => ({ d, g: domainTermGrade(c, s, d.id, t) })) };
 }
 function basicEvolution(c, s) {
@@ -9674,7 +9682,7 @@ function gridBasicHTML(c) {
   const body = rows.map(r => {
     const evo = basicEvolution(c, r.s);
     const evoCells = evo.map((e, i) => { const prev = evo.slice(0, i).reverse().find(Boolean); const arrow = e && prev ? (e.v > prev.v ? '<i class="up">▲</i>' : e.v < prev.v ? '<i class="dn">▼</i>' : '') : ''; return `<td class="evo ${i === t ? 'cur' : ''}">${e ? `<span class="${e.dec ? '' : 'mut'}" title="${e.dec ? 'Nível decidido' : 'Proposta (ainda não decidida)'}">${e.v}</span>${arrow}` : '<span class="mut">—</span>'}</td>`; }).join('');
-    const stCell = r.stale ? `<span class="stb eval" title="${esc(logText(r.nt.log))}">Rever · proposta agora ${r.prop ?? '—'}</span>` : r.st === 'val' ? '<span class="stb ok">Validado</span>' : r.st === 'adj' ? `<span class="stb adj" title="${esc(logText(r.nt.log))}">Ajustado · proposta ${r.prop ?? '—'}</span>` : r.st === 'prop' ? `<button class="btn xs" data-tnok="${r.s.id}">${ic('check')}Validar ${r.prop}</button>` : '<span class="mut">—</span>';
+    const stCell = r.stale ? `<span class="stb eval" title="${esc(logText(r.nt.log))}">Rever · proposta agora ${r.prop ?? '—'}</span>${r.prop !== null ? `<button class="btn xs" data-tnok="${r.s.id}" title="A avaliação mudou depois da última decisão. Confirme para atualizar o registo.">${ic('check')}Confirmar ${r.prop}</button>` : ''}` : r.st === 'val' ? '<span class="stb ok">Validado</span>' : r.st === 'adj' ? `<span class="stb adj" title="${esc(logText(r.nt.log))}">Ajustado · proposta ${r.prop ?? '—'}</span>` : r.st === 'prop' ? `<button class="btn xs" data-tnok="${r.s.id}">${ic('check')}Validar ${r.prop}</button>` : '<span class="mut">—</span>';
     return `<tr><td class="n">${r.s.n || ''}</td><td class="nm">${esc(r.s.name)}${medBadge(r.s)}</td>${cols.map(({ d, ms }, k) => ms.map(m => { const x = domainGrade(m, r.s.id, d.id); return `<td>${isAbsent(m, r.s.id) ? '<span class="mut">F</span>' : fmt(gShow(c, x), 0)}</td>`; }).join('') + `<td class="dt"><b>${fmt(gShow(c, r.doms[k].g), 1)}</b></td>`).join('')}
       <td class="fin${r.fg && r.fg.pct < 50 ? ' gneg' : ''}"><b>${r.fg ? fmt(r.fg.pct, 1) + '%' + (r.fg.missing.length ? '*' : '') : '—'}</b></td><td class="fin${r.fg && r.fg.pct < 50 ? ' gneg' : ''}"><b>${r.prop ?? '—'}</b></td>
       <td class="tn"><select class="final" data-tn="${r.s.id}|final" aria-label="Nível final de ${esc(r.s.name)}"><option value="">${r.prop !== null ? 'Proposta: ' + r.prop : '—'}</option>${[1, 2, 3, 4, 5].map(v => `<option ${r.fin === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
@@ -9694,7 +9702,7 @@ function validateOnePauta(c, t, sid) {
   const fg = finalGrade(c, s, t); if (!fg) return;
   c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][s.id] ||= {});
   const v = c.level === 'basico' ? basicLevel(c, fg.pct) : Math.round(fg.v20);
-  row.final = v; logFinal(row, null, v, v, 'validar');
+  row.final = v; logFinal(row, null, v, v, 'validar', fg.pct);
   changed(); renderKeepScroll(); toast(`Nota ratificada: ${esc(s.name)} fica com ${v}.`, 2500);
 }
 function validateAllPauta(c, t) {
@@ -9704,7 +9712,7 @@ function validateAllPauta(c, t) {
     const fg = finalGrade(c, s, t); if (!fg) continue;
     c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][s.id] ||= {});
     const v = c.level === 'basico' ? basicLevel(c, fg.pct) : Math.round(fg.v20);
-    row.final = v; logFinal(row, null, v, v, 'validar'); n++;
+    row.final = v; logFinal(row, null, v, v, 'validar', fg.pct); n++;
   }
   if (n) changed(); renderKeepScroll(); toast(`${n} proposta(s) validada(s). Pode sempre ajustar a classificação final de qualquer aluno no menu.`, 4500);
 }
@@ -9713,14 +9721,15 @@ function validateAllBasic(c, t) {
   for (const s of activeStudents(c)) {
     const r = basicRow(c, s, t); if (r.st !== 'prop') continue;
     c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][s.id] ||= {});
-    row.final = r.prop; logFinal(row, null, r.prop, r.prop, 'validar'); n++;
+    row.final = r.prop; logFinal(row, null, r.prop, r.prop, 'validar', r.fg ? r.fg.pct : null); n++;
   }
   if (n) changed(); render(); toast(`${n} proposta(s) validada(s). Pode ajustar qualquer nível na coluna «Nível final».`, 4500);
 }
 function validateOneBasic(c, t, sid) {
   const s = c.students.find(x => x.id === sid); const p = proposalOf(c, s, t); if (p === null) return;
+  const fg = finalGrade(c, s, t);
   c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][sid] ||= {}); const before = row.final;
-  row.final = p; logFinal(row, before, p, p, 'validar'); changed(); render();
+  row.final = p; logFinal(row, before, p, p, 'validar', fg ? fg.pct : null); changed(); render();
 }
 function basicExportData(c, t) {
   const T = terms(c); const moms = termMoments(c, t);
@@ -9744,7 +9753,7 @@ async function excelGridBasic(c, t) {
     cols.forEach(({ d, ms }, k) => { ms.forEach(m => line.push(isAbsent(m, r.s.id) ? { v: 'F', s: 4 } : { v: n1(gShow(c, domainGrade(m, r.s.id, d.id))), s: 6 })); line.push({ v: n1(gShow(c, r.doms[k].g)), s: 14 }); });
     // Obs.: mantém o valor de "Global %" como número verdadeiro (para fórmulas/ordenação) e passa a
     // informação do asterisco do PDF (falta a nota de algum domínio) para uma coluna própria, em texto.
-    line.push({ v: r.fg ? round(r.fg.pct, 1) : '', s: 13 }, { v: r.fg && r.fg.missing.length ? 'Falta nota de domínio' : '', s: 4 }, { v: r.prop ?? '', s: 7 }, { v: r.fin ?? '', s: r.fin !== null ? 8 : 4 }, { v: r.st === 'val' ? 'Validado' : r.st === 'adj' ? `Ajustado (proposta ${r.prop})` : r.st === 'prop' ? 'Por validar' : '', s: r.st === 'val' ? 8 : r.st === 'adj' ? 10 : 4 });
+    line.push({ v: r.fg ? round(r.fg.pct, 1) : '', s: 13 }, { v: r.fg && r.fg.missing.length ? 'Falta nota de domínio' : '', s: 4 }, { v: r.prop ?? '', s: 7 }, { v: r.fin ?? '', s: r.fin !== null ? 8 : 4 }, { v: r.stale ? `Rever (proposta agora ${r.prop ?? '—'})` : r.st === 'val' ? 'Validado' : r.st === 'adj' ? `Ajustado (proposta ${r.prop})` : r.st === 'prop' ? 'Por validar' : '', s: r.stale ? 10 : r.st === 'val' ? 8 : r.st === 'adj' ? 10 : 4 });
     r.evo.forEach(e => line.push(e ? { v: e.v, s: e.dec ? 4 : 15 } : { v: '', s: 4 })); line.push({ v: logText(r.nt.log).replace(/\n/g, ' | '), s: 16 });
     data.push(line);
   }
@@ -9793,11 +9802,11 @@ function gridProfHTML(c) {
   const head2 = cols.map(({ ms }) => ms.map(m => `<th class="q" title="${esc(m.name)}">${esc(shortName(m))}</th>`).join('') + '<th class="dt">Média</th>').join('') + '<th class="fin">0–20</th><th class="fin">Proposta</th><th class="fin2">Classificação</th><th class="fin2">Estado</th>';
   const body = rows.map(r => {
     const dom = d => r.g?.doms.find(p => p.d.id === d.id)?.g ?? null;
-    const action = r.st === 'eval' ? (r.prop !== null ? `<button class="btn xs" data-mfok="${r.s.id}" ${r.g.pending ? 'title="Há avaliações por corrigir neste módulo"' : ''}>${ic('check')}Validar ${r.prop}</button>` : '') : '';
+    const action = (r.st === 'eval' || r.stale) ? (r.prop !== null ? `<button class="btn xs" data-mfok="${r.s.id}" ${r.g.pending ? 'title="Há avaliações por corrigir neste módulo"' : r.stale ? 'title="A avaliação mudou depois da última decisão. Confirme para atualizar o registo."' : ''}>${ic('check')}${r.stale ? 'Confirmar' : 'Validar'} ${r.prop}</button>` : '') : '';
     return `<tr><td class="n">${r.s.n || ''}</td><td class="nm"><button class="link" data-percurso="${r.s.id}" title="Ver o percurso de avaliação">${esc(r.s.name)}</button>${medBadge(r.s)}</td>${cols.map(({ d, ms }) => ms.map(m => { const x = domainGrade(m, r.s.id, d.id); return `<td>${isAbsent(m, r.s.id) ? '<span class="mut">F</span>' : fmt(x, 1)}</td>`; }).join('') + `<td class="dt"><b>${fmt(dom(d), 1)}</b></td>`).join('')}
       <td class="fin"><b>${r.g ? fmt(r.g.v20, 2) + (r.g.missing.length ? '*' : '') : '—'}</b>${r.g?.pending ? '<small class="mut"> incompleto</small>' : ''}</td><td class="fin"><b>${r.prop ?? '—'}</b></td>
       <td class="tn"><select class="final" data-mf="${r.s.id}" aria-label="Classificação de ${esc(r.s.name)} no módulo"><option value="">${r.prop !== null ? 'Proposta: ' + r.prop : '—'}</option>${Array.from({ length: 21 }, (_, i) => `<option ${r.v === i ? 'selected' : ''}>${i}</option>`).join('')}</select></td>
-      <td class="stc">${r.stale ? `<span class="stb eval" title="Alguma avaliação deste módulo foi alterada depois da validação (classificação validada anteriormente: ${r.val?.v ?? '—'}).">A rever · proposta agora ${r.prop ?? '—'}</span>` : r.st === 'eval' ? stBadge('eval') + ' ' + action : stBadge(r.st, r.val?.log?.length && r.v !== r.prop ? ` · proposta ${r.prop ?? '—'}` : '')}${r.val?.log?.length ? `<span class="loginfo" title="${esc(logText(r.val.log))}">${ic('help')}</span>` : ''}</td></tr>`;
+      <td class="stc">${r.stale ? `<span class="stb eval" title="Alguma avaliação deste módulo foi alterada depois da validação (classificação validada anteriormente: ${r.val?.v ?? '—'}).">A rever · proposta agora ${r.prop ?? '—'}</span> ${action}` : r.st === 'eval' ? stBadge('eval') + ' ' + action : stBadge(r.st, r.val?.log?.length && r.v !== r.prop ? ` · proposta ${r.prop ?? '—'}` : '')}${r.val?.log?.length ? `<span class="loginfo" title="${esc(logText(r.val.log))}">${ic('help')}</span>` : ''}</td></tr>`;
   }).join('');
   return `<div class="phead"><div><h2>Grelha final de avaliação — Ensino profissional</h2><p>Classificação de cada módulo/UFCD (0 a 20) calculada com os momentos desse módulo e os domínios e pesos da turma. O módulo fica <b>concluído</b> quando a classificação validada é igual ou superior a ${fmtMax(modMin(c))} valores. Clique no nome de um aluno para ver o percurso.</p></div>${tools}</div>
     ${unassigned}
@@ -9839,7 +9848,7 @@ function percurso(c, sid) {
     actions: [{ label: 'Fechar' }, { label: `${ic('print')}Imprimir / PDF`, kind: 'primary', run: () => printPercurso(c, s) }] });
 }
 function printPercurso(c, s) {
-  const rows = (c.modules || []).map(md => { const moms = moduleMoments(c, md.id); const r = modStatus(c, s, md.id, moms); return `<tr><td class="nm">${esc(modName(md))}</td><td>${esc(md.hours ?? '')}</td><td style="text-align:left">${moms.map(m => esc(shortName(m)) + ' ' + (isAbsent(m, s.id) ? 'F' : fmt((momentPercent(c, m, s.id) ?? NaN) / 5, 1))).join(' · ')}</td><td>${r.g ? fmt(r.g.v20, 2) : ''}</td><td><b>${r.prop ?? ''}</b></td><td><b>${r.v ?? ''}</b></td><td>${r.g || r.val ? ST_LABEL[r.st] : ''}</td></tr>`; }).join('');
+  const rows = (c.modules || []).map(md => { const moms = moduleMoments(c, md.id); const r = modStatus(c, s, md.id, moms); return `<tr><td class="nm">${esc(modName(md))}</td><td>${esc(md.hours ?? '')}</td><td style="text-align:left">${moms.map(m => esc(shortName(m)) + ' ' + (isAbsent(m, s.id) ? 'F' : fmt((momentPercent(c, m, s.id) ?? NaN) / 5, 1))).join(' · ')}</td><td>${r.g ? fmt(r.g.v20, 2) : ''}</td><td><b>${r.prop ?? ''}</b></td><td><b>${r.v ?? ''}</b></td><td>${r.stale ? `A rever (proposta ${r.prop ?? '—'})` : r.g || r.val ? ST_LABEL[r.st] : ''}</td></tr>`; }).join('');
   printDoc(`<div class="pdoc" style="--fs:9pt">${docHeader(c, 'Percurso de avaliação — ' + s.name, 'Ensino profissional · módulos/UFCD (0 a 20)')}
     <table class="pt"><thead><tr><th class="nm">Módulo / UFCD</th><th>Horas</th><th>Momentos (valores)</th><th>Calculada</th><th>Proposta</th><th>Validada</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table>
     <footer class="pf"><span>Módulo concluído com classificação validada ≥ ${fmtMax(modMin(c))} valores.${licenseLine() ? ' <b>' + esc(licenseLine()) + '.</b>' : ''}</span>${pautaMark()}</footer></div>`, { landscape: false, title: 'Percurso ' + s.name });
@@ -9848,7 +9857,7 @@ function setModFinal(c, mid, sid, v, how) {
   c.modFinals ||= {}; c.modFinals[mid] ||= {}; const row = (c.modFinals[mid][sid] ||= {}); const before = row.v;
   const s = c.students.find(x => x.id === sid); const r = modStatus(c, s, mid);
   if (v === null) delete row.v; else row.v = v;
-  if (before !== row.v) { logFinal(row, before, row.v, r.prop, how); row.at = new Date().toISOString(); }
+  if (before !== row.v) { logFinal(row, before, row.v, r.prop, how, r.g ? r.g.v20 : null); row.at = new Date().toISOString(); }
   if (row.v === undefined && !row.log?.length) delete c.modFinals[mid][sid];
 }
 function validateAllProf(c) {
@@ -9881,7 +9890,7 @@ async function excelGridProf(c) {
       for (const { d, ms } of cols) { ms.forEach(m => line.push(isAbsent(m, s.id) ? { v: 'F', s: 4 } : { v: n1(domainGrade(m, s.id, d.id)), s: 6 })); line.push({ v: n1(r.g?.doms.find(p => p.d.id === d.id)?.g ?? null), s: 14 }); }
       // Obs.: mesma informação que o ecrã mostra com "*" junto da classificação calculada (falta a nota de
       // algum domínio, pesos redistribuídos); a classificação em si mantém-se número verdadeiro.
-      line.push({ v: r.g ? round(r.g.v20, 2) : '', s: 13 }, { v: r.g && r.g.missing.length ? 'Falta nota de domínio' : '', s: 4 }, { v: r.prop ?? '', s: 7 }, { v: r.v ?? '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 4 }, { v: r.g || r.val ? ST_LABEL[r.st] : '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 10 }, { v: logText(r.val?.log).replace(/\n/g, ' | '), s: 16 }); data.push(line); }
+      line.push({ v: r.g ? round(r.g.v20, 2) : '', s: 13 }, { v: r.g && r.g.missing.length ? 'Falta nota de domínio' : '', s: 4 }, { v: r.prop ?? '', s: 7 }, { v: r.v ?? '', s: r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 4 }, { v: r.stale ? `A rever (proposta ${r.prop ?? '—'})` : r.g || r.val ? ST_LABEL[r.st] : '', s: r.stale ? 10 : r.st === 'ok' ? 8 : r.st === 'nok' ? 9 : 10 }, { v: logText(r.val?.log).replace(/\n/g, ' | '), s: 16 }); data.push(line); }
     data.push([], [{ v: 'Obs. = "Falta nota de domínio" quando algum domínio ainda não tem nota e os pesos dos restantes foram redistribuídos.', s: 11 }]);
     let nm = (modShort(md) || 'Módulo').replace(/[\\/?*[\]:]/g, ' ').slice(0, 28); while (used.has(nm)) nm = nm.slice(0, 26) + '_' + used.size; used.add(nm);
     sheets.push({ name: nm, rows: data, widths: [5, 30, ...h2.slice(2, -1).map(x => x.v === 'Obs.' ? 22 : 10), 40], merges, freeze: { r: 6, c: 2 } });
@@ -9907,7 +9916,7 @@ function printGridProf(c) {
     const st = padRows(activeStudents(c), 0); const ncols = sum(cols.map(x => x.ms.length + 1)) + 4; const fs = ncols > 26 ? 7 : ncols > 18 ? 8 : 9;
     const h1 = `<th rowspan="2" class="n">N.º</th><th rowspan="2" class="nm">Nome</th>` + cols.map(({ d, ms }) => `<th colspan="${ms.length + 1}" class="dom">${esc(d.name)}<small>${fmtMax(d.weight)}%</small></th>`).join('') + '<th colspan="2" class="fin">Calculada</th><th colspan="2" class="dec" style="width:auto">Validação</th>';
     const h2 = cols.map(({ ms }) => ms.map(m => `<th>${esc(shortName(m))}</th>`).join('') + '<th class="avg">Média</th>').join('') + '<th class="fin">0–20</th><th class="fin">Proposta</th><th class="dec" style="width:auto">Classif.</th><th class="dec" style="width:auto">Estado</th>';
-    const body = st.map(s => { const r = modStatus(c, s, mid, moms); return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(domainGrade(m, s.id, d.id), 1) : ''}</td>`).join('') + `<td class="avg">${fmt(r.g?.doms.find(p => p.d.id === d.id)?.g ?? null, 1).replace('—', '')}</td>`).join('')}<td class="fin">${r.g ? fmt(r.g.v20, 2) : ''}</td><td class="fin"><b>${r.prop ?? ''}</b></td><td class="dec"><b>${r.v ?? ''}</b></td><td class="dec" style="width:auto;white-space:nowrap;font-weight:400;font-size:.85em">${r.g || r.val ? ST_LABEL[r.st] : ''}</td></tr>`; }).join('');
+    const body = st.map(s => { const r = modStatus(c, s, mid, moms); return `<tr><td class="n">${s.n || ''}</td><td class="nm">${esc(s.name)}</td>${cols.map(({ d, ms }) => ms.map(m => `<td>${isAbsent(m, s.id) ? 'F' : isNum(domainGrade(m, s.id, d.id)) ? fmt(domainGrade(m, s.id, d.id), 1) : ''}</td>`).join('') + `<td class="avg">${fmt(r.g?.doms.find(p => p.d.id === d.id)?.g ?? null, 1).replace('—', '')}</td>`).join('')}<td class="fin">${r.g ? fmt(r.g.v20, 2) : ''}</td><td class="fin"><b>${r.prop ?? ''}</b></td><td class="dec"><b>${r.v ?? ''}</b></td><td class="dec" style="width:auto;white-space:nowrap;font-weight:400;font-size:.85em">${r.stale ? `A rever (proposta ${r.prop ?? '—'})` : r.g || r.val ? ST_LABEL[r.st] : ''}</td></tr>`; }).join('');
     printDoc(`<div class="pdoc pauta" style="--fs:${fs}pt">${docHeader(c, 'Grelha final — ' + modName(md), 'Ensino profissional · classificação de 0 a 20' + (md.hours ? ' · ' + md.hours + ' h' : ''))}
       <table class="pt"><thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody></table>
       <footer class="pf"><span>${moms.map(m => `<b>${esc(shortName(m))}</b> ${esc(m.name)}${Number(m.weight) === 2 ? ' ×2' : ''}`).join(' · ') || 'Sem momentos de avaliação.'}<br>Classificação = soma de (média do domínio × peso), só com os momentos deste módulo/UFCD. Concluído: classificação validada ≥ ${fmtMax(modMin(c))} valores. F = faltou.</span>
