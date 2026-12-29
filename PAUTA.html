@@ -1333,13 +1333,15 @@ function converterNotasDiretasEmMomentos(c, { apply } = { apply: false }) {
   }
   return resumo;
 }
-/** Classificação do período: média ponderada pelos pesos dos domínios com nota. */
+/** Classificação do período: média ponderada pelos pesos dos domínios com nota.
+ * "doms" (um {d, g} por domínio com peso>0, à semelhança de moduleGrade) não é usado no cálculo — serve só para
+ * permitir comparar os dados de origem de uma decisão (ver decisaoDesatualizada), sem repetir aqui o cálculo. */
 function finalGrade(c, s, t) {
   const parts = c.domains.filter(d => Number(d.weight) > 0).map(d => ({ d, g: domainTermGrade(c, s, d.id, t) }));
   const withG = parts.filter(p => p.g !== null); if (!withG.length) return null;
   const W = sum(withG.map(p => Number(p.d.weight)));
   const v20 = sum(withG.map(p => p.g * Number(p.d.weight))) / W;
-  return { v20, pct: v20 * 5, missing: parts.filter(p => p.g === null).map(p => p.d.name) };
+  return { v20, pct: v20 * 5, missing: parts.filter(p => p.g === null).map(p => p.d.name), doms: parts };
 }
 function basicLevel(c, pct) { if (!isNum(pct)) return null; const cuts = c.levelCuts || [20, 50, 70, 90]; return 1 + cuts.filter(x => pct >= x - 1e-9).length; }
 const weightSum = c => round(sum(c.domains.map(d => Number(d.weight) || 0)), 2);
@@ -8711,7 +8713,7 @@ document.addEventListener('change', async e => {
   }
   if (t.dataset.tn) { const [sid, k] = t.dataset.tn.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); const v = t.value.trim(); const before = row[k];
     if (v === '') delete row[k]; else row[k] = k === 'obs' ? v : Number(v.replace(',', '.'));
-    if (k === 'final' && before !== row[k]) { const al = c.students.find(x => x.id === sid); const prop = proposalOf(c, al, tt); const fg = finalGrade(c, al, tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste', fg ? fg.pct : null); }
+    if (k === 'final' && before !== row[k]) { const al = c.students.find(x => x.id === sid); const prop = proposalOf(c, al, tt); const fg = finalGrade(c, al, tt); logFinal(row, before, row[k], prop, row[k] === prop ? 'validar' : 'ajuste', fg ? fg.pct : null, domSignature(fg ? fg.doms : null)); }
     changed(); if (view.tab === 'grelha') return render(); if (k === 'final') refreshDistBoxes(c, tt); return; }
   if (t.dataset.direct) { const [sid, did] = t.dataset.direct.split('|'); const tt = view.term; c.termNotes ||= {}; c.termNotes[tt] ||= {}; const row = (c.termNotes[tt][sid] ||= {}); row.direct ||= {};
     const v = t.value.trim(); const max = isBasic(c) ? 100 : 20;
@@ -8936,7 +8938,7 @@ const modMin = c => isNum(c.modMin) ? Number(c.modMin) : 10;
 function modStatus(c, s, mid, moms) {
   const val = c.modFinals?.[mid]?.[s.id];
   const g = moduleGrade(c, s, mid, moms); const prop = g ? Math.round(g.v20) : null;
-  if (val && isNum(val.v)) { const last = (val.log || []).at(-1); return { st: Number(val.v) >= modMin(c) - 1e-9 ? 'ok' : 'nok', v: Number(val.v), prop, g, val, stale: decisaoDesatualizada(last, prop, g ? g.v20 : null) }; }
+  if (val && isNum(val.v)) { const last = (val.log || []).at(-1); return { st: Number(val.v) >= modMin(c) - 1e-9 ? 'ok' : 'nok', v: Number(val.v), prop, g, val, stale: decisaoDesatualizada(last, prop, g ? g.v20 : null, domSignature(g ? g.doms : null)) }; }
   return { st: 'eval', v: null, prop, g, val: val || null };
 }
 const ST_LABEL = { ok: 'Concluído', nok: 'Não concluído', eval: 'Em avaliação' };
@@ -9629,14 +9631,40 @@ function recuperacoesAgendadasHTML() {
 }
 
 // ---------------------------------------------------------------- registo das decisões do professor
-function logFinal(row, from, to, prop, how = '', base = null) {
-  row.log = (row.log || []).concat({ at: new Date().toISOString(), de: isNum(from) ? Number(from) : null, para: isNum(to) ? Number(to) : null, proposta: isNum(prop) ? Number(prop) : null, base: isNum(base) ? round(base, 2) : null, how }).slice(-30);
+/** Assinatura dos dados de origem de uma decisão: um registo por domínio com peso>0 (id, classificação arredondada
+ * a 2 casas, peso), ordenado por id para a comparação não depender da ordem de "doms". Permite detetar alterações
+ * que o agregado (Global % / v20) não revela — por exemplo duas alterações que se compensam — e também uma mudança
+ * à própria configuração dos domínios (acrescentados, removidos, ou só o peso alterado). */
+function domSignature(doms) {
+  if (!Array.isArray(doms)) return null;
+  return doms.filter(p => Number(p.d.weight) > 0)
+    .map(p => ({ id: p.d.id, g: isNum(p.g) ? round(p.g, 2) : null, w: round(Number(p.d.weight), 2) }))
+    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
-/** Compara o valor de origem (Global % ou v20) que sustentou a última decisão com o valor atual, com tolerância a
- * arredondamentos. Logs antigos (sem "base" gravado) recaem no critério anterior — comparar apenas a proposta —
- * para não alterar o estado de pautas já fechadas antes desta correção. */
-function decisaoDesatualizada(lastLog, prop, baseAtual) {
+/** Compara duas assinaturas (ver domSignature): diferem se o conjunto de domínios mudou, se algum peso mudou, ou se
+ * alguma classificação mudou para além da tolerância. */
+function assinaturaMudou(sigAntiga, sigAtual, tol = 0.005) {
+  if (!Array.isArray(sigAntiga) || !Array.isArray(sigAtual)) return false; // sem assinatura estruturada: critério anterior decide
+  if (sigAntiga.length !== sigAtual.length) return true;
+  for (let i = 0; i < sigAntiga.length; i++) {
+    const a = sigAntiga[i], b = sigAtual[i];
+    if (a.id !== b.id) return true;
+    if (Math.abs((isNum(a.w) ? a.w : 0) - (isNum(b.w) ? b.w : 0)) > 0.01) return true;
+    if ((a.g == null) !== (b.g == null)) return true;
+    if (a.g != null && b.g != null && Math.abs(a.g - b.g) > tol) return true;
+  }
+  return false;
+}
+function logFinal(row, from, to, prop, how = '', base = null, sig = null) {
+  row.log = (row.log || []).concat({ at: new Date().toISOString(), de: isNum(from) ? Number(from) : null, para: isNum(to) ? Number(to) : null, proposta: isNum(prop) ? Number(prop) : null, base: isNum(base) ? round(base, 2) : null, sig: Array.isArray(sig) ? sig : null, how }).slice(-30);
+}
+/** Compara os dados de origem que sustentaram a última decisão com os dados atuais. Prioridade: (1) assinatura por
+ * domínio, se o log a tiver gravada — deteta alterações que o agregado não revela; (2) o valor agregado (Global % /
+ * v20), para logs gravados já com "base" mas antes da assinatura existir; (3) só a proposta, para logs anteriores a
+ * ambos. Logs antigos nunca são marcados como desatualizados apenas por lhes faltar um campo mais recente. */
+function decisaoDesatualizada(lastLog, prop, baseAtual, sigAtual = null) {
   if (!lastLog) return false;
+  if (Array.isArray(lastLog.sig)) return assinaturaMudou(lastLog.sig, sigAtual);
   if (lastLog.base != null) return baseAtual == null || Math.abs(round(baseAtual, 2) - lastLog.base) > 0.005;
   return lastLog.proposta !== prop;
 }
@@ -9652,7 +9680,7 @@ function basicRow(c, s, t) {
   const fg = finalGrade(c, s, t); const nt = c.termNotes?.[t]?.[s.id] || {};
   const prop = fg ? basicLevel(c, fg.pct) : null; const fin = isNum(nt.final) ? Number(nt.final) : null;
   const st = fin === null ? (prop === null ? 'none' : 'prop') : fin === prop ? 'val' : 'adj';
-  const lastLog = (nt.log || []).at(-1); const stale = fin !== null && decisaoDesatualizada(lastLog, prop, fg ? fg.pct : null);   // os dados de origem mudaram depois da decisão (mesmo que o nível se mantenha)
+  const lastLog = (nt.log || []).at(-1); const stale = fin !== null && decisaoDesatualizada(lastLog, prop, fg ? fg.pct : null, domSignature(fg ? fg.doms : null));   // os dados de origem mudaram depois da decisão (mesmo que o nível se mantenha)
   return { s, fg, prop, fin, st, stale, nt, doms: c.domains.map(d => ({ d, g: domainTermGrade(c, s, d.id, t) })) };
 }
 function basicEvolution(c, s) {
@@ -9702,7 +9730,7 @@ function validateOnePauta(c, t, sid) {
   const fg = finalGrade(c, s, t); if (!fg) return;
   c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][s.id] ||= {});
   const v = c.level === 'basico' ? basicLevel(c, fg.pct) : Math.round(fg.v20);
-  row.final = v; logFinal(row, null, v, v, 'validar', fg.pct);
+  row.final = v; logFinal(row, null, v, v, 'validar', fg.pct, domSignature(fg.doms));
   changed(); renderKeepScroll(); toast(`Nota ratificada: ${esc(s.name)} fica com ${v}.`, 2500);
 }
 function validateAllPauta(c, t) {
@@ -9712,7 +9740,7 @@ function validateAllPauta(c, t) {
     const fg = finalGrade(c, s, t); if (!fg) continue;
     c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][s.id] ||= {});
     const v = c.level === 'basico' ? basicLevel(c, fg.pct) : Math.round(fg.v20);
-    row.final = v; logFinal(row, null, v, v, 'validar', fg.pct); n++;
+    row.final = v; logFinal(row, null, v, v, 'validar', fg.pct, domSignature(fg.doms)); n++;
   }
   if (n) changed(); renderKeepScroll(); toast(`${n} proposta(s) validada(s). Pode sempre ajustar a classificação final de qualquer aluno no menu.`, 4500);
 }
@@ -9721,7 +9749,7 @@ function validateAllBasic(c, t) {
   for (const s of activeStudents(c)) {
     const r = basicRow(c, s, t); if (r.st !== 'prop') continue;
     c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][s.id] ||= {});
-    row.final = r.prop; logFinal(row, null, r.prop, r.prop, 'validar', r.fg ? r.fg.pct : null); n++;
+    row.final = r.prop; logFinal(row, null, r.prop, r.prop, 'validar', r.fg ? r.fg.pct : null, domSignature(r.fg ? r.fg.doms : null)); n++;
   }
   if (n) changed(); render(); toast(`${n} proposta(s) validada(s). Pode ajustar qualquer nível na coluna «Nível final».`, 4500);
 }
@@ -9729,7 +9757,7 @@ function validateOneBasic(c, t, sid) {
   const s = c.students.find(x => x.id === sid); const p = proposalOf(c, s, t); if (p === null) return;
   const fg = finalGrade(c, s, t);
   c.termNotes ||= {}; c.termNotes[t] ||= {}; const row = (c.termNotes[t][sid] ||= {}); const before = row.final;
-  row.final = p; logFinal(row, before, p, p, 'validar', fg ? fg.pct : null); changed(); render();
+  row.final = p; logFinal(row, before, p, p, 'validar', fg ? fg.pct : null, domSignature(fg ? fg.doms : null)); changed(); render();
 }
 function basicExportData(c, t) {
   const T = terms(c); const moms = termMoments(c, t);
@@ -9857,7 +9885,7 @@ function setModFinal(c, mid, sid, v, how) {
   c.modFinals ||= {}; c.modFinals[mid] ||= {}; const row = (c.modFinals[mid][sid] ||= {}); const before = row.v;
   const s = c.students.find(x => x.id === sid); const r = modStatus(c, s, mid);
   if (v === null) delete row.v; else row.v = v;
-  if (before !== row.v) { logFinal(row, before, row.v, r.prop, how, r.g ? r.g.v20 : null); row.at = new Date().toISOString(); }
+  if (before !== row.v) { logFinal(row, before, row.v, r.prop, how, r.g ? r.g.v20 : null, domSignature(r.g ? r.g.doms : null)); row.at = new Date().toISOString(); }
   if (row.v === undefined && !row.log?.length) delete c.modFinals[mid][sid];
 }
 function validateAllProf(c) {
